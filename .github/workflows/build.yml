@@ -24,10 +24,18 @@ jobs:
       - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            # Strip any stray whitespace the secret may have picked up when pasted.
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -di > "$RUNNER_TEMP/release.jks" 2>/dev/null || true
+            if keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias kothon >/dev/null 2>&1; then
+              echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+              echo "Signing key OK."
+            else
+              echo "::error::The signing key or password is wrong. Re-paste the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets."
+              exit 1
+            fi
           fi
 
       - name: Build
@@ -44,12 +52,21 @@ jobs:
           path: Earshot.apk
           archive: false
 
-      # When a release is published on GitHub, attach the signed APK to it so the website's
-      # "latest release" download link works.
+      # Attach the signed APK to the release so the website's "latest release" download link works.
+      # On a release event: always (re)upload. On a push to main: only fill in a release that is
+      # still missing its APK, so normal development doesn't overwrite a published version.
       - name: Attach APK to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -n "$KEYSTORE_FILE" ] || { echo "The signing secrets are missing."; exit 1; }
-          gh release upload "${{ github.event.release.tag_name }}" Earshot.apk --clobber
+          TAG=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '.tag_name // empty' 2>/dev/null || true)
+          [ -n "$TAG" ] || { echo "No published release yet; nothing to attach."; exit 0; }
+          HAS=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '[.assets[].name] | index("Earshot.apk") // empty' 2>/dev/null || true)
+          if [ "${{ github.event_name }}" = "release" ] || [ -z "$HAS" ]; then
+            gh release upload "$TAG" Earshot.apk --clobber
+            echo "Uploaded Earshot.apk to release $TAG."
+          else
+            echo "Release $TAG already has the APK; skipping."
+          fi
