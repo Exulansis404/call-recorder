@@ -46,13 +46,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           ./gradlew assembleRelease --console=plain
-          cp app/build/outputs/apk/release/app-release.apk Earshot.apk
-          ls -l Earshot.apk
+          cp app/build/outputs/apk/release/app-release.apk CallShed.apk
+          ls -l CallShed.apk
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Earshot
-          path: Earshot.apk
+          name: CallShed
+          path: CallShed.apk
           archive: false
 
       # Attach the signed APK to the release so the website's "latest release" download link works.
@@ -66,10 +66,10 @@ jobs:
           [ -n "$KEYSTORE_FILE" ] || { echo "The signing secrets are missing."; exit 1; }
           TAG=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '.tag_name // empty' 2>/dev/null || true)
           [ -n "$TAG" ] || { echo "No published release yet; nothing to attach."; exit 0; }
-          HAS=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '[.assets[].name] | index("Earshot.apk") // empty' 2>/dev/null || true)
+          HAS=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '[.assets[].name] | index("CallShed.apk") // empty' 2>/dev/null || true)
           if [ "${{ github.event_name }}" = "release" ] || [ -z "$HAS" ]; then
-            gh release upload "$TAG" Earshot.apk --clobber
-            echo "Uploaded Earshot.apk to release $TAG."
+            gh release upload "$TAG" CallShed.apk --clobber
+            echo "Uploaded CallShed.apk to release $TAG."
           else
             echo "Release $TAG already has the APK; skipping."
           fi

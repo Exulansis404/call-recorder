@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Earshot keeps recordings on the phone. The only network it ever uses is a connection to
+    <!-- CallShed keeps recordings on the phone. The only network it ever uses is a connection to
          the phone's own Wireless debugging, over the loopback address, for the optional
          "Clear sound" mode. Android requires this permission for any such connection. -->
     <uses-permission android:name="android.permission.INTERNET" />

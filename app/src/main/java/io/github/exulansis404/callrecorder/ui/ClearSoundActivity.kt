@@ -18,7 +18,7 @@ import io.github.exulansis404.callrecorder.app
 
 /**
  * Sets up the optional Clear sound mode in plain steps. Nothing here is hidden: the phone has to
- * approve Earshot through its own Wireless debugging, and this screen only guides the user to it.
+ * approve CallShed through its own Wireless debugging, and this screen only guides the user to it.
  */
 class ClearSoundActivity : BaseActivity() {
     private lateinit var options: OptionList

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Earshot</string>
+    <string name="app_name">CallShed</string>
     <string name="service_description">Notices when a call starts and records it. Android only gives call audio to accessibility services. This app sees which app is open and its call notifications. It cannot read your screen, and it has no internet access.</string>
 
     <string name="source_phone">Phone</string>
@@ -106,7 +106,7 @@
     <string name="step_permissions">1. Allow permissions</string>
     <string name="step_permissions_help">Microphone to record. Phone, call log and contacts to show who you talked to.</string>
     <string name="step_service">2. Turn on the recording service</string>
-    <string name="step_service_help">In the list, open Earshot and turn it on. Android only gives call sound to this kind of service.</string>
+    <string name="step_service_help">In the list, open CallShed and turn it on. Android only gives call sound to this kind of service.</string>
     <string name="step_restricted">The switch is grey?</string>
     <string name="step_restricted_help">Tap here, open the ⋮ menu at the top right and choose “Allow restricted settings”. Then do step 2 again.</string>
     <string name="step_battery">3. Keep it running</string>
@@ -127,8 +127,8 @@
     <string name="clear_sound_help">Records both sides clearly without the speaker. Needs a one-time setup. Tap to begin.</string>
     <string name="clear_sound_ready">On. Falls back to the microphone if it does not work on a call.</string>
     <string name="clear_sound_setup">Set up Clear sound</string>
-    <string name="clear_sound_setup_help">Pair this phone so Earshot can read call audio</string>
-    <string name="clear_sound_intro">This lets Earshot record both voices clearly, even without the speaker. You do this once. It takes about a minute. Follow the three steps in order.</string>
+    <string name="clear_sound_setup_help">Pair this phone so CallShed can read call audio</string>
+    <string name="clear_sound_intro">This lets CallShed record both voices clearly, even without the speaker. You do this once. It takes about a minute. Follow the three steps in order.</string>
     <string name="clear_sound_step_developer">1. Turn on Developer options</string>
     <string name="clear_sound_step_developer_help">Tap here to open About phone. Find “Build number” and tap it 7 times. You will see “You are now a developer”.</string>
     <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>

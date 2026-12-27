@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Earshot"
+rootProject.name = "CallShed"
 include(":app")

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Earshot</string>
+    <string name="app_name">CallShed</string>
     <string name="service_description">কল শুরু হলে তা বুঝে রেকর্ড করে। অ্যান্ড্রয়েড শুধু অ্যাক্সেসিবিলিটি সার্ভিসকেই কলের শব্দ দেয়। এই অ্যাপ শুধু দেখে কোন অ্যাপ খোলা আছে এবং তার কলের নোটিফিকেশন। এটি আপনার স্ক্রিন পড়তে পারে না এবং এর ইন্টারনেট ব্যবহারের অনুমতি নেই।</string>
 
     <string name="source_phone">ফোন</string>
@@ -99,7 +99,7 @@
     <string name="step_permissions">১. অনুমতি দিন</string>
     <string name="step_permissions_help">রেকর্ড করতে মাইক্রোফোন। কার সঙ্গে কথা হয়েছে দেখাতে ফোন, কল লগ ও কন্টাক্ট।</string>
     <string name="step_service">২. রেকর্ডিং সার্ভিস চালু করুন</string>
-    <string name="step_service_help">তালিকা থেকে Earshot খুলে চালু করুন। অ্যান্ড্রয়েড শুধু এই ধরনের সার্ভিসকেই কলের শব্দ দেয়।</string>
+    <string name="step_service_help">তালিকা থেকে CallShed খুলে চালু করুন। অ্যান্ড্রয়েড শুধু এই ধরনের সার্ভিসকেই কলের শব্দ দেয়।</string>
     <string name="step_restricted">সুইচ ধূসর দেখাচ্ছে?</string>
     <string name="step_restricted_help">এখানে চাপুন, ওপরে ডানে ⋮ মেনু থেকে “Allow restricted settings” বেছে নিন। তারপর ধাপ ২ আবার করুন।</string>
     <string name="step_battery">৩. চালু রাখুন</string>

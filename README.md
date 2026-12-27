@@ -1,4 +1,4 @@
-# Earshot
+# CallShed
 
 A call recorder for Android 8 and newer. No root, no ads, no accounts. Recordings stay on the phone.
 
@@ -11,15 +11,15 @@ A call recorder for Android 8 and newer. No root, no ads, no accounts. Recording
 
 ## Install
 
-1. Download `Earshot.apk` from [Releases](../../releases) and open it.
-2. Open Earshot and follow the three setup steps.
+1. Download `CallShed.apk` from [Releases](../../releases) and open it.
+2. Open CallShed and follow the three setup steps.
 3. If the service switch is grey, open the app's info screen, tap ⋮ and choose **Allow restricted settings**.
 
 ## Sound quality
 
-Android does not let apps read call audio directly, so Earshot records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
+Android does not let apps read call audio directly, so CallShed records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
 
-For clear sound without the speaker, install [Shizuku](https://shizuku.rikka.app) (Android 12 and newer) and turn it on in Earshot's settings. It is optional, and Earshot goes back to the microphone when Shizuku is not running.
+For clear sound without the speaker, install [Shizuku](https://shizuku.rikka.app) (Android 12 and newer) and turn it on in CallShed's settings. It is optional, and CallShed goes back to the microphone when Shizuku is not running.
 
 Phones differ. **Settings → Test my phone** finds the best audio source during a call.
 
@@ -42,7 +42,7 @@ Build with `./gradlew assembleRelease`. Every push is built by GitHub Actions, a
 
 ## Privacy
 
-Earshot has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for one reason only: the optional Clear sound mode connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It connects to nothing else.
+CallShed has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for one reason only: the optional Clear sound mode connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It connects to nothing else.
 
 ## Thanks
 

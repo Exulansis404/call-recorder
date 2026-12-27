@@ -20,9 +20,9 @@ import java.util.Date
 import javax.security.auth.x500.X500Principal
 
 /**
- * Earshot's own ADB identity, kept on the phone. The library handles the pairing and the
+ * CallShed's own ADB identity, kept on the phone. The library handles the pairing and the
  * encrypted connection; this subclass only supplies a stable key and certificate so that, once
- * the phone has approved Earshot, it stays approved and need not be paired again.
+ * the phone has approved CallShed, it stays approved and need not be paired again.
  */
 class AdbManager private constructor(context: Context) : AbsAdbConnectionManager() {
     private val keyFile = File(context.filesDir, "adbkey")
@@ -49,14 +49,14 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
 
     override fun getCertificate(): X509Certificate = certificate
 
-    override fun getDeviceName(): String = "Earshot"
+    override fun getDeviceName(): String = "CallShed"
 
     private fun generate(): Pair<PrivateKey, X509Certificate> {
         val generator = KeyPairGenerator.getInstance("RSA")
         generator.initialize(2048, SecureRandom.getInstance("SHA1PRNG"))
         val pair = generator.generateKeyPair()
 
-        val name = X500Principal("CN=Earshot")
+        val name = X500Principal("CN=CallShed")
         val from = Date(System.currentTimeMillis() - 24L * 60 * 60 * 1000)
         val to = Date(System.currentTimeMillis() + 50L * 365 * 24 * 60 * 60 * 1000)
         val builder = JcaX509v3CertificateBuilder(

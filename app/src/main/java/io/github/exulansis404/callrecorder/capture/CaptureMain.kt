@@ -16,11 +16,11 @@ import java.nio.ByteOrder
 import kotlin.system.exitProcess
 
 /**
- * The one piece of Earshot that runs as Android's shell user. Earshot's own in-app ADB client
+ * The one piece of CallShed that runs as Android's shell user. CallShed's own in-app ADB client
  * (see the adb package) starts it with `app_process` over a Wireless-debugging connection to this
  * same phone. The shell user may read the call audio that an ordinary app is not allowed to, so
  * this records both sides of the call and writes the raw sound to its standard output, which the
- * ADB connection carries back to Earshot. It stores nothing and sends nothing anywhere.
+ * ADB connection carries back to CallShed. It stores nothing and sends nothing anywhere.
  *
  * Output: the four bytes "EAR1", then little-endian int32 sample rate and int32 channel count,
  * then interleaved signed 16-bit little-endian samples until the connection closes.
@@ -41,7 +41,7 @@ object CaptureMain {
             System.err.println("capture failed: $e")
             exitProcess(2)
         }
-        // Earshot closing the connection shows up as the end of this process's input: stop then.
+        // CallShed closing the connection shows up as the end of this process's input: stop then.
         Thread {
             runCatching { while (System.`in`.read() >= 0) Unit }
             inputs.interrupt()

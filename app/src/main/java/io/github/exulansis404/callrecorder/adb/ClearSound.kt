@@ -10,7 +10,7 @@ import io.github.exulansis404.callrecorder.app
 /**
  * The optional "Clear sound" mode. It records both sides of a call directly, through a connection
  * to this phone's own Wireless debugging, so the sound does not depend on the speaker. When it is
- * off, not set up, or not working on a given phone, Earshot records through the microphone instead.
+ * off, not set up, or not working on a given phone, CallShed records through the microphone instead.
  */
 class ClearSound(context: Context) {
     private val appContext = context.applicationContext
@@ -43,7 +43,7 @@ class ClearSound(context: Context) {
         val apk = appContext.applicationInfo.sourceDir
         val mode = if (internet) "internet" else "phone"
         val command = "shell:export CLASSPATH=$apk; exec app_process /system/bin " +
-            "--nice-name=earshot_capture io.github.exulansis404.callrecorder.capture.CaptureMain $mode 2>/dev/null"
+            "--nice-name=callshed_capture io.github.exulansis404.callrecorder.capture.CaptureMain $mode 2>/dev/null"
         val opened = AdbShellSource(manager.openStream(command))
         source = opened
         return opened
