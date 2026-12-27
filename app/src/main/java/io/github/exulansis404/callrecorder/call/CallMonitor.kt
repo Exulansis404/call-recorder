@@ -41,6 +41,16 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
 
     private val startCheck = Runnable { if (current == null && callKind() == Kind.INTERNET) begin(Call(isPhone = false)) }
     private val endCheck = Runnable { if (current != null && callKind() == null) end() }
+
+    /** Before Android 12 nothing announces that the audio mode has changed back after a call. */
+    private val poll = object : Runnable {
+        override fun run() {
+            if (current == null) return
+            handler.postDelayed(this, POLL_INTERVAL_MS)
+            evaluate()
+        }
+    }
+
     private val identifyDeadline = Runnable {
         current?.takeIf { it.source == null }?.let {
             it.source = CallSource.OTHER
@@ -60,7 +70,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     private val modeListener: Any? =
         if (Build.VERSION.SDK_INT >= 31) AudioManager.OnModeChangedListener { evaluate() } else null
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag") // Only the system can send this broadcast.
+    @SuppressLint("UnspecifiedRegisterReceiverFlag", "MissingPermission") // Only the system can send this broadcast.
     fun start() {
         val filter = IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -72,6 +82,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         if (Build.VERSION.SDK_INT >= 31) {
             audio.addOnModeChangedListener(context.mainExecutor, modeListener as AudioManager.OnModeChangedListener)
         }
+        if (canSeePhoneState() && telecom.isInManagedCall) phoneState = TelephonyManager.EXTRA_STATE_OFFHOOK
         evaluate()
     }
 
@@ -155,6 +166,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         handler.removeCallbacks(startCheck)
         current = call
         if (!call.isPhone && !identifier.identify(call)) handler.postDelayed(identifyDeadline, IDENTIFY_LIMIT_MS)
+        if (Build.VERSION.SDK_INT < 31) handler.postDelayed(poll, POLL_INTERVAL_MS)
         listener.onCallStarted(call)
     }
 
@@ -163,33 +175,38 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         current = null
         handler.removeCallbacks(endCheck)
         handler.removeCallbacks(identifyDeadline)
-        identifier.onCallEnded()
+        handler.removeCallbacks(poll)
+        if (!call.isPhone) identifier.reset()
         listener.onCallEnded(call)
     }
 
     private enum class Kind { PHONE, INTERNET }
 
     private fun callKind(): Kind? {
-        val mode = audio.mode
-        val offHook = phoneState == TelephonyManager.EXTRA_STATE_OFFHOOK
+        val offHook = if (canSeePhoneState()) {
+            phoneState == TelephonyManager.EXTRA_STATE_OFFHOOK
+        } else {
+            audio.mode == AudioManager.MODE_IN_CALL
+        }
         return when {
-            mode == AudioManager.MODE_IN_CALL -> Kind.PHONE
             offHook && !isAppCall() -> Kind.PHONE
             // Before Android 10 only one app can use the microphone, and that has to be the caller.
             Build.VERSION.SDK_INT < 29 -> null
-            offHook || mode == AudioManager.MODE_IN_COMMUNICATION -> Kind.INTERNET
+            offHook || audio.mode == AudioManager.MODE_IN_COMMUNICATION -> Kind.INTERNET
             else -> null
         }
     }
 
     /** Some messaging apps register their calls with Android, which then look like phone calls. */
     @SuppressLint("MissingPermission")
-    private fun isAppCall() = context.checkSelfPermission(READ_PHONE_STATE) == PERMISSION_GRANTED &&
-        telecom.isInCall && !telecom.isInManagedCall
+    private fun isAppCall() = canSeePhoneState() && telecom.isInCall && !telecom.isInManagedCall
+
+    private fun canSeePhoneState() = context.checkSelfPermission(READ_PHONE_STATE) == PERMISSION_GRANTED
 
     private companion object {
         const val START_DELAY_MS = 700L
         const val END_DELAY_MS = 800L
+        const val POLL_INTERVAL_MS = 2_000L
         const val IDENTIFY_LIMIT_MS = 10_000L
     }
 }
