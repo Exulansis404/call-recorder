@@ -50,7 +50,7 @@ class InternetCallIdentifier {
         return call.source != null
     }
 
-    fun onCallEnded() {
+    fun reset() {
         notification = null
     }
 
