@@ -30,7 +30,7 @@ class CallCaptureService(context: Context) : ICallCapture.Stub() {
     override fun start(internetCall: Boolean): ParcelFileDescriptor? {
         val caller = Binder.clearCallingIdentity()
         return try {
-            capture?.stop()
+            capture?.finish()
             val (reader, writer) = ParcelFileDescriptor.createPipe()
             val opened = try {
                 if (internetCall) openInternetCall() else openPhoneCall()
@@ -51,7 +51,7 @@ class CallCaptureService(context: Context) : ICallCapture.Stub() {
 
     @Synchronized
     override fun stop() {
-        capture?.stop()
+        capture?.finish()
         capture = null
     }
 
@@ -125,10 +125,10 @@ class CallCaptureService(context: Context) : ICallCapture.Stub() {
         var heardOtherSide = false
             private set
 
-        fun stop(waitMs: Long = 1_000) {
+        fun finish() {
             active = false
             inputs.interrupt()
-            join(waitMs)
+            join(STOP_TIMEOUT_MS)
         }
 
         override fun run() {
@@ -158,5 +158,9 @@ class CallCaptureService(context: Context) : ICallCapture.Stub() {
                 target[i] = (target[i] + other[i]).coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
             }
         }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 1_000L
     }
 }
