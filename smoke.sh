@@ -31,7 +31,7 @@ adb shell content insert --uri content://com.android.contacts/data --bind raw_co
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:01711000222
 say "hostmic: $(adb emu avd hostmicon 2>&1 | tr "\n" " ")"
 say "--- phone call"
-adb emu gsm call 01711000222; sleep 5; adb shell input keyevent KEYCODE_CALL; sleep 6
+adb emu gsm call 01711000222; sleep 5; adb shell input keyevent KEYCODE_CALL; sleep 2; adb shell dumpsys telephony.registry | grep -m2 mCallState= | sed "s/^/SMOKE [$API] state/"; sleep 4
 adb shell am start -W -n $PKG/.ui.MainActivity; sleep 2; shot recording
 adb shell dumpsys audio | grep -iE "silenced|pack.*callrec" | sed "s/^/SMOKE [$API] /" | head -8
 adb shell dumpsys audio | grep -iE "voice_call" | tail -3 | sed "s/^/SMOKE [$API] /"
