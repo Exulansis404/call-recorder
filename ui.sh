@@ -32,9 +32,15 @@ adb shell input keyevent BACK; sleep 2
 adb shell "sqlite3 $D/databases/recordings.db 'select * from recordings'" | sed "s/^/SMOKE [$API] db: /"
 adb shell locksettings set-pin 1234; adb shell su 0 am start -n $PKG/.ui.SettingsActivity; sleep 2
 adb shell input swipe 300 1200 300 200; sleep 1; tapt "Delete old recordings"; shot dialog; tapt "After 30 days, except favourites"; adb shell input swipe 300 1200 300 200; sleep 1; tapt "App lock"; shot lockon
-adb shell input keyevent HOME; sleep 2; adb shell su 0 am start -n $PKG/.ui.MainActivity; sleep 4; shot locked
-adb shell input text 1234; adb shell input keyevent ENTER; sleep 3; shot unlocked
-say "focus $(adb shell dumpsys window | grep mCurrentFocus)"
+adb shell input keyevent HOME; sleep 3; adb shell su 0 am start -n $PKG/.ui.MainActivity; sleep 5
+say "locked focus $(adb shell dumpsys window | grep mCurrentFocus)"
+adb shell input keyevent BACK; sleep 3
+say "cancelled focus $(adb shell dumpsys window | grep mCurrentFocus)"
+adb shell su 0 am start -n $PKG/.ui.MainActivity; sleep 5
+adb shell input text 1234; adb shell input keyevent ENTER; sleep 4
+say "unlocked focus $(adb shell dumpsys window | grep mCurrentFocus)"
+adb shell su 0 am start -n $PKG/.ui.SkipListActivity; sleep 3
+say "inside focus $(adb shell dumpsys window | grep mCurrentFocus)"
 adb shell su 0 am start -n $PKG/.ui.PlayerActivity --el id 1; sleep 2; tapt Delete; sleep 1; shot delete; tapt Delete; tapt DELETE; sleep 2; shot deleted
 adb shell "ls $D/files/recordings; cat $D/shared_prefs/settings.xml" | sed "s/^/SMOKE [$API] end: /"
 adb logcat -d -b crash | sed "s/^/SMOKE CRASH [$API] /" | head -30
