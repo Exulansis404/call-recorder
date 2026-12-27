@@ -122,7 +122,8 @@ class CallRecorder(private val context: Context) {
             if (!level.silent && recording.capture == null) recording.secondsOnSource = 0
             when {
                 recording.capture != null -> watchShizuku(recording)
-                recording.secondsOnSource >= SILENCE_LIMIT_S && !recording.heardSound -> useMicrophone(recording, recording.sourceIndex + 1)
+                recording.sources.size > 1 && !recording.heardSound && recording.secondsOnSource >= SILENCE_LIMIT_S ->
+                    useMicrophone(recording, recording.sourceIndex + 1)
             }
         }
     }
