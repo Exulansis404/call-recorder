@@ -1,4 +1,7 @@
 name: CapTest
+permissions:
+  contents: write
+
 on:
   push:
     branches: [clear-sound]
@@ -38,5 +41,5 @@ jobs:
         run: |
           B=cap-${{ matrix.api }}; cd $GITHUB_WORKSPACE
           git init -q cap && cp -r rec cap/ 2>/dev/null; cd cap && git checkout -q -b $B && git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm cap
+          git -c user.name=ci -c user.email=ci@localhost commit -qm cap --allow-empty
           git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} $B

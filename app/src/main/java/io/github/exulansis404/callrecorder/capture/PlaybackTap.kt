@@ -58,8 +58,10 @@ class PlaybackTap private constructor(val record: AudioRecord, private val polic
                 .setSampleRate(SAMPLE_RATE)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                 .build()
-            val rule = ruleClass.builder()
-                .set("setTargetMixRole", int to ruleClass.constant("MIX_ROLE_PLAYERS"))
+            val ruleBuilder = ruleClass.builder()
+            // Only some Android versions have this; the default role is the right one anyway.
+            runCatching { ruleBuilder.set("setTargetMixRole", int to ruleClass.constant("MIX_ROLE_PLAYERS")) }
+            val rule = ruleBuilder
                 .set("addMixRule", int to ruleClass.constant("RULE_MATCH_ATTRIBUTE_USAGE"), Any::class.java to voice)
                 .set("voiceCommunicationCaptureAllowed", boolean to true)
                 .set("allowPrivilegedPlaybackCapture", boolean to true)
