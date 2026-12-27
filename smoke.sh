@@ -16,8 +16,9 @@ if [ -n "$SHZ" ]; then
  say "grant: $(adb shell pm grant $PKG moe.shizuku.manager.permission.API_V23 2>&1 | head -1)"
  adb shell am start -n moe.shizuku.privileged.api/moe.shizuku.manager.MainActivity; sleep 3
  adb unroot; sleep 4; adb wait-for-device
- LIB=$(adb shell pm path moe.shizuku.privileged.api | sed 's/package://;s/base.apk.*//')lib/x86_64/libshizuku.so
- adb shell $LIB 2>&1 | grep -E "session:|Kothon" | sed "s/^/SMOKE [$API] shizuku: /"; sleep 3; adb root; sleep 4; adb wait-for-device
+ sleep 3; APKP=$(adb shell pm path moe.shizuku.privileged.api | head -1 | tr -d '\r'); APKP=${APKP#package:}; say "shizuku apk: $APKP"
+ adb shell "ls $(dirname $APKP)/lib/x86_64; $(dirname $APKP)/lib/x86_64/libshizuku.so" > shz.txt 2>&1; tail -8 shz.txt | sed "s/^/SMOKE [$API] shizuku: /"; sleep 3; adb root; sleep 4; adb wait-for-device
+ say "server: $(adb shell ps -A | grep -i shizuku | tr '\n' ';')"
 fi
 adb shell dumpsys deviceidle whitelist +$PKG
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService
@@ -32,6 +33,7 @@ say "--- phone call"
 adb emu gsm call 01711000222; sleep 5; adb shell input keyevent KEYCODE_CALL; sleep 6
 adb shell am start -W -n $PKG/.ui.MainActivity; sleep 2; shot recording
 adb shell dumpsys audio | grep -iE "silenced|pack.*callrec" | sed "s/^/SMOKE [$API] /" | head -8
+adb shell dumpsys audio | grep -iE "voice_call" | tail -3 | sed "s/^/SMOKE [$API] /"
 adb shell dumpsys activity services $PKG | grep -E "isForeground|foregroundId" | sed "s/^/SMOKE [$API] /"
 adb shell input keyevent KEYCODE_SLEEP; sleep 6
 say "screen off:"; adb shell dumpsys audio | grep -iE "silenced" | sed "s/^/SMOKE [$API] /" | tail -3
