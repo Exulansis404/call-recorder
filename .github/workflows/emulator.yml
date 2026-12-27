@@ -43,7 +43,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim -no-snapshot
           script: ./smoke.sh ${{ matrix.api }} ${{ matrix.shizuku }}
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { QEMU_AUDIO_DRV: pa, GH_TOKEN: "${{ github.token }}" }
       - if: always()
         run: |
           B=shots-${{ matrix.api }}${{ matrix.shizuku }}
