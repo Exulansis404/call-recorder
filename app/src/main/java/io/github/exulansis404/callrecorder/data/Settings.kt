@@ -7,6 +7,11 @@ import android.telephony.PhoneNumberUtils
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    /** Appearance: [THEME_SYSTEM], [THEME_LIGHT] or [THEME_DARK]. */
+    var themeMode: Int
+        get() = prefs.getInt("theme_mode", THEME_SYSTEM)
+        set(value) = prefs.edit().putInt("theme_mode", value).apply()
+
     var speakerReminder: Boolean
         get() = prefs.getBoolean("speaker_reminder", true)
         set(value) = prefs.edit().putBoolean("speaker_reminder", value).apply()
@@ -65,5 +70,13 @@ class Settings(context: Context) {
 
     companion object {
         const val AUTOMATIC = -1
+
+        const val THEME_SYSTEM = 0
+        const val THEME_LIGHT = 1
+        const val THEME_DARK = 2
+
+        /** Reads the stored appearance without building a full [Settings]; used before the UI exists. */
+        fun themeMode(context: Context): Int =
+            context.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("theme_mode", THEME_SYSTEM)
     }
 }

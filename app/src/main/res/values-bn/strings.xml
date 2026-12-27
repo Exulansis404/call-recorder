@@ -65,6 +65,10 @@
     <string name="section_quality">শব্দের মান</string>
     <string name="section_storage">স্টোরেজ ও গোপনীয়তা</string>
     <string name="section_app">অ্যাপ</string>
+    <string name="appearance">চেহারা</string>
+    <string name="appearance_system">সিস্টেম ডিফল্ট</string>
+    <string name="appearance_light">লাইট</string>
+    <string name="appearance_dark">ডার্ক</string>
     <string name="phone_calls">ফোন কল</string>
     <string name="speaker_reminder">স্পিকারের কথা মনে করানো</string>
     <string name="speaker_reminder_help">রেকর্ড শুরু হলে ছোট একটি বার্তা দেখায়</string>

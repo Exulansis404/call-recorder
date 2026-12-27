@@ -124,6 +124,22 @@ class SettingsActivity : BaseActivity() {
 
     private fun showAppOptions() {
         options.section(R.string.section_app)
+        options.action(R.string.appearance, getString(appearanceName(settings.themeMode))) {
+            val modes = listOf(Settings.THEME_SYSTEM, Settings.THEME_LIGHT, Settings.THEME_DARK)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.appearance)
+                .setSingleChoiceItems(
+                    modes.map { getString(appearanceName(it)) }.toTypedArray(),
+                    modes.indexOf(settings.themeMode),
+                ) { dialog, index ->
+                    dialog.dismiss()
+                    if (settings.themeMode != modes[index]) {
+                        settings.themeMode = modes[index]
+                        recreate()
+                    }
+                }
+                .show()
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             options.action(R.string.language, getString(R.string.language_help), R.drawable.ic_next) {
                 startActivity(Intent(ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)))
@@ -138,6 +154,12 @@ class SettingsActivity : BaseActivity() {
         options.action(R.string.about, getString(R.string.about_sub), R.drawable.ic_next) {
             startActivity(Intent(this, AboutActivity::class.java))
         }
+    }
+
+    private fun appearanceName(mode: Int) = when (mode) {
+        Settings.THEME_LIGHT -> R.string.appearance_light
+        Settings.THEME_DARK -> R.string.appearance_dark
+        else -> R.string.appearance_system
     }
 
     private fun autoDeleteText(days: Int) =

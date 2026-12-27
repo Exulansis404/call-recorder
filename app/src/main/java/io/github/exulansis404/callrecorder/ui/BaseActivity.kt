@@ -2,7 +2,9 @@ package io.github.exulansis404.callrecorder.ui
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
@@ -11,10 +13,28 @@ import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.app
+import io.github.exulansis404.callrecorder.data.Settings
 
 /** Shared behaviour of all screens: space for the system bars, the back button and the app lock. */
 abstract class BaseActivity : Activity() {
     private lateinit var root: View
+
+    /** Forces light or dark when the user has overridden the system appearance. */
+    override fun attachBaseContext(newBase: Context) {
+        val mode = Settings.themeMode(newBase)
+        if (mode == Settings.THEME_SYSTEM) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val night = if (mode == Settings.THEME_DARK) {
+            Configuration.UI_MODE_NIGHT_YES
+        } else {
+            Configuration.UI_MODE_NIGHT_NO
+        }
+        val override = Configuration(newBase.resources.configuration)
+        override.uiMode = (override.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        super.attachBaseContext(newBase.createConfigurationContext(override))
+    }
 
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
