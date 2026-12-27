@@ -19,6 +19,7 @@ import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Direction
 
 /** Notices when phone calls and internet calls start, change and end. Main thread only. */
+@SuppressLint("MissingPermission") // Checked in askTelecom.
 class CallMonitor(private val context: Context, private val listener: Listener) {
 
     interface Listener {
@@ -70,7 +71,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     private val modeListener: Any? =
         if (Build.VERSION.SDK_INT >= 31) AudioManager.OnModeChangedListener { evaluate() } else null
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag", "MissingPermission") // Only the system can send this broadcast.
+    @SuppressLint("UnspecifiedRegisterReceiverFlag") // Only the system can send this broadcast.
     fun start() {
         val filter = IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -82,7 +83,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         if (Build.VERSION.SDK_INT >= 31) {
             audio.addOnModeChangedListener(context.mainExecutor, modeListener as AudioManager.OnModeChangedListener)
         }
-        if (canSeePhoneState() && telecom.isInManagedCall) phoneState = TelephonyManager.EXTRA_STATE_OFFHOOK
+        if (askTelecom { it.isInManagedCall }) phoneState = TelephonyManager.EXTRA_STATE_OFFHOOK
         evaluate()
     }
 
@@ -198,8 +199,14 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     }
 
     /** Some messaging apps register their calls with Android, which then look like phone calls. */
-    @SuppressLint("MissingPermission")
-    private fun isAppCall() = canSeePhoneState() && telecom.isInCall && !telecom.isInManagedCall
+    private fun isAppCall() = askTelecom { it.isInCall && !it.isInManagedCall }
+
+    /** Just after the permission was granted, Android can still refuse for a moment. */
+    private inline fun askTelecom(question: (TelecomManager) -> Boolean) = try {
+        canSeePhoneState() && question(telecom)
+    } catch (_: SecurityException) {
+        false
+    }
 
     private fun canSeePhoneState() = context.checkSelfPermission(READ_PHONE_STATE) == PERMISSION_GRANTED
 
