@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Earshot — Call recorder for Android</title>
+<meta name="claude:search" content="Earshot is the download and documentation site for a free, open-source Android call recorder. Visitors download the app and read install, setup and troubleshooting help. It is a clean teal landing page with a phone mockup, feature cards, step-by-step guides and an FAQ. Also called the Earshot call recorder home page.">
+<meta name="description" content="Earshot records phone calls and messaging-app calls on Android. No root, no ads, no account. Recordings stay on your phone." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2317685E' d='M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z'/%3E%3Ccircle fill='%23D8432B' cx='17.5' cy='6.5' r='3.5'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --accent:#17685e; --accent-2:#1f8a7c; --on-accent:#fff; --record:#d8432b;
+    --bg:#f3f6f5; --card:#ffffff; --ink:#132320; --muted:#5a6b67; --line:#e4ebe8;
+    --soft:#e2efec; --shadow:0 1px 2px rgba(10,40,35,.05),0 12px 30px -16px rgba(10,40,35,.18);
+  }
+  html[data-theme="dark"]{
+    --accent:#6fcebe; --accent-2:#8ad8c9; --on-accent:#06302a; --record:#ff7a62;
+    --bg:#0d1413; --card:#161f1d; --ink:#e9efed; --muted:#9bada8; --line:#243330;
+    --soft:#1d2d2a; --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.6);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --accent:#6fcebe; --accent-2:#8ad8c9; --on-accent:#06302a; --record:#ff7a62;
+      --bg:#0d1413; --card:#161f1d; --ink:#e9efed; --muted:#9bada8; --line:#243330;
+      --soft:#1d2d2a; --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Bengali",sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:var(--on-accent);
+    font-weight:600;padding:13px 22px;border-radius:999px;border:0;cursor:pointer;font-size:15px;
+    transition:transform .15s ease,filter .15s ease;white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn.ghost{background:var(--soft);color:var(--accent)}
+  .btn svg{width:18px;height:18px}
+  .tag{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+  .brand .mark{width:30px;height:30px}
+  .nav nav{margin-left:auto;display:flex;gap:26px;align-items:center}
+  .nav nav a{color:var(--muted);font-size:15px;font-weight:500}
+  .nav nav a:hover{color:var(--ink)}
+  .icon-btn{background:var(--soft);border:0;color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+  .icon-btn svg{width:18px;height:18px}
+  .menu-btn{display:none}
+
+  /* hero */
+  .hero{padding:70px 0 40px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  .hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;margin:14px 0 16px;letter-spacing:-.02em}
+  .hero p.lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:30em}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .meta{color:var(--muted);font-size:14px;margin-top:14px}
+  .glow{position:absolute;inset:auto auto 0 50%;width:900px;height:380px;transform:translate(-50%,40%);
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent);
+    filter:blur(20px);z-index:-1}
+
+  /* phone mock */
+  .phone{justify-self:center;width:280px;filter:drop-shadow(0 30px 50px rgba(10,40,35,.22))}
+  html[data-theme="dark"] .phone{filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+
+  /* strip */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+  .strip .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:center;padding:16px 22px;color:var(--muted);font-size:14.5px;font-weight:500}
+  .strip b{color:var(--ink)}
+  .strip span{display:inline-flex;align-items:center;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+  section{padding:64px 0}
+  .shead{max-width:640px;margin:0 0 34px}
+  .shead h2{font-size:clamp(26px,3.4vw,34px);margin:8px 0 8px;letter-spacing:-.01em}
+  .shead p{color:var(--muted);margin:0;font-size:17px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .card .ic{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
+  .card .ic svg{width:22px;height:22px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+
+  .apps{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:9px 15px;font-size:14.5px;font-weight:500}
+  .chip .d{width:9px;height:9px;border-radius:50%}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);position:relative}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:22px;width:30px;height:30px;
+    background:var(--accent);color:var(--on-accent);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+  .step h3{margin:8px 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+  .note{background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--ink);font-size:14.5px;margin-top:14px}
+  .note b{color:var(--accent)}
+
+  /* table */
+  .tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .tbl th,.tbl td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+  .tbl th{background:var(--soft);font-weight:600}
+  .tbl tr:last-child td{border-bottom:0}
+  .ok{color:var(--accent);font-weight:600}
+  .meh{color:var(--muted)}
+
+  /* accordion */
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  details summary{list-style:none;cursor:pointer;padding:17px 20px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:var(--accent);font-size:22px;font-weight:400;transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details .body{padding:0 20px 18px;color:var(--muted);font-size:15.5px}
+  details .body p{margin:0 0 10px}
+  details .body b{color:var(--ink)}
+
+  .cta-band{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border-radius:24px;padding:46px 34px;text-align:center}
+  .cta-band h2{margin:0 0 8px;font-size:30px}
+  .cta-band p{margin:0 0 22px;opacity:.9;font-size:17px}
+  .cta-band .btn{background:var(--on-accent);color:var(--accent)}
+
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;padding:34px 0 50px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
+  .warnbox{border:1px solid var(--line);border-left:3px solid var(--record);background:var(--card);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin-top:18px}
+
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr;text-align:center}
+    .hero p.lead{margin-inline:auto}.cta{justify-content:center}
+    .phone{grid-row:1;width:240px}
+    .grid,.steps{grid-template-columns:1fr 1fr}
+    .nav nav{display:none}.nav nav.open{display:flex;position:absolute;top:62px;left:0;right:0;flex-direction:column;
+      background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;gap:14px}
+    .menu-btn{display:grid;margin-left:auto}
+  }
+  @media (max-width:560px){.grid,.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg class="mark" viewBox="0 0 24 24"><path fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/><circle fill="var(--record)" cx="17.5" cy="6.5" r="3.5"/></svg>
+      Earshot
+    </a>
+    <button class="icon-btn menu-btn" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav id="navlinks">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#setup">Setup</a>
+      <a href="#clear">Clear sound</a>
+      <a href="#faq">Help</a>
+      <button class="icon-btn" id="theme" aria-label="Theme"><svg id="themeicon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0112 3z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<a id="top"></a>
+<section class="hero">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag">Android call recorder</span>
+      <h1>Every call, kept on your phone.</h1>
+      <p class="lead">Record phone calls and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber. No root, no ads, no account — and nothing ever leaves your phone.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Exulansis404/call-recorder/releases/latest/download/Earshot.apk" id="dl">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-5.7 1.4-1.4L12 13.6V3zM5 19h14v2H5z"/></svg>
+          Download for Android
+        </a>
+        <a class="btn ghost" href="https://github.com/Exulansis404/call-recorder">View on GitHub</a>
+      </div>
+      <div class="meta">Version 2.0.1 · about 4 MB · Android 8.0 and newer</div>
+    </div>
+    <svg class="phone" viewBox="0 0 300 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Earshot recordings screen">
+      <rect x="4" y="4" width="292" height="592" rx="40" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+      <rect x="16" y="16" width="268" height="568" rx="30" fill="var(--bg)"/>
+      <text x="34" y="62" font-family="sans-serif" font-size="22" font-weight="700" fill="var(--ink)">Earshot</text>
+      <circle cx="262" cy="55" r="12" fill="none" stroke="var(--muted)" stroke-width="2"/><circle cx="262" cy="55" r="3.5" fill="var(--muted)"/>
+      <rect x="30" y="80" width="240" height="40" rx="20" fill="var(--card)" stroke="var(--line)"/>
+      <circle cx="52" cy="100" r="7" fill="none" stroke="var(--muted)" stroke-width="2"/><line x1="57" y1="105" x2="62" y2="110" stroke="var(--muted)" stroke-width="2"/>
+      <text x="72" y="105" font-family="sans-serif" font-size="13" fill="var(--muted)">Search</text>
+      <rect x="30" y="132" width="52" height="30" rx="15" fill="var(--accent)"/><text x="44" y="151" font-family="sans-serif" font-size="12" fill="var(--on-accent)">All</text>
+      <rect x="90" y="132" width="86" height="30" rx="15" fill="var(--card)" stroke="var(--line)"/><text x="104" y="151" font-family="sans-serif" font-size="12" fill="var(--ink)">Favourites</text>
+      <rect x="184" y="132" width="64" height="30" rx="15" fill="var(--card)" stroke="var(--line)"/><text x="198" y="151" font-family="sans-serif" font-size="12" fill="var(--ink)">Phone</text>
+      <!-- rows -->
+      <g font-family="sans-serif">
+        <circle cx="48" cy="200" r="20" fill="var(--soft)"/><path transform="translate(38,190) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
+        <text x="80" y="196" font-size="15" font-weight="600" fill="var(--ink)">Ayesha Rahman</text>
+        <text x="80" y="214" font-size="12" fill="var(--muted)">7:12 PM · WhatsApp · Incoming</text>
+        <text x="236" y="203" font-size="13" fill="var(--muted)">04:38</text>
+
+        <circle cx="48" cy="258" r="20" fill="var(--soft)"/><path transform="translate(38,248) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
+        <text x="80" y="254" font-size="15" font-weight="600" fill="var(--ink)">Rafiqul Islam</text>
+        <text x="80" y="272" font-size="12" fill="var(--muted)">6:05 PM · Phone · Outgoing</text>
+        <text x="236" y="261" font-size="13" fill="var(--muted)">12:20</text>
+
+        <circle cx="48" cy="316" r="20" fill="var(--soft)"/><path transform="translate(38,306) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
+        <text x="80" y="312" font-size="15" font-weight="600" fill="var(--ink)">Maa</text>
+        <text x="80" y="330" font-size="12" fill="var(--muted)">2:41 PM · Phone · Incoming</text>
+        <path d="M232 309 l3 6 6 .8 -4.5 4.3 1 6 -5.5-3 -5.5 3 1-6 -4.5-4.3 6-.8z" fill="var(--record)"/>
+      </g>
+      <circle cx="248" cy="548" r="26" fill="var(--accent)"/><circle cx="248" cy="548" r="9" fill="var(--on-accent)"/>
+    </svg>
+  </div>
+</section>
+
+<div class="strip"><div class="wrap">
+  <span><span class="dot"></span><b>No root</b></span>
+  <span><span class="dot"></span><b>No ads</b></span>
+  <span><span class="dot"></span><b>No account</b></span>
+  <span><span class="dot"></span><b>Works offline</b></span>
+  <span><span class="dot"></span><b>Open source</b></span>
+</div></div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Features</span><h2>Simple, private, and complete.</h2>
+      <p>Everything you need to record, find and keep your calls — and nothing you don't.</p></div>
+    <div class="grid">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .6-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/></svg></div>
+        <h3>Phone &amp; app calls</h3><p>Records normal calls and calls in your favourite messaging apps, automatically.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a9 9 0 010 14"/></svg></div>
+        <h3>Clear sound mode</h3><p>Optional: record both voices clearly without the speaker. One-time setup, no extra app.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Automatic recording</h3><p>Turn it on and forget it. Choose which apps and numbers to record or skip.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div>
+        <h3>Search, notes &amp; stars</h3><p>Find any call by name, number or note. Star the ones you want to keep.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 3v4M15 3v4M4 11h16"/></svg></div>
+        <h3>Tidy by itself</h3><p>Auto-delete old recordings after 30, 60 or 90 days — your starred ones are always kept.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+        <h3>App lock</h3><p>Lock Earshot behind your fingerprint or screen lock so recordings stay private.</p></div>
+    </div>
+    <div style="margin-top:22px" class="card">
+      <h3 style="margin:0 0 4px">Works with</h3>
+      <p style="color:var(--muted);margin:0 0 4px">Phone calls on every carrier, plus internet calls in:</p>
+      <div class="apps">
+        <span class="chip"><span class="d" style="background:#25D366"></span>WhatsApp</span>
+        <span class="chip"><span class="d" style="background:#0084FF"></span>Messenger</span>
+        <span class="chip"><span class="d" style="background:#E1306C"></span>Instagram</span>
+        <span class="chip"><span class="d" style="background:#2AABEE"></span>Telegram</span>
+        <span class="chip"><span class="d" style="background:#3A76F0"></span>Signal</span>
+        <span class="chip"><span class="d" style="background:#1B9CFC"></span>imo</span>
+        <span class="chip"><span class="d" style="background:#7360F2"></span>Viber</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin:12px 0 0">Internet-call recording needs Android 10 or newer. Results vary by phone — see the help below.</p>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Install</span><h2>Get Earshot on your phone.</h2>
+      <p>Earshot isn't on the Play Store (Google doesn't allow call recorders there), so you install it directly.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Download the app</h3><p>Tap the download button on this page. The file <b>Earshot.apk</b> is saved to your phone.</p></div>
+      <div class="step"><h3>Open the file</h3><p>Open it from your notifications or Files app. If asked, allow your browser to install unknown apps.</p></div>
+      <div class="step"><h3>Install anyway</h3><p>If Play Protect warns you, tap <b>More details → Install anyway</b>. This is normal for apps from outside the Play Store.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">First-time setup</span><h2>Three steps, then it just works.</h2>
+      <p>Open Earshot and follow the setup screen. It takes about a minute.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Allow permissions</h3><p>Microphone to record. Phone, call log and contacts so recordings show who you talked to.</p></div>
+      <div class="step"><h3>Turn on the service</h3><p>Open Earshot in the list and switch it on. Android only gives call sound to this kind of service.</p></div>
+      <div class="step"><h3>Keep it running</h3><p>Set battery use to <b>Unrestricted</b> so your phone doesn't close the app during a call.</p></div>
+    </div>
+    <div class="note"><b>The service switch is grey?</b> On Android 13 and newer, open the app's info screen, tap the <b>⋮</b> menu at the top right, choose <b>Allow restricted settings</b>, then turn the service on again.</div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Sound quality</span><h2>How to hear both people.</h2>
+      <p>Android doesn't let apps read call audio directly, so Earshot records through the microphone. How you hold the call changes how the other person sounds.</p></div>
+    <table class="tbl">
+      <tr><th>How you take the call</th><th>Your voice</th><th>The other person</th></tr>
+      <tr><td>On speaker</td><td class="ok">Clear</td><td class="ok">Best result</td></tr>
+      <tr><td>Phone at your ear</td><td class="ok">Clear</td><td class="meh">Faint</td></tr>
+      <tr><td>Earphones or Bluetooth</td><td class="ok">Clear</td><td class="meh">Almost missing</td></tr>
+    </table>
+    <div class="note">Want both voices clear without the speaker? Turn on <b>Clear sound</b> — see below. It records the call directly. Or run <b>Settings → Test my phone</b> during a call to find the best audio source for your exact phone.</div>
+  </div>
+</section>
+
+<section id="clear" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Clear sound</span><h2>Both voices, crystal clear — no extra app.</h2>
+      <p>An optional mode for Android 11 and newer. It records both sides of the call directly, so the sound doesn't depend on the speaker. You set it up once, in about a minute. Nothing is hidden: you unlock it on your own phone, and it only ever connects to your phone itself.</p></div>
+    <details open><summary>How to set up Clear sound</summary><div class="body">
+      <p><b>1. Open it.</b> In Earshot, go to <b>Settings → Clear sound</b> and turn it on. Earshot shows you these steps.</p>
+      <p><b>2. Turn on Developer options.</b> Tap step 1 to open About phone. Find <b>Build number</b> and tap it 7 times until it says "You are now a developer".</p>
+      <p><b>3. Turn on Wireless debugging.</b> Tap step 2, switch <b>Wireless debugging</b> on, and keep the phone on Wi-Fi.</p>
+      <p><b>4. Pair with a code.</b> On that screen tap <b>Pair device with pairing code</b>. Your phone shows a 6-digit code. Tap step 3 in Earshot and type that code.</p>
+      <p><b>5. Allow it.</b> When the phone asks <b>"Allow wireless debugging?"</b>, tick <b>Always allow</b> and tap Allow.</p>
+      <p>That's it. After this, the switch just works. After a restart it may need Wi-Fi for a moment to reconnect.</p>
+    </div></details>
+    <details><summary>Why does it need a pairing code?</summary><div class="body">
+      <p>Android protects call audio so that no app can secretly record your calls. The only way in without rooting your phone is for <b>you</b> to approve it through the phone's own Wireless debugging. The 6-digit code is your phone handing Earshot the key. It can't be skipped or faked — and that's exactly what keeps your calls safe.</p>
+    </div></details>
+    <details><summary>Is it safe? Does it slow my phone?</summary><div class="body">
+      <p>Earshot only connects to your <b>own phone</b>, over the address <b>127.0.0.1</b>, which never leaves the device. It doesn't upload anything. You can turn Developer options back off when you're not using the app, though Clear sound then needs setting up again. If Clear sound ever fails on a call, Earshot quietly falls back to the microphone, so you never lose a recording.</p>
+    </div></details>
+    <div class="warnbox">A few phones don't share call audio even this way, and some banking apps refuse to run while Developer options are on. Clear sound is optional — plain recording with the speaker works without any of this.</div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Help &amp; FAQ</span><h2>Common questions.</h2></div>
+    <details><summary>The other person sounds faint or silent</summary><div class="body"><p>Turn on the <b>speaker</b> during the call — that's the biggest fix. For the clearest result without the speaker, set up <b>Clear sound</b>. You can also run <b>Settings → Test my phone</b> during a call and Earshot will pick the best audio source for your phone.</p></div></details>
+    <details><summary>A call wasn't recorded</summary><div class="body"><p>Check that the Earshot service is still on (Settings → Setup), and that the app's battery use is set to <b>Unrestricted</b>. For messaging apps, make sure that app is switched on under <b>Record automatically</b>.</p></div></details>
+    <details><summary>Where are my recordings stored?</summary><div class="body"><p>Inside the app, on your phone only. They're never uploaded. You can play, share, or save a copy to your Files from the player screen.</p></div></details>
+    <details><summary>Does Earshot use the internet?</summary><div class="body"><p>No. It never uploads a recording. It holds the internet permission for one reason only: the optional Clear sound mode connects to your phone's own Wireless debugging over the loopback address (127.0.0.1). It connects to nothing else.</p></div></details>
+    <details><summary>How do I update to a new version?</summary><div class="body"><p>Download the latest APK from this page and open it — it installs over the old one and keeps your recordings and settings.</p></div></details>
+    <details><summary>Is recording calls legal?</summary><div class="body"><p>It depends where you are. Some places let you record your own calls freely; others require that everyone on the call agrees. Earshot doesn't tell the other person anything — please check the rules where you live and use it responsibly.</p></div></details>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Ready to record?</h2>
+      <p>Free, open source, and yours to keep.</p>
+      <a class="btn" href="https://github.com/Exulansis404/call-recorder/releases/latest/download/Earshot.apk">Download Earshot</a>
+      <p style="margin-top:16px;font-size:14px">Version 2.0.1 · Android 8.0+ · about 4 MB</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Earshot — a free, open-source call recorder for Android.</span>
+    <span><a href="https://github.com/Exulansis404/call-recorder">GitHub</a> · <a href="#top">Back to top</a> · © <span id="yr"></span></span>
+  </div>
+</footer>
+
+<script>
+  var root=document.documentElement, t=document.getElementById('theme');
+  function sysDark(){return window.matchMedia('(prefers-color-scheme:dark)').matches}
+  var saved=null; try{saved=localStorage.getItem('earshot-theme')}catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  function paintIcon(){var dark=(root.getAttribute('data-theme')||(sysDark()?'dark':'light'))==='dark';
+    document.getElementById('themeicon').innerHTML=dark
+      ?'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v3M12 20v3M4 12H1M23 12h-3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+      :'<path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0112 3z"/>';}
+  paintIcon();
+  t.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(sysDark()?'dark':'light');
+    var next=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem('earshot-theme',next)}catch(e){} paintIcon();});
+  document.getElementById('menu').addEventListener('click',function(){document.getElementById('navlinks').classList.toggle('open')});
+  document.querySelectorAll('#navlinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navlinks').classList.remove('open')})});
+  document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
