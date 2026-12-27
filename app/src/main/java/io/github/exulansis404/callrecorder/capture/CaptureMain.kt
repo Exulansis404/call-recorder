@@ -1,6 +1,7 @@
 package io.github.exulansis404.callrecorder.capture
 
 import android.annotation.SuppressLint
+import android.annotation.TargetApi
 import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -28,6 +29,7 @@ object CaptureMain {
     private val MAGIC = byteArrayOf('E'.code.toByte(), 'A'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
 
     /** args[0] is "internet" for a messaging-app call, anything else for a phone call. */
+    @TargetApi(31)
     @JvmStatic
     fun main(args: Array<String>) {
         if (Looper.myLooper() == null) Looper.prepareMainLooper()
@@ -61,6 +63,7 @@ object CaptureMain {
     private fun openPhone(context: Context) = Inputs(voice = record(context, AudioSource.VOICE_CALL))
 
     /** For a messaging call the app's playback carries the other person, the microphone carries you. */
+    @TargetApi(29)
     private fun openInternet(context: Context): Inputs {
         val tap = PlaybackTap.open(context)
         return try {
@@ -71,6 +74,7 @@ object CaptureMain {
         }
     }
 
+    @TargetApi(31)
     @SuppressLint("MissingPermission") // The shell user holds the needed permission.
     private fun record(context: Context, source: Int): AudioRecord {
         val builder = AudioRecord.Builder()
