@@ -1,0 +1,44 @@
+# Kothon (কথন)
+
+A lightweight call recorder for Android 8 and newer. No root, no ads, no accounts, no internet access.
+
+- Records phone calls, and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber (Android 10 and newer)
+- Search, favourites, notes, sharing and automatic clean-up
+- Volume boost and speed control for playback
+- App lock and a list of numbers that are never recorded
+- Recordings survive a crash or an empty battery
+- English and Bangla, light and dark
+
+## Install
+
+1. Download `Kothon.apk` from [Releases](../../releases) and open it.
+2. Open Kothon and follow the three setup steps.
+3. If the service switch is grey, open the app's info screen, tap ⋮ and choose **Allow restricted settings**.
+
+## Sound quality
+
+Android does not let apps read call audio directly, so Kothon records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
+
+For clear sound without the speaker, install [Shizuku](https://shizuku.rikka.app) (Android 12 and newer) and turn it on in Kothon's settings. It is optional, and Kothon goes back to the microphone when Shizuku is not running.
+
+Phones differ. **Settings → Test my phone** finds the best audio source during a call.
+
+## Please tell people
+
+Tell the other person that you are recording. In many places the law requires it.
+
+## Code
+
+| Folder | Purpose |
+| --- | --- |
+| `call` | Notices calls and works out which app they belong to |
+| `record` | Reads audio, picks the source and writes AAC files |
+| `shizuku` | Optional capture of both sides |
+| `data` | Recordings, settings and contacts |
+| `ui` | Screens |
+
+Build with `./gradlew assembleRelease`. Every push is built by GitHub Actions, and a tag such as `v1.0.0` publishes a release.
+
+## Thanks
+
+[Shizuku](https://github.com/RikkaApps/Shizuku), and [Myna](https://github.com/joroizin/myna-call-recorder) and [scrcpy](https://github.com/Genymobile/scrcpy) for showing how Android's call audio can be captured.
