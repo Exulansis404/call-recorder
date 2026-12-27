@@ -47,10 +47,10 @@ say "--- internet call"
 adb shell am start -n com.whatsapp/sim.CallActivity; sleep 12
 adb shell dumpsys audio | grep -iE "silenced" | grep -E "session:|Kothon" | sed "s/^/SMOKE [$API] /"
 adb shell am start -W -n $PKG/.ui.PhoneTestActivity 2>&1 | head -2; adb shell su 0 am start -n $PKG/.ui.PhoneTestActivity; sleep 3
-W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); adb shell input tap $((${W%x*}/2)) $((${W#*x}*88/100)); sleep 2; shot testing; sleep 19; shot tested
+W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); adb shell input tap $((${W%x*}/2)) $((${W#*x}*93/100)); sleep 2; shot testing; sleep 19; shot tested
 sleep 12; files
 adb logcat -d | grep -E " (CallSim|CallRecorder) *:" | sed "s/^/SMOKE [$API] /" | tail -20
-adb shell am start -W -n $PKG/.ui.MainActivity; sleep 2; shot list
+adb shell su 0 am start -n $PKG/.ui.MainActivity --activity-clear-task; sleep 3; shot list
 W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml u.xml
 XY=$(python3 - <<'P'
 import re
