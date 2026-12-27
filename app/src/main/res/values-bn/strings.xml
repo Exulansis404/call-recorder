@@ -77,12 +77,6 @@
     <string name="audio_source_unprocessed">সরাসরি মাইক্রোফোন</string>
     <string name="test_phone">ফোন পরীক্ষা</string>
     <string name="test_phone_help">কলের সময় সেরা অডিও সোর্স খুঁজে বের করে</string>
-    <string name="shizuku">Shizuku দিয়ে স্পষ্ট শব্দ</string>
-    <string name="shizuku_unsupported">অ্যান্ড্রয়েড ১২ বা নতুন সংস্করণ লাগবে</string>
-    <string name="shizuku_not_installed">ঐচ্ছিক। ইয়ারফোনেও দুজনের কথা স্পষ্ট রেকর্ড করে। বিনামূল্যের Shizuku অ্যাপ পেতে চাপুন।</string>
-    <string name="shizuku_not_running">Shizuku চালু নেই। চাপ দিয়ে খুলে আবার চালু করুন।</string>
-    <string name="shizuku_not_allowed">এই অ্যাপকে Shizuku ব্যবহারের অনুমতি দিতে চাপুন</string>
-    <string name="shizuku_ready">প্রস্তুত। কাজ না করলে মাইক্রোফোনে ফিরে যাবে।</string>
     <string name="auto_delete">পুরোনো রেকর্ডিং মুছুন</string>
     <string name="auto_delete_never">কখনো না</string>
     <string name="auto_delete_days">%1$d দিন পরে, প্রিয়গুলো ছাড়া</string>
@@ -119,5 +113,32 @@
     <string name="test_blocked">ফোন আটকে দিয়েছে</string>
     <string name="test_level">শব্দের মাত্রা %1$d%%</string>
     <string name="test_done">শেষ। এখন ব্যবহার হচ্ছে: %1$s</string>
-    <string name="test_failed">কোনো সোর্সে শব্দ পাওয়া যায়নি। স্পিকার চালু করে আবার চেষ্টা করুন, অথবা Shizuku ব্যবহার করুন।</string>
+    <string name="test_failed">কোনো সোর্সে শব্দ পাওয়া যায়নি। স্পিকার চালু করে আবার চেষ্টা করুন, অথবা Clear sound চালু করুন।</string>
+
+    <!-- Clear sound -->
+    <string name="clear_sound">ক্লিয়ার সাউন্ড</string>
+    <string name="clear_sound_unsupported">অ্যান্ড্রয়েড ১১ বা নতুন সংস্করণ লাগবে</string>
+    <string name="clear_sound_help">স্পিকার ছাড়াই দুই পাশের কথা স্পষ্ট রেকর্ড করে। একবার সেটআপ করতে হয়। শুরু করতে চাপুন।</string>
+    <string name="clear_sound_ready">চালু আছে। কোনো কলে কাজ না করলে মাইক্রোফোনে ফিরে যাবে।</string>
+    <string name="clear_sound_setup">ক্লিয়ার সাউন্ড সেটআপ</string>
+    <string name="clear_sound_setup_help">আর্নশট যাতে কলের শব্দ পড়তে পারে, সে জন্য ফোন পেয়ার করুন</string>
+    <string name="clear_sound_intro">এটি আর্নশটকে স্পিকার ছাড়াই দুজনের কথা স্পষ্ট রেকর্ড করতে দেয়। একবারই করতে হয়, সময় লাগে প্রায় এক মিনিট। ধাপ তিনটি ক্রমানুসারে করুন।</string>
+    <string name="clear_sound_step_developer">১. ডেভেলপার অপশন চালু করুন</string>
+    <string name="clear_sound_step_developer_help">এখানে চাপ দিয়ে About phone খুলুন। “Build number” খুঁজে সেটিতে ৭ বার চাপুন। “You are now a developer” দেখা যাবে।</string>
+    <string name="clear_sound_step_wireless">২. ওয়্যারলেস ডিবাগিং চালু করুন</string>
+    <string name="clear_sound_step_wireless_help">এখানে চাপুন, Wireless debugging চালু করুন, তারপর ফোন ওয়াই-ফাইতে রাখুন।</string>
+    <string name="clear_sound_step_pair">৩. কোড দিয়ে পেয়ার করুন</string>
+    <string name="clear_sound_step_pair_help">Wireless debugging স্ক্রিনে “Pair device with pairing code”-এ চাপুন। তারপর এখানে চাপ দিয়ে দেখানো ৬ সংখ্যার কোড লিখুন।</string>
+    <string name="clear_sound_pairing">পেয়ারিং স্ক্রিনের অপেক্ষায়…</string>
+    <string name="clear_sound_step_allow">ফোন যখন “Allow wireless debugging?” জিজ্ঞেস করবে, “Always allow” চালু করে Allow চাপুন।</string>
+    <string name="clear_sound_code_title">পেয়ারিং কোড লিখুন</string>
+    <string name="clear_sound_code_hint">৬ সংখ্যার কোড</string>
+    <string name="clear_sound_pair_button">পেয়ার</string>
+    <string name="clear_sound_bad_code">কোডটি খুব ছোট মনে হচ্ছে। আবার চেষ্টা করুন।</string>
+    <string name="clear_sound_no_dialog">পেয়ারিং স্ক্রিন পাওয়া যায়নি। আগে “Pair device with pairing code” খুলুন, তারপর ধাপ ৩ আবার করুন।</string>
+    <string name="clear_sound_failed">কাজ হয়নি: %1$s। Wireless debugging চালু আছে কিনা দেখে ধাপ ৩ আবার করুন।</string>
+    <string name="clear_sound_success">হয়ে গেছে। ক্লিয়ার সাউন্ড চালু হয়েছে।</string>
+    <string name="clear_sound_done">ক্লিয়ার সাউন্ড সেটআপ হয়ে চালু আছে। কাজ করলে কল এটি ব্যবহার করবে, না করলে মাইক্রোফোন।</string>
+    <string name="clear_sound_redo">আবার সেটআপ করুন</string>
+    <string name="clear_sound_redo_help">ফোন বদলালে বা কাজ বন্ধ হলে এটি করুন</string>
 </resources>

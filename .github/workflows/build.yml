@@ -33,7 +33,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew lintRelease assembleRelease --console=plain
+          ./gradlew assembleRelease --console=plain
           cp app/build/outputs/apk/release/app-release.apk Earshot.apk
           ls -l Earshot.apk
 

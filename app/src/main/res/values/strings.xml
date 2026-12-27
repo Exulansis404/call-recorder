@@ -84,12 +84,6 @@
     <string name="audio_source_unprocessed">Unprocessed microphone</string>
     <string name="test_phone">Test my phone</string>
     <string name="test_phone_help">Finds the best audio source during a call</string>
-    <string name="shizuku">Clear sound with Shizuku</string>
-    <string name="shizuku_unsupported">Needs Android 12 or newer</string>
-    <string name="shizuku_not_installed">Optional. Records both voices clearly, even with earphones. Tap to get the free Shizuku app.</string>
-    <string name="shizuku_not_running">Shizuku is not running. Tap to open it and start it again.</string>
-    <string name="shizuku_not_allowed">Tap to allow this app to use Shizuku</string>
-    <string name="shizuku_ready">Ready. Falls back to the microphone if it does not work.</string>
     <string name="auto_delete">Delete old recordings</string>
     <string name="auto_delete_never">Never</string>
     <string name="auto_delete_days">After %1$d days, except favourites</string>
@@ -126,5 +120,32 @@
     <string name="test_blocked">Blocked by the phone</string>
     <string name="test_level">Loudness %1$d%%</string>
     <string name="test_done">Done. Now using: %1$s</string>
-    <string name="test_failed">No source picked up sound. Turn on the speaker and try again, or use Shizuku.</string>
+    <string name="test_failed">No source picked up sound. Turn on the speaker and try again, or turn on Clear sound.</string>
+
+    <!-- Clear sound -->
+    <string name="clear_sound">Clear sound</string>
+    <string name="clear_sound_unsupported">Needs Android 11 or newer</string>
+    <string name="clear_sound_help">Records both sides clearly without the speaker. Needs a one-time setup. Tap to begin.</string>
+    <string name="clear_sound_ready">On. Falls back to the microphone if it does not work on a call.</string>
+    <string name="clear_sound_setup">Set up Clear sound</string>
+    <string name="clear_sound_setup_help">Pair this phone so Earshot can read call audio</string>
+    <string name="clear_sound_intro">This lets Earshot record both voices clearly, even without the speaker. You do this once. It takes about a minute. Follow the three steps in order.</string>
+    <string name="clear_sound_step_developer">1. Turn on Developer options</string>
+    <string name="clear_sound_step_developer_help">Tap here to open About phone. Find “Build number” and tap it 7 times. You will see “You are now a developer”.</string>
+    <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>
+    <string name="clear_sound_step_wireless_help">Tap here, turn Wireless debugging on, then keep the phone on Wi-Fi.</string>
+    <string name="clear_sound_step_pair">3. Pair with a code</string>
+    <string name="clear_sound_step_pair_help">On the Wireless debugging screen, tap “Pair device with pairing code”. Then tap here and type the 6-digit code it shows.</string>
+    <string name="clear_sound_pairing">Waiting for the pairing screen…</string>
+    <string name="clear_sound_step_allow">When your phone asks “Allow wireless debugging?”, turn on “Always allow” and tap Allow.</string>
+    <string name="clear_sound_code_title">Type the pairing code</string>
+    <string name="clear_sound_code_hint">6-digit code</string>
+    <string name="clear_sound_pair_button">Pair</string>
+    <string name="clear_sound_bad_code">That code looks too short. Try again.</string>
+    <string name="clear_sound_no_dialog">The pairing screen was not found. Open “Pair device with pairing code” first, then try step 3 again.</string>
+    <string name="clear_sound_failed">It did not work: %1$s. Make sure Wireless debugging is on and try step 3 again.</string>
+    <string name="clear_sound_success">Done. Clear sound is on.</string>
+    <string name="clear_sound_done">Clear sound is set up and on. Your calls use it when it works, and the microphone when it does not.</string>
+    <string name="clear_sound_redo">Set it up again</string>
+    <string name="clear_sound_redo_help">Do this if you changed phones or it stopped working</string>
 </resources>

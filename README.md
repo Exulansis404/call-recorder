@@ -1,6 +1,6 @@
 # Earshot
 
-A lightweight call recorder for Android 8 and newer. No root, no ads, no accounts, no internet access.
+A call recorder for Android 8 and newer. No root, no ads, no accounts. Recordings stay on the phone.
 
 - Records phone calls, and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber (Android 10 and newer)
 - Search, favourites, notes, sharing and automatic clean-up
@@ -33,12 +33,17 @@ Tell the other person that you are recording. In many places the law requires it
 | --- | --- |
 | `call` | Notices calls and works out which app they belong to |
 | `record` | Reads audio, picks the source and writes AAC files |
-| `shizuku` | Optional capture of both sides |
+| `capture` | Reads the call audio as the shell user (for Clear sound) |
+| `adb` | Clear sound: in-app pairing and connection to the phone's own Wireless debugging |
 | `data` | Recordings, settings and contacts |
 | `ui` | Screens |
 
 Build with `./gradlew assembleRelease`. Every push is built by GitHub Actions, and a tag such as `v1.0.0` publishes a release.
 
+## Privacy
+
+Earshot has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for one reason only: the optional Clear sound mode connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It connects to nothing else.
+
 ## Thanks
 
-[Shizuku](https://github.com/RikkaApps/Shizuku), and [Myna](https://github.com/joroizin/myna-call-recorder) and [scrcpy](https://github.com/Genymobile/scrcpy) for showing how Android's call audio can be captured.
+[libadb-android](https://github.com/MuntashirAkon/libadb-android) for the in-app ADB client, and [Myna](https://github.com/joroizin/myna-call-recorder) and [scrcpy](https://github.com/Genymobile/scrcpy) for showing how Android's call audio can be captured.

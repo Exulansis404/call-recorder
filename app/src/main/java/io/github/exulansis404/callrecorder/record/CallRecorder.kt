@@ -11,21 +11,20 @@ import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.call.Call
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
-import io.github.exulansis404.callrecorder.shizuku.CallCaptureSource
-import io.github.exulansis404.callrecorder.shizuku.ICallCapture
-import io.github.exulansis404.callrecorder.shizuku.ShizukuLink
+import io.github.exulansis404.callrecorder.adb.AdbShellSource
+import io.github.exulansis404.callrecorder.adb.ClearSound
 
 /**
  * Records calls one at a time and picks the best audio source for each. A recording always begins
- * with the microphone. If Shizuku is available it takes over as soon as it is ready, and the
- * microphone comes back if Shizuku turns out not to work. Main thread only.
+ * with the microphone. If Clear sound is set up it takes over as soon as it is ready, and the
+ * microphone comes back if Clear sound turns out not to work. Main thread only.
  */
 class CallRecorder(private val context: Context) {
     private val settings = context.app.settings
     private val store = context.app.store
     private val audio = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
-    private val shizuku = ShizukuLink(context)
+    private val clearSound = ClearSound(context)
 
     private var active: Active? = null
 
@@ -34,7 +33,7 @@ class CallRecorder(private val context: Context) {
 
     private class Active(val id: Long, val call: Call, val sources: List<Int>, var sourceIndex: Int) {
         lateinit var session: RecordingSession
-        var capture: ICallCapture? = null
+        var capture: AdbShellSource? = null
         var captureIsInternet = false
         var secondsOnSource = 0
         var secondsCallerMuted = 0
@@ -64,8 +63,9 @@ class CallRecorder(private val context: Context) {
         active = recording
         recording.session.start()
         handler.postDelayed(watch, WATCH_INTERVAL_MS)
-        if (settings.useShizuku && ShizukuLink.state(context) == ShizukuLink.State.READY) {
-            shizuku.connect { capture -> if (active === recording) useShizuku(recording, capture) }
+        if (clearSound.looksReady()) {
+            val internet = isInternetAudio(recording)
+            clearSound.open(internet) { opened -> onClearSoundOpened(recording, internet, opened) }
         }
         return true
     }
@@ -78,14 +78,14 @@ class CallRecorder(private val context: Context) {
         recording.test?.cancel()
         recording.keep = keep
         recording.session.stop()
-        shizuku.disconnect()
+        clearSound.close()
     }
 
     /** Tries every microphone source in the running call and remembers the loudest one. */
     fun testSources(onProgress: (List<SourceTest.Result>, finished: Boolean) -> Unit): Boolean {
         val recording = active ?: return false
         if (recording.test != null) return true
-        leaveShizuku(recording)
+        leaveClearSound(recording)
         recording.test = SourceTest(
             handler = handler,
             sources = testableSources(recording.call),
@@ -121,7 +121,7 @@ class CallRecorder(private val context: Context) {
             updateHeard(recording, level)
             if (!level.silent && recording.capture == null) recording.secondsOnSource = 0
             when {
-                recording.capture != null -> watchShizuku(recording)
+                recording.capture != null -> watchClearSound(recording)
                 recording.sources.size > 1 && !recording.heardSound && recording.secondsOnSource >= SILENCE_LIMIT_S ->
                     useMicrophone(recording, recording.sourceIndex + 1)
             }
@@ -146,41 +146,37 @@ class CallRecorder(private val context: Context) {
         recording.session.switchTo(source)
     }
 
-    private fun useShizuku(recording: Active, capture: ICallCapture) {
-        val internet = !recording.call.isPhone || audio.mode == AudioManager.MODE_IN_COMMUNICATION
-        // Opening the call audio can take a moment, so it stays off the main thread.
-        Thread {
-            val pipe = runCatching { capture.start(internet) }.getOrNull()
-            handler.post {
-                when {
-                    pipe == null -> Log.w(TAG, "Shizuku is running but cannot open the call audio")
-                    active !== recording || recording.test != null -> pipe.close()
-                    else -> {
-                        Log.i(TAG, "Switching to Shizuku, internet call: $internet")
-                        recording.capture = capture
-                        recording.captureIsInternet = internet
-                        recording.secondsOnSource = 0
-                        recording.session.switchTo(CallCaptureSource(capture, pipe))
-                    }
-                }
+    private fun isInternetAudio(recording: Active) =
+        !recording.call.isPhone || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+
+    private fun onClearSoundOpened(recording: Active, internet: Boolean, opened: AdbShellSource?) {
+        when {
+            opened == null -> Log.w(TAG, "Clear sound did not open the call audio")
+            active !== recording || recording.test != null -> opened.close()
+            else -> {
+                Log.i(TAG, "Switching to Clear sound, internet call: $internet")
+                recording.capture = opened
+                recording.captureIsInternet = internet
+                recording.secondsOnSource = 0
+                recording.session.switchTo(opened)
             }
-        }.start()
+        }
     }
 
-    /** Falls back to the microphone when Shizuku misses the other person or disturbs the call. */
-    private fun watchShizuku(recording: Active) {
+    /** Falls back to the microphone when Clear sound misses the other person or disturbs the call. */
+    private fun watchClearSound(recording: Active) {
         val capture = recording.capture ?: return
         val otherMode = if (recording.captureIsInternet) AudioManager.MODE_IN_CALL else AudioManager.MODE_IN_COMMUNICATION
         val movedAway = recording.call.isPhone && audio.mode == otherMode
         recording.secondsCallerMuted = if (isCallerMuted()) recording.secondsCallerMuted + 1 else 0
-        val hearsNothing = recording.secondsOnSource == OTHER_SIDE_LIMIT_S &&
-            !runCatching { capture.hearsOtherSide() }.getOrDefault(false)
-        if (movedAway || hearsNothing || recording.secondsCallerMuted >= 2) leaveShizuku(recording)
+        val hearsNothing = recording.secondsOnSource == OTHER_SIDE_LIMIT_S && !capture.heardOtherSide
+        if (movedAway || hearsNothing || recording.secondsCallerMuted >= 2) leaveClearSound(recording)
     }
 
-    private fun leaveShizuku(recording: Active) {
-        if (recording.capture != null) useMicrophone(recording, recording.sourceIndex)
-        shizuku.disconnect()
+    private fun leaveClearSound(recording: Active) {
+        val hadCapture = recording.capture != null
+        clearSound.close()
+        if (hadCapture) useMicrophone(recording, recording.sourceIndex)
     }
 
     /** True when Android gives silence to the app that is making the call. */

@@ -1,0 +1,80 @@
+package io.github.exulansis404.callrecorder.adb
+
+import android.content.Context
+import android.os.Build
+import io.github.muntashirakon.adb.AbsAdbConnectionManager
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
+import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
+import org.bouncycastle.jce.provider.BouncyCastleProvider
+import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+import java.io.File
+import java.math.BigInteger
+import java.security.KeyFactory
+import java.security.KeyPairGenerator
+import java.security.PrivateKey
+import java.security.SecureRandom
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import java.security.spec.PKCS8EncodedKeySpec
+import java.util.Date
+import javax.security.auth.x500.X500Principal
+
+/**
+ * Earshot's own ADB identity, kept on the phone. The library handles the pairing and the
+ * encrypted connection; this subclass only supplies a stable key and certificate so that, once
+ * the phone has approved Earshot, it stays approved and need not be paired again.
+ */
+class AdbManager private constructor(context: Context) : AbsAdbConnectionManager() {
+    private val keyFile = File(context.filesDir, "adbkey")
+    private val certFile = File(context.filesDir, "adbcert")
+    private val privateKey: PrivateKey
+    private val certificate: X509Certificate
+
+    init {
+        setApi(Build.VERSION.SDK_INT)
+        if (keyFile.exists() && certFile.exists()) {
+            privateKey = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
+            certificate = CertificateFactory.getInstance("X.509")
+                .generateCertificate(certFile.inputStream()) as X509Certificate
+        } else {
+            val generated = generate()
+            privateKey = generated.first
+            certificate = generated.second
+            keyFile.writeBytes(privateKey.encoded)
+            certFile.writeBytes(certificate.encoded)
+        }
+    }
+
+    override fun getPrivateKey(): PrivateKey = privateKey
+
+    override fun getCertificate(): X509Certificate = certificate
+
+    override fun getDeviceName(): String = "Earshot"
+
+    private fun generate(): Pair<PrivateKey, X509Certificate> {
+        val generator = KeyPairGenerator.getInstance("RSA")
+        generator.initialize(2048, SecureRandom.getInstance("SHA1PRNG"))
+        val pair = generator.generateKeyPair()
+
+        val name = X500Principal("CN=Earshot")
+        val from = Date(System.currentTimeMillis() - 24L * 60 * 60 * 1000)
+        val to = Date(System.currentTimeMillis() + 50L * 365 * 24 * 60 * 60 * 1000)
+        val builder = JcaX509v3CertificateBuilder(
+            name, BigInteger.valueOf(System.currentTimeMillis()), from, to, name, pair.public,
+        )
+        val signer = JcaContentSignerBuilder("SHA512withRSA").build(pair.private)
+        val certificate = JcaX509CertificateConverter()
+            .setProvider(BouncyCastleProvider())
+            .getCertificate(builder.build(signer))
+        return pair.private to certificate
+    }
+
+    companion object {
+        @Volatile
+        private var instance: AdbManager? = null
+
+        fun get(context: Context): AdbManager = instance ?: synchronized(this) {
+            instance ?: AdbManager(context.applicationContext).also { instance = it }
+        }
+    }
+}

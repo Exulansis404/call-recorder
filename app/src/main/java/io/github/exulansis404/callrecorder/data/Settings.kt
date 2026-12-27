@@ -15,9 +15,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("app_lock", false)
         set(value) = prefs.edit().putBoolean("app_lock", value).apply()
 
-    var useShizuku: Boolean
-        get() = prefs.getBoolean("use_shizuku", false)
-        set(value) = prefs.edit().putBoolean("use_shizuku", value).apply()
+    var clearSound: Boolean
+        get() = prefs.getBoolean("clear_sound", false)
+        set(value) = prefs.edit().putBoolean("clear_sound", value).apply()
+
+    /** The phone has been paired for Clear sound at least once. */
+    var clearSoundReady: Boolean
+        get() = prefs.getBoolean("clear_sound_ready", false)
+        set(value) = prefs.edit().putBoolean("clear_sound_ready", value).apply()
 
     /** 0 keeps recordings forever. */
     var autoDeleteDays: Int

@@ -15,7 +15,7 @@ import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
 import io.github.exulansis404.callrecorder.record.CallRecorder
-import io.github.exulansis404.callrecorder.shizuku.ShizukuLink
+import io.github.exulansis404.callrecorder.adb.ClearSound
 
 class SettingsActivity : BaseActivity() {
     private lateinit var options: OptionList
@@ -73,39 +73,25 @@ class SettingsActivity : BaseActivity() {
                 sources.indexOf(settings.audioSource),
             ) { settings.audioSource = sources[it] }
         }
-        showShizuku()
+        showClearSound()
     }
 
-    private fun showShizuku() {
-        val state = ShizukuLink.state(this)
-        val text = when (state) {
-            ShizukuLink.State.UNSUPPORTED -> R.string.shizuku_unsupported
-            ShizukuLink.State.NOT_INSTALLED -> R.string.shizuku_not_installed
-            ShizukuLink.State.NOT_RUNNING -> R.string.shizuku_not_running
-            ShizukuLink.State.NOT_ALLOWED -> R.string.shizuku_not_allowed
-            ShizukuLink.State.READY -> R.string.shizuku_ready
+    private fun showClearSound() {
+        val text = when {
+            !ClearSound.supported -> R.string.clear_sound_unsupported
+            settings.clearSoundReady -> R.string.clear_sound_ready
+            else -> R.string.clear_sound_help
         }
-        when (state) {
-            ShizukuLink.State.READY -> options.switch(R.string.shizuku, text, settings.useShizuku) {
-                settings.useShizuku = it
+        if (!ClearSound.supported) {
+            options.action(R.string.clear_sound, getString(text))
+        } else {
+            options.switch(R.string.clear_sound, text, settings.clearSound) { on ->
+                settings.clearSound = on
+                if (on) startActivity(Intent(this, ClearSoundActivity::class.java))
                 true
             }
-            ShizukuLink.State.UNSUPPORTED -> options.action(R.string.shizuku, getString(text))
-            else -> options.action(R.string.shizuku, getString(text), R.drawable.ic_next) { setUpShizuku(state) }
-        }
-    }
-
-    private fun setUpShizuku(state: ShizukuLink.State) {
-        // Anyone who sets Shizuku up for this app wants to use it.
-        settings.useShizuku = true
-        when (state) {
-            ShizukuLink.State.NOT_ALLOWED -> ShizukuLink.requestPermission()
-            ShizukuLink.State.NOT_RUNNING ->
-                packageManager.getLaunchIntentForPackage(ShizukuLink.PACKAGE)?.let(::startActivity)
-            else -> try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
-            } catch (_: ActivityNotFoundException) {
-                // There is no browser on this phone.
+            options.action(R.string.clear_sound_setup, getString(R.string.clear_sound_setup_help), R.drawable.ic_next) {
+                startActivity(Intent(this, ClearSoundActivity::class.java))
             }
         }
     }
