@@ -40,11 +40,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim -no-snapshot
-          script: ./ui.sh ${{ matrix.api }} ${{ matrix.shizuku }}
+          script: ./smoke.sh ${{ matrix.api }} ${{ matrix.shizuku }}
         env: { QEMU_AUDIO_DRV: pa, PULSE_SERVER: "tcp:127.0.0.1:4713", GH_TOKEN: "${{ github.token }}" }
       - if: always()
         run: |
-          B=shots-ui${{ matrix.api }}${{ matrix.shizuku }}
+          B=shots-${{ matrix.api }}${{ matrix.shizuku }}
           cd shots && git init -q && git checkout -q -b $B && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm shots
           git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} $B
