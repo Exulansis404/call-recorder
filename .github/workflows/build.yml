@@ -29,11 +29,14 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             # Strip any stray whitespace the secret may have picked up when pasted.
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -di > "$RUNNER_TEMP/release.jks" 2>/dev/null || true
-            if keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias kothon >/dev/null 2>&1; then
+            echo "Decoded keystore size: $(wc -c < "$RUNNER_TEMP/release.jks") bytes (expected 4216)"
+            OUT=$(keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" 2>&1 || true)
+            echo "keytool says: $(echo "$OUT" | grep -iE 'contains|incorrect|invalid|tampered|format|does not' | head -1)"
+            if echo "$OUT" | grep -q "contains"; then
               echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
               echo "Signing key OK."
             else
-              echo "::error::The signing key or password is wrong. Re-paste the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets."
+              echo "::error::Signing key could not be read (see the line above)."
               exit 1
             fi
           fi
