@@ -12,10 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 28 }
           - { api: 30 }
           - { api: 36 }
-          - { api: 34, shizuku: s }
+          - { api: 34 }
           - { api: 36, shizuku: s }
     steps:
       - uses: actions/checkout@v4
@@ -32,9 +31,9 @@ jobs:
       - run: |
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q pulseaudio pulseaudio-utils >/dev/null
           pulseaudio --start --exit-idle-time=-1; sleep 2
-          pactl load-module module-null-sink sink_name=voice; pactl set-default-sink voice; pactl set-default-source voice.monitor
-          nohup ffmpeg -v error -re -f lavfi -i "sine=frequency=1000:sample_rate=44100,volume=0.8" -f s16le -ac 2 - 2>/dev/null | nohup pacat --playback -d voice --rate=44100 --channels=2 >/dev/null 2>&1 &
-          sleep 2; pactl info | tail -4; pactl list short sources
+          pactl load-module module-null-sink sink_name=out; pactl set-default-sink out
+          pactl load-module module-sine-source source_name=voice frequency=1000; pactl set-default-source voice
+          pactl info | tail -4; pactl list short sources
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

@@ -29,6 +29,7 @@ adb shell am start -W -n $PKG/.ui.MainActivity; sleep 2; shot empty
 adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:s: --bind account_name:s:
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"Rafi"
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:01711000222
+say "hostmic: $(adb emu avd hostmicon 2>&1 | tr "\n" " ")"
 say "--- phone call"
 adb emu gsm call 01711000222; sleep 5; adb shell input keyevent KEYCODE_CALL; sleep 6
 adb shell am start -W -n $PKG/.ui.MainActivity; sleep 2; shot recording
@@ -36,7 +37,7 @@ adb shell dumpsys audio | grep -iE "silenced|pack.*callrec" | sed "s/^/SMOKE [$A
 adb shell dumpsys audio | grep -iE "voice_call" | tail -3 | sed "s/^/SMOKE [$API] /"
 adb shell dumpsys activity services $PKG | grep -E "isForeground|foregroundId" | sed "s/^/SMOKE [$API] /"
 adb shell input keyevent KEYCODE_SLEEP; sleep 6
-say "screen off:"; adb shell dumpsys audio | grep -iE "silenced" | sed "s/^/SMOKE [$API] /" | tail -3
+say "host mic: $(pactl list short source-outputs | tr "\n" ";")"; say "screen off:"; adb shell dumpsys audio | grep -iE "silenced" | sed "s/^/SMOKE [$API] /" | tail -3
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 files; adb shell dumpsys audio | grep -E 'session:' | grep -E 'shell|callrec' | sed "s/^/SMOKE [$API] during: /"; adb emu gsm cancel 01711000222; sleep 5; files; shot after
 adb shell dumpsys audio | grep -iE "src:.*(shell|callrec)" | sed "s/^/SMOKE [$API] /" | tail -6
