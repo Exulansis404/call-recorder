@@ -1,4 +1,4 @@
-package io.github.exulansis404.callrecorder.shizuku
+package io.github.exulansis404.callrecorder.capture
 
 import android.annotation.TargetApi
 import android.content.AttributionSource
