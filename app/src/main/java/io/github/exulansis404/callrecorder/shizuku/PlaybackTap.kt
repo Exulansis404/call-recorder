@@ -37,7 +37,7 @@ class PlaybackTap private constructor(val record: AudioRecord, private val polic
             val status = AudioManager::class.java.getDeclaredMethod("registerAudioPolicyStatic", policyClass)
                 .apply { isAccessible = true }
                 .invoke(null, policy)
-            check(status == AudioManager.SUCCESS) { "Audio policy refused: $status" }
+            check(status == 0) { "Audio policy refused: $status" }
             try {
                 useAsApplication(context)
                 val record = policyClass.getMethod("createAudioRecordSink", mix.javaClass).invoke(policy, mix) as AudioRecord

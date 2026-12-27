@@ -21,7 +21,7 @@ android {
             create("release") {
                 storeFile = file(keystorePath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
+                keyAlias = "kothon"
                 keyPassword = System.getenv("KEYSTORE_PASSWORD")
             }
         }

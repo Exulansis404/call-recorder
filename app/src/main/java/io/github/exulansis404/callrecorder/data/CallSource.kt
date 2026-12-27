@@ -1,10 +1,9 @@
 package io.github.exulansis404.callrecorder.data
 
-import androidx.annotation.StringRes
 import io.github.exulansis404.callrecorder.R
 
 /** Where a call takes place: the phone line or one of the supported messaging apps. */
-enum class CallSource(@param:StringRes val label: Int, vararg val packages: String) {
+enum class CallSource(val label: Int, vararg val packages: String) {
     PHONE(R.string.source_phone),
     WHATSAPP(R.string.source_whatsapp, "com.whatsapp", "com.whatsapp.w4b"),
     MESSENGER(R.string.source_messenger, "com.facebook.orca"),
