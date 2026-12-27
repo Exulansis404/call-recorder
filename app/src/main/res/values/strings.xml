@@ -147,4 +147,34 @@
     <string name="clear_sound_done">Clear sound is set up and on. Your calls use it when it works, and the microphone when it does not.</string>
     <string name="clear_sound_redo">Set it up again</string>
     <string name="clear_sound_redo_help">Do this if you changed phones or it stopped working</string>
+
+    <!-- Updates -->
+    <string name="update_available">Update available</string>
+    <string name="update_message">Version %1$s is available. You have %2$s.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_updating">Updating</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_install_failed">Could not open the installer</string>
+    <string name="update_allow_install">Allow CallShed to install apps, then tap Update now again.</string>
+
+    <!-- About and support -->
+    <string name="about">About</string>
+    <string name="about_sub">The app, the developer, and support</string>
+    <string name="app_version">Call recorder · v%1$s</string>
+    <string name="created_by">CREATED BY</string>
+    <string name="tap_write_hold_copy">tap to write · hold to copy</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="made_note">Made with care. No ads, no tracking.</string>
+    <string name="support_cta">♥  Support CallShed</string>
+    <string name="support">Support CallShed</string>
+    <string name="support_sub">Help keep the app growing</string>
+    <string name="support_intro">CallShed is made with care and is free, with no ads. If it helps you, a small gift keeps it going.</string>
+    <string name="thank_you">Thank you — from Rashed</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="send_money">Send Money</string>
+    <string name="paypal_gift">One-off gift</string>
+    <string name="number_copied">Number copied — open the app and paste it</string>
 </resources>

@@ -17,6 +17,8 @@ import io.github.exulansis404.callrecorder.RecorderService
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Filter
 import io.github.exulansis404.callrecorder.data.Recording
+import io.github.exulansis404.callrecorder.update.UpdatePrompt
+import io.github.exulansis404.callrecorder.update.Updater
 
 /** The list of recordings. */
 class MainActivity : BaseActivity() {
@@ -59,6 +61,12 @@ class MainActivity : BaseActivity() {
             }
         }
         if (savedInstanceState == null && !Setup.isComplete(this)) open(SetupActivity::class.java)
+        if (savedInstanceState == null) {
+            // A quiet check for a newer build on GitHub, a couple of seconds after opening.
+            window.decorView.postDelayed({
+                if (!isFinishing) Updater.check(this) { info -> if (info != null && !isFinishing) UpdatePrompt.show(this, info) }
+            }, 2500)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

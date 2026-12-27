@@ -42,7 +42,7 @@ Build with `./gradlew assembleRelease`. Every push is built by GitHub Actions, a
 
 ## Privacy
 
-CallShed has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for one reason only: the optional Clear sound mode connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It connects to nothing else.
+CallShed has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for two things only: an app-update check against this repository's GitHub releases, and the optional Clear sound mode, which connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It does nothing else online.
 
 ## Thanks
 

@@ -140,4 +140,34 @@
     <string name="clear_sound_done">ক্লিয়ার সাউন্ড সেটআপ হয়ে চালু আছে। কাজ করলে কল এটি ব্যবহার করবে, না করলে মাইক্রোফোন।</string>
     <string name="clear_sound_redo">আবার সেটআপ করুন</string>
     <string name="clear_sound_redo_help">ফোন বদলালে বা কাজ বন্ধ হলে এটি করুন</string>
+
+    <!-- Updates -->
+    <string name="update_available">আপডেট পাওয়া যাচ্ছে</string>
+    <string name="update_message">%1$s সংস্করণ এসেছে। আপনার আছে %2$s।</string>
+    <string name="update_now">এখন আপডেট করুন</string>
+    <string name="update_later">পরে</string>
+    <string name="update_updating">আপডেট হচ্ছে</string>
+    <string name="update_downloading">ডাউনলোড হচ্ছে…</string>
+    <string name="update_failed">আপডেট ব্যর্থ: %1$s</string>
+    <string name="update_install_failed">ইনস্টলার খোলা যায়নি</string>
+    <string name="update_allow_install">CallShed-কে অ্যাপ ইনস্টলের অনুমতি দিন, তারপর আবার এখন আপডেট করুন চাপুন।</string>
+
+    <!-- About and support -->
+    <string name="about">সম্পর্কে</string>
+    <string name="about_sub">অ্যাপ, ডেভেলপার ও সহায়তা</string>
+    <string name="app_version">কল রেকর্ডার · v%1$s</string>
+    <string name="created_by">তৈরি করেছেন</string>
+    <string name="tap_write_hold_copy">লিখতে চাপুন · কপি করতে ধরে রাখুন</string>
+    <string name="copy">কপি</string>
+    <string name="copied">কপি হয়েছে</string>
+    <string name="made_note">যত্ন নিয়ে তৈরি। কোনো বিজ্ঞাপন নেই, ট্র্যাকিং নেই।</string>
+    <string name="support_cta">♥  CallShed-কে সহায়তা করুন</string>
+    <string name="support">CallShed-কে সহায়তা করুন</string>
+    <string name="support_sub">অ্যাপটিকে এগিয়ে নিতে সাহায্য করুন</string>
+    <string name="support_intro">CallShed যত্ন নিয়ে তৈরি, বিনামূল্যে, কোনো বিজ্ঞাপন ছাড়াই। কাজে লাগলে ছোট্ট একটি উপহার এটিকে চালিয়ে যেতে সাহায্য করে।</string>
+    <string name="thank_you">ধন্যবাদ — রাশেদ</string>
+    <string name="coming_soon">শীঘ্রই আসছে</string>
+    <string name="send_money">সেন্ড মানি</string>
+    <string name="paypal_gift">এককালীন উপহার</string>
+    <string name="number_copied">নম্বর কপি হয়েছে — অ্যাপ খুলে পেস্ট করুন</string>
 </resources>

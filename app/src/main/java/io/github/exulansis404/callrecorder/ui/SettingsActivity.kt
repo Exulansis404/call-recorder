@@ -132,6 +132,12 @@ class SettingsActivity : BaseActivity() {
         options.action(R.string.setup, getString(R.string.setup_help), R.drawable.ic_next) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
+        options.action(R.string.support, getString(R.string.support_sub), R.drawable.ic_star) {
+            startActivity(Intent(this, DonateActivity::class.java))
+        }
+        options.action(R.string.about, getString(R.string.about_sub), R.drawable.ic_next) {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
     }
 
     private fun autoDeleteText(days: Int) =
