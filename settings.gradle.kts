@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Kothon"
 include(":app")
+include(":callsim")
