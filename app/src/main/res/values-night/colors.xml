@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0E1514</color>
+    <color name="surface">#1A2422</color>
+    <color name="ink">#E8EFED</color>
+    <color name="ink_soft">#9DAEA9</color>
+    <color name="accent">#7BCDBF</color>
+    <color name="accent_soft">#24413C</color>
+    <color name="on_accent">#07302A</color>
+    <color name="record">#FF7A62</color>
+    <color name="star">#F2BE4B</color>
+    <color name="ripple">#337BCDBF</color>
+</resources>

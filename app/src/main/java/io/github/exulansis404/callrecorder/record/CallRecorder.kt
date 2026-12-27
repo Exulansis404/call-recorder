@@ -1,0 +1,229 @@
+package io.github.exulansis404.callrecorder.record
+
+import android.content.Context
+import android.media.AudioManager
+import android.media.MediaRecorder.AudioSource
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import io.github.exulansis404.callrecorder.app
+import io.github.exulansis404.callrecorder.call.Call
+import io.github.exulansis404.callrecorder.data.CallSource
+import io.github.exulansis404.callrecorder.data.Settings
+import io.github.exulansis404.callrecorder.shizuku.CallCaptureSource
+import io.github.exulansis404.callrecorder.shizuku.ICallCapture
+import io.github.exulansis404.callrecorder.shizuku.ShizukuLink
+
+/**
+ * Records calls one at a time and picks the best audio source for each. A recording always begins
+ * with the microphone. If Shizuku is available it takes over as soon as it is ready, and the
+ * microphone comes back if Shizuku turns out not to work. Main thread only.
+ */
+class CallRecorder(private val context: Context) {
+    private val settings = context.app.settings
+    private val store = context.app.store
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val handler = Handler(Looper.getMainLooper())
+    private val shizuku = ShizukuLink(context)
+
+    private var active: Active? = null
+
+    val isRecording: Boolean
+        get() = active != null
+
+    private class Active(val id: Long, val call: Call, val sources: List<Int>, var sourceIndex: Int) {
+        lateinit var session: RecordingSession
+        var capture: ICallCapture? = null
+        var captureIsInternet = false
+        var secondsOnSource = 0
+        var secondsCallerMuted = 0
+        var heardSound = false
+        var test: SourceTest? = null
+        var keep = true
+    }
+
+    /** Returns false when the phone does not let the app use the microphone. */
+    fun start(call: Call, onFinished: (id: Long, saved: Boolean, silent: Boolean) -> Unit): Boolean {
+        if (active != null) return true
+        val sources = sourcesFor(call)
+        val (index, source) = openFirst(sources, 0) ?: return false
+        val startedAt = System.currentTimeMillis()
+        val id = store.create(startedAt, call.source ?: CallSource.OTHER)
+        val recording = Active(id, call, sources, index)
+        recording.session = RecordingSession(
+            file = store.file(id),
+            source = source,
+            onSourceLost = { handler.postDelayed({ reopenMicrophone(recording) }, REOPEN_DELAY_MS) },
+            onFinished = { duration ->
+                val saved = recording.keep && duration >= MIN_DURATION_MS
+                if (saved) store.finish(id, duration) else store.delete(id)
+                onFinished(id, saved, !recording.heardSound)
+            },
+        )
+        active = recording
+        recording.session.start()
+        handler.postDelayed(watch, WATCH_INTERVAL_MS)
+        if (settings.useShizuku && ShizukuLink.state(context) == ShizukuLink.State.READY) {
+            shizuku.connect { capture -> if (active === recording) useShizuku(recording, capture) }
+        }
+        return true
+    }
+
+    fun stop(keep: Boolean = true) {
+        val recording = active ?: return
+        active = null
+        handler.removeCallbacks(watch)
+        updateHeard(recording, recording.session.takeLevel())
+        recording.test?.cancel()
+        recording.keep = keep
+        recording.session.stop()
+        shizuku.disconnect()
+    }
+
+    /** Tries every microphone source in the running call and remembers the loudest one. */
+    fun testSources(onProgress: (List<SourceTest.Result>, finished: Boolean) -> Unit): Boolean {
+        val recording = active ?: return false
+        if (recording.test != null) return true
+        leaveShizuku(recording)
+        recording.test = SourceTest(
+            handler = handler,
+            sources = testableSources(recording.call),
+            switchTo = { audioSource ->
+                MicSource.open(audioSource)?.let { recording.session.switchTo(it) } != null
+            },
+            takeLevel = { recording.session.takeLevel().also { updateHeard(recording, it) } },
+            onProgress = { results, finished ->
+                onProgress(results, finished)
+                if (finished) finishTest(recording, results)
+            },
+        ).apply { start() }
+        return true
+    }
+
+    private fun finishTest(recording: Active, results: List<SourceTest.Result>) {
+        recording.test = null
+        val best = results.filter { it.works }.maxByOrNull { it.decibels }
+        if (best != null) settings.audioSource = best.audioSource
+        if (active !== recording) return
+        recording.secondsOnSource = 0
+        MicSource.open(best?.audioSource ?: recording.sources[recording.sourceIndex])
+            ?.let { recording.session.switchTo(it) }
+    }
+
+    private val watch = object : Runnable {
+        override fun run() {
+            val recording = active ?: return
+            handler.postDelayed(this, WATCH_INTERVAL_MS)
+            if (recording.test != null) return
+            recording.secondsOnSource++
+            val level = recording.session.takeLevel()
+            updateHeard(recording, level)
+            if (!level.silent && recording.capture == null) recording.secondsOnSource = 0
+            when {
+                recording.capture != null -> watchShizuku(recording)
+                recording.secondsOnSource >= SILENCE_LIMIT_S && !recording.heardSound -> useMicrophone(recording, recording.sourceIndex + 1)
+            }
+        }
+    }
+
+    private fun updateHeard(recording: Active, level: RecordingSession.Level) {
+        if (!level.silent) recording.heardSound = true
+    }
+
+    /** The current source has ended by itself, for example because the capture process has died. */
+    private fun reopenMicrophone(recording: Active) {
+        if (active === recording && recording.test == null) useMicrophone(recording, recording.sourceIndex)
+    }
+
+    private fun useMicrophone(recording: Active, firstIndex: Int) {
+        val (index, source) = openFirst(recording.sources, firstIndex) ?: return
+        recording.capture = null
+        recording.secondsOnSource = 0
+        recording.sourceIndex = index
+        recording.session.switchTo(source)
+    }
+
+    private fun useShizuku(recording: Active, capture: ICallCapture) {
+        val internet = !recording.call.isPhone || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+        // Opening the call audio can take a moment, so it stays off the main thread.
+        Thread {
+            val pipe = runCatching { capture.start(internet) }.getOrNull()
+            handler.post {
+                when {
+                    pipe == null -> Log.w(TAG, "Shizuku is running but cannot open the call audio")
+                    active !== recording || recording.test != null -> pipe.close()
+                    else -> {
+                        recording.capture = capture
+                        recording.captureIsInternet = internet
+                        recording.secondsOnSource = 0
+                        recording.session.switchTo(CallCaptureSource(capture, pipe))
+                    }
+                }
+            }
+        }.start()
+    }
+
+    /** Falls back to the microphone when Shizuku misses the other person or disturbs the call. */
+    private fun watchShizuku(recording: Active) {
+        val capture = recording.capture ?: return
+        val otherMode = if (recording.captureIsInternet) AudioManager.MODE_IN_CALL else AudioManager.MODE_IN_COMMUNICATION
+        val movedAway = recording.call.isPhone && audio.mode == otherMode
+        recording.secondsCallerMuted = if (isCallerMuted()) recording.secondsCallerMuted + 1 else 0
+        val hearsNothing = recording.secondsOnSource == OTHER_SIDE_LIMIT_S &&
+            !runCatching { capture.hearsOtherSide() }.getOrDefault(false)
+        if (movedAway || hearsNothing || recording.secondsCallerMuted >= 2) leaveShizuku(recording)
+    }
+
+    private fun leaveShizuku(recording: Active) {
+        if (recording.capture != null) useMicrophone(recording, recording.sourceIndex)
+        shizuku.disconnect()
+    }
+
+    /** True when Android gives silence to the app that is making the call. */
+    private fun isCallerMuted() = Build.VERSION.SDK_INT >= 29 && audio.activeRecordingConfigurations.any {
+        it.clientAudioSource == AudioSource.VOICE_COMMUNICATION && it.isClientSilenced
+    }
+
+    /** Opens the first source that works, beginning at [start] and going around once. */
+    private fun openFirst(sources: List<Int>, start: Int): Pair<Int, MicSource>? {
+        for (step in sources.indices) {
+            val index = (start + step) % sources.size
+            MicSource.open(sources[index])?.let { return index to it }
+        }
+        return null
+    }
+
+    private fun sourcesFor(call: Call): List<Int> {
+        val chosen = settings.audioSource.takeIf { it != Settings.AUTOMATIC && it in testableSources(call) }
+        return (listOfNotNull(chosen) + automaticSources).distinct()
+    }
+
+    companion object {
+        private const val TAG = "CallRecorder"
+        private const val MIN_DURATION_MS = 1_000L
+        private const val WATCH_INTERVAL_MS = 1_000L
+        private const val REOPEN_DELAY_MS = 300L
+        private const val SILENCE_LIMIT_S = 5
+        private const val OTHER_SIDE_LIMIT_S = 15
+
+        /** Since Android 10 only "voice recognition" is allowed to hear a call. */
+        private val automaticSources = if (Build.VERSION.SDK_INT >= 29) {
+            listOf(AudioSource.VOICE_RECOGNITION, AudioSource.MIC)
+        } else {
+            listOf(AudioSource.VOICE_CALL, AudioSource.VOICE_RECOGNITION, AudioSource.MIC)
+        }
+
+        val selectableSources = listOf(
+            AudioSource.VOICE_RECOGNITION,
+            AudioSource.VOICE_CALL,
+            AudioSource.VOICE_COMMUNICATION,
+            AudioSource.MIC,
+            AudioSource.UNPROCESSED,
+        )
+
+        /** "Voice communication" would take the microphone away from a messaging app. */
+        private fun testableSources(call: Call) =
+            if (call.isPhone) selectableSources else selectableSources - AudioSource.VOICE_COMMUNICATION
+    }
+}

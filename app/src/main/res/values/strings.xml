@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kothon</string>
+    <string name="service_description">Notices when a call starts and records it. Android only gives call audio to accessibility services. This app sees which app is open and its call notifications. It cannot read your screen, and it has no internet access.</string>
+
+    <string name="source_phone">Phone</string>
+    <string name="source_whatsapp" translatable="false">WhatsApp</string>
+    <string name="source_messenger" translatable="false">Messenger</string>
+    <string name="source_instagram" translatable="false">Instagram</string>
+    <string name="source_telegram" translatable="false">Telegram</string>
+    <string name="source_signal" translatable="false">Signal</string>
+    <string name="source_imo" translatable="false">imo</string>
+    <string name="source_viber" translatable="false">Viber</string>
+    <string name="source_other">Other internet calls</string>
+
+    <string name="channel_calls">Calls</string>
+    <string name="channel_alerts">Problems</string>
+    <string name="recording_call">Recording this call</string>
+    <string name="stop">Stop</string>
+    <string name="record_now">Record</string>
+    <string name="call_not_recorded">This call is not being recorded</string>
+    <string name="microphone_permission_missing">Allow the microphone permission in the app\'s setup screen.</string>
+    <string name="microphone_unavailable">The microphone could not be opened. Another app may be using it.</string>
+    <string name="recording_silent">The last recording is silent</string>
+    <string name="recording_silent_help">Your phone blocked the sound. Run “Test my phone” in settings during your next call.</string>
+    <string name="speaker_reminder_toast">Recording. Turn on the speaker so both voices are clear.</string>
+
+    <string name="search">Search name, number or note</string>
+    <string name="filter_all">All</string>
+    <string name="filter_favourites">Favourites</string>
+    <string name="filter_phone">Phone</string>
+    <string name="filter_apps">Apps</string>
+    <string name="no_recordings">No recordings yet</string>
+    <string name="no_recordings_help">Your calls will appear here after they end.</string>
+    <string name="no_results">Nothing found</string>
+    <string name="no_results_help">Try another word or filter.</string>
+    <string name="setup_needed">Finish setup to start recording</string>
+    <string name="set_up">Set up</string>
+    <string name="call_in_progress">Call in progress, not recording</string>
+    <string name="incoming">Incoming</string>
+    <string name="outgoing">Outgoing</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="rewind">Back 10 seconds</string>
+    <string name="forward">Forward 10 seconds</string>
+    <string name="position">Playback position</string>
+    <string name="favourite">Favourite</string>
+    <string name="share">Share</string>
+    <string name="save_copy">Save a copy</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_question">Delete this recording?</string>
+    <string name="delete_warning">It cannot be restored.</string>
+    <string name="never_record">Never record this number</string>
+    <string name="added_to_skip_list">Calls with this number will not be recorded</string>
+    <string name="note_hint">Write a note</string>
+    <string name="boost">Louder</string>
+    <string name="boost_off">Normal volume</string>
+    <string name="boost_medium">Louder</string>
+    <string name="boost_high">Loudest</string>
+    <string name="speed">Speed %1$s×</string>
+    <string name="cannot_play">This recording cannot be played</string>
+    <string name="saved">Copy saved</string>
+    <string name="not_saved">The copy could not be saved</string>
+
+    <string name="section_automatic">Record automatically</string>
+    <string name="section_quality">Sound quality</string>
+    <string name="section_storage">Storage and privacy</string>
+    <string name="section_app">App</string>
+    <string name="phone_calls">Phone calls</string>
+    <string name="speaker_reminder">Speaker reminder</string>
+    <string name="speaker_reminder_help">Shows a short message when a recording starts</string>
+    <string name="audio_source">Audio source</string>
+    <string name="audio_source_automatic">Automatic</string>
+    <string name="audio_source_recognition">Voice recognition</string>
+    <string name="audio_source_call">Call audio</string>
+    <string name="audio_source_communication">Voice communication</string>
+    <string name="audio_source_microphone">Microphone</string>
+    <string name="audio_source_unprocessed">Unprocessed microphone</string>
+    <string name="test_phone">Test my phone</string>
+    <string name="test_phone_help">Finds the best audio source during a call</string>
+    <string name="shizuku">Clear sound with Shizuku</string>
+    <string name="shizuku_unsupported">Needs Android 12 or newer</string>
+    <string name="shizuku_not_installed">Optional. Records both voices clearly, even with earphones. Tap to get the free Shizuku app.</string>
+    <string name="shizuku_not_running">Shizuku is not running. Tap to open it and start it again.</string>
+    <string name="shizuku_not_allowed">Tap to allow this app to use Shizuku</string>
+    <string name="shizuku_ready">Ready. Falls back to the microphone if it does not work.</string>
+    <string name="auto_delete">Delete old recordings</string>
+    <string name="auto_delete_never">Never</string>
+    <string name="auto_delete_days">After %1$d days, except favourites</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_help">Asks for your fingerprint or screen lock</string>
+    <string name="app_lock_unavailable">Set a screen lock on your phone first</string>
+    <string name="unlock_title">Unlock your recordings</string>
+    <string name="skip_list">Never record</string>
+    <string name="skip_list_help">Phone numbers that are always skipped</string>
+    <string name="skip_list_empty">No numbers added</string>
+    <string name="skip_list_empty_help">Calls with people you add here are never recorded.</string>
+    <string name="add_contact">Add a contact</string>
+    <string name="remove">Remove</string>
+    <string name="language">Language</string>
+    <string name="language_help">English or Bangla</string>
+    <string name="setup">Setup</string>
+    <string name="setup_help">Permissions and the recording service</string>
+
+    <string name="setup_intro">Three steps and your calls are recorded automatically. Recordings stay on this phone.</string>
+    <string name="step_permissions">1. Allow permissions</string>
+    <string name="step_permissions_help">Microphone to record. Phone, call log and contacts to show who you talked to.</string>
+    <string name="step_service">2. Turn on the recording service</string>
+    <string name="step_service_help">In the list, open Kothon and turn it on. Android only gives call sound to this kind of service.</string>
+    <string name="step_restricted">The switch is grey?</string>
+    <string name="step_restricted_help">Tap here, open the ⋮ menu at the top right and choose “Allow restricted settings”. Then do step 2 again.</string>
+    <string name="step_battery">3. Keep it running</string>
+    <string name="step_battery_help">Set battery use to “Unrestricted” so your phone does not close the app.</string>
+    <string name="setup_consent">Tell people when you record them. In many places the law requires it.</string>
+
+    <string name="test_intro">Call a friend, turn on the speaker and come back here. Then start the test and keep talking, both of you, for about 30 seconds.</string>
+    <string name="test_waiting">Waiting for a call</string>
+    <string name="test_start">Start test</string>
+    <string name="test_running">Listening…</string>
+    <string name="test_blocked">Blocked by the phone</string>
+    <string name="test_level">Loudness %1$d%%</string>
+    <string name="test_done">Done. Now using: %1$s</string>
+    <string name="test_failed">No source picked up sound. Turn on the speaker and try again, or use Shizuku.</string>
+</resources>

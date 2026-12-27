@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#17504A</color>
+    <color name="background">#EFF3F1</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#14211F</color>
+    <color name="ink_soft">#5B6B67</color>
+    <color name="accent">#17685E</color>
+    <color name="accent_soft">#D5E8E4</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="record">#D8432B</color>
+    <color name="star">#C98A00</color>
+    <color name="ripple">#2217685E</color>
+</resources>
