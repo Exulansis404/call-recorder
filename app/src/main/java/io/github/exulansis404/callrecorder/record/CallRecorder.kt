@@ -138,6 +138,7 @@ class CallRecorder(private val context: Context) {
 
     private fun useMicrophone(recording: Active, firstIndex: Int) {
         val (index, source) = openFirst(recording.sources, firstIndex) ?: return
+        Log.i(TAG, "Switching to audio source ${recording.sources[index]}")
         recording.capture = null
         recording.secondsOnSource = 0
         recording.sourceIndex = index
@@ -154,6 +155,7 @@ class CallRecorder(private val context: Context) {
                     pipe == null -> Log.w(TAG, "Shizuku is running but cannot open the call audio")
                     active !== recording || recording.test != null -> pipe.close()
                     else -> {
+                        Log.i(TAG, "Switching to Shizuku, internet call: $internet")
                         recording.capture = capture
                         recording.captureIsInternet = internet
                         recording.secondsOnSource = 0
@@ -209,7 +211,7 @@ class CallRecorder(private val context: Context) {
 
         /** Since Android 10 only "voice recognition" is allowed to hear a call. */
         private val automaticSources = if (Build.VERSION.SDK_INT >= 29) {
-            listOf(AudioSource.VOICE_RECOGNITION, AudioSource.MIC)
+            listOf(AudioSource.VOICE_RECOGNITION)
         } else {
             listOf(AudioSource.VOICE_CALL, AudioSource.VOICE_RECOGNITION, AudioSource.MIC)
         }
