@@ -104,7 +104,6 @@
     <string name="step_restricted_help">এখানে চাপুন, ওপরে ডানে ⋮ মেনু থেকে “Allow restricted settings” বেছে নিন। তারপর ধাপ ২ আবার করুন।</string>
     <string name="step_battery">৩. চালু রাখুন</string>
     <string name="step_battery_help">ব্যাটারি ব্যবহার “Unrestricted” করুন, যাতে ফোন অ্যাপটি বন্ধ না করে।</string>
-    <string name="setup_consent">রেকর্ড করার কথা অন্যজনকে জানান। অনেক জায়গায় আইন অনুযায়ী এটি বাধ্যতামূলক।</string>
 
     <string name="test_intro">কোনো বন্ধুকে কল করুন, স্পিকার চালু করে এখানে ফিরে আসুন। তারপর পরীক্ষা শুরু করে দুজনেই প্রায় ৩০ সেকেন্ড কথা বলুন।</string>
     <string name="test_waiting">কলের অপেক্ষায়</string>

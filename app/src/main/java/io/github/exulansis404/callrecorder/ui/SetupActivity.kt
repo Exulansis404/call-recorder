@@ -41,7 +41,6 @@ class SetupActivity : BaseActivity() {
             step(R.string.step_restricted, R.string.step_restricted_help, done = false, ::openAppInfo)
         }
         step(R.string.step_battery, R.string.step_battery_help, Setup.isBatteryUnrestricted(this), ::openAppInfo)
-        options.text(R.string.setup_consent)
     }
 
     private fun step(title: Int, text: Int, done: Boolean, onClick: () -> Unit) = options.action(

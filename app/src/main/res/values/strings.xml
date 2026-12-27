@@ -111,7 +111,6 @@
     <string name="step_restricted_help">Tap here, open the ⋮ menu at the top right and choose “Allow restricted settings”. Then do step 2 again.</string>
     <string name="step_battery">3. Keep it running</string>
     <string name="step_battery_help">Set battery use to “Unrestricted” so your phone does not close the app.</string>
-    <string name="setup_consent">Tell people when you record them. In many places the law requires it.</string>
 
     <string name="test_intro">Call a friend, turn on the speaker and come back here. Then start the test and keep talking, both of you, for about 30 seconds.</string>
     <string name="test_waiting">Waiting for a call</string>
