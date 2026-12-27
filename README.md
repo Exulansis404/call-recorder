@@ -1,4 +1,4 @@
-# Kothon (কথন)
+# Earshot
 
 A lightweight call recorder for Android 8 and newer. No root, no ads, no accounts, no internet access.
 
@@ -11,15 +11,15 @@ A lightweight call recorder for Android 8 and newer. No root, no ads, no account
 
 ## Install
 
-1. Download `Kothon.apk` from [Releases](../../releases) and open it.
-2. Open Kothon and follow the three setup steps.
+1. Download `Earshot.apk` from [Releases](../../releases) and open it.
+2. Open Earshot and follow the three setup steps.
 3. If the service switch is grey, open the app's info screen, tap ⋮ and choose **Allow restricted settings**.
 
 ## Sound quality
 
-Android does not let apps read call audio directly, so Kothon records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
+Android does not let apps read call audio directly, so Earshot records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
 
-For clear sound without the speaker, install [Shizuku](https://shizuku.rikka.app) (Android 12 and newer) and turn it on in Kothon's settings. It is optional, and Kothon goes back to the microphone when Shizuku is not running.
+For clear sound without the speaker, install [Shizuku](https://shizuku.rikka.app) (Android 12 and newer) and turn it on in Earshot's settings. It is optional, and Earshot goes back to the microphone when Shizuku is not running.
 
 Phones differ. **Settings → Test my phone** finds the best audio source during a call.
 

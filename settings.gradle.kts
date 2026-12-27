@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Kothon"
+rootProject.name = "Earshot"
 include(":app")

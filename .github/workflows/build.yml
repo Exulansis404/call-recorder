@@ -34,13 +34,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           ./gradlew lintRelease assembleRelease --console=plain
-          cp app/build/outputs/apk/release/app-release.apk Kothon.apk
-          ls -l Kothon.apk
+          cp app/build/outputs/apk/release/app-release.apk Earshot.apk
+          ls -l Earshot.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: Kothon
-          path: Kothon.apk
+          name: Earshot
+          path: Earshot.apk
+          archive: false
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -48,4 +49,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -n "$KEYSTORE_FILE" ] || { echo "Add the signing secrets before publishing."; exit 1; }
-          gh release create "$GITHUB_REF_NAME" Kothon.apk --title "Kothon $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" Earshot.apk --title "Earshot $GITHUB_REF_NAME" --generate-notes
