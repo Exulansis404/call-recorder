@@ -55,6 +55,6 @@ dependencies {
     // In-app ADB client for the optional "Clear sound" mode: it connects to this phone's own
     // Wireless debugging over the loopback address and never to anything outside the phone.
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
-    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
     implementation("org.conscrypt:conscrypt-android:2.5.3")
 }
