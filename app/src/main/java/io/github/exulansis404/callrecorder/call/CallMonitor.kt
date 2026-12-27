@@ -34,7 +34,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     private val identifier = InternetCallIdentifier()
 
     private var phoneState = TelephonyManager.EXTRA_STATE_IDLE
-    private var rang = false
+    private var phoneDirection = Direction.OUTGOING
     private var lastNumber: String? = null
 
     var current: Call? = null
@@ -83,7 +83,11 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         if (Build.VERSION.SDK_INT >= 31) {
             audio.addOnModeChangedListener(context.mainExecutor, modeListener as AudioManager.OnModeChangedListener)
         }
-        if (askTelecom { it.isInManagedCall }) phoneState = TelephonyManager.EXTRA_STATE_OFFHOOK
+        if (askTelecom { it.isInManagedCall }) {
+            // The call began before this service did, so nobody saw which side started it.
+            phoneState = TelephonyManager.EXTRA_STATE_OFFHOOK
+            phoneDirection = Direction.UNKNOWN
+        }
         evaluate()
     }
 
@@ -114,7 +118,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         val call = current?.takeIf { it.isPhone }
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> if (call == null) {
-                rang = true
+                phoneDirection = Direction.INCOMING
                 lastNumber = number ?: lastNumber
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
@@ -129,7 +133,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         if (state != TelephonyManager.EXTRA_STATE_RINGING || call == null) phoneState = state
         evaluate()
         if (state == TelephonyManager.EXTRA_STATE_IDLE) {
-            rang = false
+            phoneDirection = Direction.OUTGOING
             lastNumber = null
         }
     }
@@ -158,7 +162,7 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
 
     private fun beginPhoneCall() = begin(
         Call(isPhone = true).apply {
-            direction = if (rang) Direction.INCOMING else Direction.OUTGOING
+            direction = phoneDirection
             number = lastNumber
         },
     )
