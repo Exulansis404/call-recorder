@@ -22,6 +22,7 @@ jobs:
           python3 - <<'P'
           p="app/build.gradle.kts";s=open(p).read()
           import re;s=re.sub(r'("LICENSE_KEY", )"[^\n]*"\)',lambda m:m[1]+'"\\"'+open("test-key.txt").read()+'\\"")',s);s=s.replace("https://callshed.pages.dev","http://10.0.2.2:8787").replace('"armeabi-v7a"','"armeabi-v7a", "x86_64"');open(p,"w").write(s)
+          p="app/src/main/java/io/github/exulansis404/callrecorder/notice/CountryRules.kt";s=open(p).read();a="        val phone = context";assert a in s;s=s.replace(a,'        android.provider.Settings.Global.getString(context.contentResolver, "test_country")?.let { return it }\n'+a);open(p,"w").write(s)
           p="app/src/main/AndroidManifest.xml";s=open(p).read();s=s.replace('android:allowBackup','android:usesCleartextTraffic="true" android:allowBackup');open(p,"w").write(s)
           P
           if [ ${{ matrix.api }} = 33 ]; then sed -i -E 's/versionCode = [0-9]+/versionCode = 5/' app/build.gradle.kts; cp updatertest.sh cleartest.sh; fi
@@ -35,7 +36,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
-          script: ./noticetest.sh ${{ matrix.api }}
+          script: ./cleartest.sh ${{ matrix.api }}
       - if: always()
         run: |
           mkdir -p shots; cd shots && git init -q && git checkout -q -b s && git add -A

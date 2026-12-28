@@ -17,7 +17,9 @@ adb shell settings put global hide_error_dialogs 1; adb root; sleep 3; adb wait-
 adb install -r CallShed.apk 2>&1 | tail -1; adb install -r -g callsim.apk 2>&1 | tail -1; adb emu avd hostmicon
 for p in RECORD_AUDIO READ_PHONE_STATE READ_CALL_LOG READ_CONTACTS POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 3
-adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 3; shot 1main
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 3; shot t1terms
+tap "Agree and continue"; say "still on: $(adb shell dumpsys activity activities | grep -m1 -oE 'topResumedActivity.*' | grep -oE 'ui\.[A-Za-z]+')"
+for i in 1 2 3 4 5; do adb shell input swipe 500 1800 500 500 200; done; sleep 1; shot t2terms; tap "I have read this and I agree"; tap "Agree and continue"; shot t3main
 call; account; shot 2signin; tap "Continue with Google"; shot 3browser
 SECRET=$(adb shell cat /data/data/$PKG/shared_prefs/account.xml | grep -oP 'name="secret">\K[^<]+'); say "secret length ${#SECRET}"
 CH=$(printf %s "$SECRET" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
@@ -57,14 +59,26 @@ simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am st
 helper(){ say "helper $1: $(adb shell ps -A -o PID,PPID,USER,ARGS | grep -c '[n]c -s 127')  wifi-debug $(adb shell settings get global adb_wifi_enabled) adbd $(adb shell pidof adbd)"; }
 log(){ adb logcat -d | grep -E "CallRecorder|avc.*(callrec| nc )" | tail -14 | cut -c1-220 | sed "s/^/SMOKE [$API] $1 /"; }
 shade(){ adb shell cmd statusbar expand-notifications; shot $1; dumpui; say "notice $1: $(grep -oE 'text="[^"]*(Clear sound|Wi-Fi|debugging)[^"]*"' u.xml | tr '\n' ' ')"; adb shell cmd statusbar collapse; sleep 1; }
-adb logcat -c; adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Keep Clear sound on"; sleep 12; shot d1keep; helper on; log keep
-say "permission: $(adb shell dumpsys package $PKG | grep -m1 'WRITE_SECURE_SETTINGS: granted')"
-tap "Check that it works"; sleep 6; helper after-check
-tap "Keep Clear sound on"; sleep 5; helper switched-off
-tap "Keep Clear sound on"; sleep 12; helper on-again
-adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 1; tap "Set it up again"; sleep 5; helper after-redo; shot d5redo
-adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot d2list
-mkdir -p rec; for f in $(adb shell find /data/data/$PKG/files -name "*.m4a" -o -name "*.aac" | tr -d '\r' | sort); do adb pull -q $f rec/; done
-for f in $(ls rec/* | sort); do say "$f $(ffmpeg -hide_banner -i $f -af 'bandpass=f=440:width_type=h:w=30,volumedetect' -f null - 2>&1 | grep -E 'Duration|mean_volume|max_volume' | tr -s ' ' | tr '\n' ' ')"; done
-adb logcat -d -b crash | grep -A12 exulansis | sed "s/^/SMOKE CRASH /" | head -30
+country(){ adb shell settings put global test_country $1; }
+files(){ say "files after $1: $(adb shell ls /data/data/$PKG/files | tr '\r\n' '  ') recordings $(adb shell ls -R /data/data/$PKG/files | grep -cE '\.(aac|m4a)')"; }
+simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep ${2:-12}; adb shell cmd statusbar expand-notifications; shot s$1; dumpui; say "shade $1: $(grep -oE 'text="[^"]{3,}"' u.xml | head -14 | tr '\n' ' ' | cut -c1-600)"; [ -n "$3" ] && tap "$3"; adb shell cmd statusbar collapse; sleep $((48-${2:-12})); adb logcat -d | grep -E "CallRecorder|AndroidRuntime|CallSim : .*(own|peak=[1-9][0-9][0-9])" | cut -c1-190 | head -24 | sed "s/^/SMOKE [$API] $1 /"; files $1; left $1; }
+adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Keep Clear sound on"; sleep 12
+say "voice: $(adb shell settings get secure tts_default_synth) engines $(adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -oE 'name=[a-zA-Z.]+' | sort -u | tr '\n' ' ')"
+country US; adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 15; files voice
+simcall us-notice
+country BD; simcall bd-free
+country QA; simcall qa-off
+country US; adb emu gsm call 5551234 >/dev/null; adb logcat -c; sleep 6; say "ringing: $(adb shell dumpsys telecom | grep -oE 'Call id=[^,]*, state=[A-Z_]*' | tr '\n' ' ')"; adb shell input keyevent KEYCODE_CALL; sleep 14; say "answered: $(adb shell dumpsys telecom | grep -oE 'Call id=[^,]*, state=[A-Z_]*' | tr '\n' ' ')"; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-190 | sed "s/^/SMOKE [$API] phone /"; files phone
+say "after: $(adb shell dumpsys telecom | grep -oE 'Call id=[^,]*, state=[A-Z_]*' | tr '\n' ' ')"
+adb logcat -c; adb shell am start -a android.intent.action.CALL -d tel:5559876 >/dev/null; for i in 1 2 3 4 5 6; do sleep 1; say "outgoing $i: $(adb shell dumpsys telecom | grep -oE 'Call id=[^,]*, state=[A-Z_]*' | tr '\n' ' ')"; done; sleep 10; adb emu gsm cancel 5559876 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-190 | sed "s/^/SMOKE [$API] outgoing /"; files outgoing
+adb logcat -c; adb shell am start -a android.intent.action.CALL -d tel:+97455512345 >/dev/null; sleep 12; adb emu gsm list | tr '\n' ' '; adb shell input keyevent KEYCODE_ENDCALL; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-190 | sed "s/^/SMOKE [$API] to-qatar /"; files to-qatar
+adb pull -q /data/data/$PKG/files rec 2>/dev/null; for f in $(find rec -name '*.aac' | sort); do say "$f $(ffmpeg -i $f -af volumedetect -f null - 2>&1 | grep -E 'Duration|mean_vol|max_vol' | tr '\n' ' ' | cut -c1-200)"; done
+mkdir -p shots; for f in $(find rec -name '*.aac'); do cp $f shots/$API-$(basename $f); done; cp rec/notice_*.wav shots/ 2>/dev/null
+adb shell settings put secure sms_default_application none 2>/dev/null; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u1us; country QA; adb shell input keyevent KEYCODE_HOME; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u2qa; adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot u3qamain
+country BD; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; sleep 1; tap "Recording notice"; shot u4bd; tap "TURN OFF"; [ -z "$XY" ] && tap "Turn off"; sleep 1; tap "Call recording"; shot u5off; adb shell input keyevent KEYCODE_BACK; shot u6mainoff; tap "Turn on"; shot u7mainon
+adb shell settings put secure enabled_accessibility_services '""'
+country US
+for l in ar ur hi es bn; do adb shell cmd locale set-app-locales $PKG --locales $l; sleep 2; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 1; adb shell cmd statusbar collapse; shot v-$l-1main; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot v-$l-2set; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; shot v-$l-3terms; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; done
+adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2; adb shell input tap 540 700; shot v-ar-4player; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; sleep 1; tap "اللغة"; shot v-ar-5choose
+say "crashes: $(adb logcat -d -b crash | grep -c 'Process: '$PKG)"; adb logcat -d -b crash | grep -A8 $PKG | head -20 | sed "s/^/SMOKE [$API] crash /"
 say done
