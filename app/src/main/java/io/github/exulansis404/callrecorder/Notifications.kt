@@ -4,8 +4,12 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import io.github.exulansis404.callrecorder.adb.PairingReceiver
+import io.github.exulansis404.callrecorder.ui.ClearSoundActivity
 import io.github.exulansis404.callrecorder.ui.MainActivity
 
 class Notifications(private val context: Context) {
@@ -17,6 +21,9 @@ class Notifications(private val context: Context) {
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ALERTS, context.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_SETUP, context.getString(R.string.channel_setup), NotificationManager.IMPORTANCE_HIGH),
         )
     }
 
@@ -50,6 +57,42 @@ class Notifications(private val context: Context) {
             .build(),
     )
 
+    /** True when the user can see and answer the notifications that Clear sound needs for its setup. */
+    fun canShowSetup() = manager.areNotificationsEnabled() &&
+        manager.getNotificationChannel(CHANNEL_SETUP).importance != NotificationManager.IMPORTANCE_NONE
+
+    /**
+     * Asks for the pairing code. Android closes the code as soon as its screen is left, so it has to
+     * be typed right here.
+     */
+    fun askForPairingCode() {
+        val input = RemoteInput.Builder(PairingReceiver.CODE).setLabel(context.getString(R.string.clear_sound_code_hint)).build()
+        val answer = PendingIntent.getBroadcast(
+            context, 0, Intent(context, PairingReceiver::class.java),
+            // Android writes the typed code into it.
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0,
+        )
+        val action = Notification.Action.Builder(null, context.getString(R.string.clear_sound_type_code), answer)
+            .addRemoteInput(input).build()
+        showSetup(R.string.clear_sound_code_title, context.getString(R.string.clear_sound_code_help)) { addAction(action) }
+    }
+
+    fun showSetup(title: Int, text: String, extra: Notification.Builder.() -> Unit = {}) = manager.notify(
+        ID_SETUP,
+        builder(CHANNEL_SETUP, R.drawable.ic_notify_call)
+            .setContentTitle(context.getString(title))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, 1, Intent(context, ClearSoundActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            .setAutoCancel(true)
+            .apply(extra)
+            .build(),
+    )
+
     private fun builder(channel: String, icon: Int) = Notification.Builder(context, channel)
         .setSmallIcon(icon)
         .setColor(context.getColor(R.color.record))
@@ -71,7 +114,9 @@ class Notifications(private val context: Context) {
         const val ID_RECORDING = 1
         private const val ID_OFFER = 2
         private const val ID_ALERT = 3
+        private const val ID_SETUP = 4
         private const val CHANNEL_CALLS = "calls"
         private const val CHANNEL_ALERTS = "alerts"
+        private const val CHANNEL_SETUP = "setup"
     }
 }

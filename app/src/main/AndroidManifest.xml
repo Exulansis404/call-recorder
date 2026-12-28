@@ -76,6 +76,10 @@
                 android:resource="@xml/recorder_service" />
         </service>
 
+        <receiver
+            android:name=".adb.PairingReceiver"
+            android:exported="false" />
+
         <provider
             android:name=".update.ApkProvider"
             android:authorities="${applicationId}.apk"
