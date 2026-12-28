@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # The website and its server are published by Cloudflare, not here.
+    paths-ignore: ["site/**", "server/**", "functions/**", "test/**", "package.json", "*.md"]
   pull_request:
   release:
     types: [published]
