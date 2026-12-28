@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CallShed"
 include(":app")
+include(":callsim")

@@ -1,0 +1,55 @@
+#!/bin/bash
+PKG=io.github.exulansis404.callrecorder; API=$1; mkdir -p shots; B=http://localhost:8787/api
+say(){ echo "SMOKE [$API] $*"; }
+shot(){ sleep 2; adb exec-out screencap -p > shots/$API-$1.png; }
+tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; XY=$(python3 - "$1" <<'P'
+import re,sys
+for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
+    if sys.argv[1].lower() in re.search(r'text="([^"]*)"',n)[1].lower() and (('·' in sys.argv[1]) or 'text="%s"'%sys.argv[1].lower() in n.lower()):
+        a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+); say "tap '$1' -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; sleep 2; }
+account(){ adb shell am start -n $PKG/.ui.AccountActivity >/dev/null; }
+adm(){ curl -s -o out.json -w "%{http_code} " -b "$ADMIN" -H "origin: http://10.0.2.2:8787" -d "$1" $B/admin; say "admin $1"; }
+call(){ adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 8; [ -n "$1" ] && adb exec-out screencap -p > shots/$API-$1.png; adb emu gsm cancel 5551234 >/dev/null; sleep 4; say "recordings: $(adb shell ls /data/data/$PKG/files -R | grep -cE '\.(aac|m4a)')"; }
+node test/dev-server.mjs > server.log 2>&1 & sleep 2
+adb shell settings put global hide_error_dialogs 1; adb root; sleep 3; adb wait-for-device; adb logcat -c
+adb install -r CallShed.apk 2>&1 | tail -1; adb install -r -g callsim.apk 2>&1 | tail -1; adb emu avd hostmicon
+for p in RECORD_AUDIO READ_PHONE_STATE READ_CALL_LOG READ_CONTACTS POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
+adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 3
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 3; shot 1main
+call; account; shot 2signin; tap "Continue with Google"; shot 3browser
+SECRET=$(adb shell cat /data/data/$PKG/shared_prefs/account.xml | grep -oP 'name="secret">\K[^<]+'); say "secret length ${#SECRET}"
+CH=$(printf %s "$SECRET" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
+signin(){ ST=$(curl -s -D - -o /dev/null "$B/auth/start?$1" | grep -oP '[?&]state=\K[\w-]+'); curl -s -D head.txt "$B/auth/callback?who=$2&state=$ST&code=x" -H "cookie: login=$ST"; }
+CODE=$(signin "challenge=$CH" rahim | grep -oP 'code=\K[\w-]+' | head -1); say "code length ${#CODE}"
+adb shell am start -a android.intent.action.VIEW -d "callshed://signin?code=$CODE" >/dev/null; sleep 3; shot 4approval
+adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot 5main-waiting
+signin "for=admin" Owner >/dev/null; sed -i 's/x/x/' head.txt; ADMIN=$(grep -oiP 'set-cookie: \Kadmin=[^;]+' head.txt); say "admin cookie ${#ADMIN}"
+adm '{"action":"tester","user":1,"on":true}'; account; sleep 2; sleep 20; shot 6tester
+
+settings_screen(){ adb shell am start -a android.settings.ADB_WIFI_SETTINGS >/dev/null; sleep 3; }
+dumpui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; }
+adb shell svc wifi enable; adb shell settings put global development_settings_enabled 1; sleep 4
+say "wifi: $(adb shell dumpsys wifi | grep -m1 -oE 'mWifiInfo SSID: [^,]*')"
+adb shell settings put global adb_wifi_enabled 1; sleep 3; shot c1allow; tap "Allow"; tap "ALLOW"; sleep 2
+say "wireless debugging: $(adb shell settings get global adb_wifi_enabled) port $(adb shell getprop service.adb.tls.port)"
+adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot c2steps
+tap "3. Pair with a code"; sleep 3; shot c3wireless
+tap "Pair device with pairing code"; sleep 5; shot c4code; dumpui
+CODE=$(python3 -c "
+import re
+m=re.findall(r'text=\"(\d{6})\"',open('u.xml').read());print(m[0] if m else '')"); say "code: $CODE"
+adb shell cmd statusbar expand-notifications; sleep 2; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result
+adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 8; shot c9check
+simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 48; adb logcat -d | grep -E "CallRecorder|CallSim" | cut -c1-200 | sed "s/^/SMOKE [$API] $1 /"; }
+simcall internet
+adb logcat -c; adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 12; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-200 | sed "s/^/SMOKE [$API] phone /"
+adb shell am force-stop com.whatsapp; adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 4; simcall after-restart
+adb shell settings put global adb_wifi_enabled 0; sleep 3; simcall debugging-off; adb shell cmd statusbar expand-notifications; shot d1missed; adb shell cmd statusbar collapse
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot d2list
+mkdir -p rec; for f in $(adb shell find /data/data/$PKG/files -name "*.m4a" -o -name "*.aac" | tr -d '\r' | sort); do adb pull -q $f rec/; done
+for f in $(ls rec/* | sort); do say "$f $(ffmpeg -hide_banner -i $f -af 'bandpass=f=440:width_type=h:w=30,volumedetect' -f null - 2>&1 | grep -E 'Duration|mean_volume|max_volume' | tr -s ' ' | tr '\n' ' ')"; done
+adb logcat -d -b crash | grep -A12 exulansis | sed "s/^/SMOKE CRASH /" | head -30
+say done
