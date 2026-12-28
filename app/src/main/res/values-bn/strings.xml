@@ -128,7 +128,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">ক্লিয়ার সাউন্ড সেটআপ</string>
     <string name="clear_sound_type_code">কোড লিখুন</string>
-    <string name="clear_sound_code_help">স্ক্রিনের ৬ সংখ্যার কোডটি এখানে লিখুন। কোডটি খোলা রাখুন।</string>
+    <string name="clear_sound_code_help">কোডটি খোলা রাখুন। এই নোটিফিকেশনটি টেনে বড় করুন, “কোড লিখুন” চাপুন, ৬টি সংখ্যা দিন।</string>
     <string name="clear_sound_connecting">সংযোগ হচ্ছে…</string>
     <string name="clear_sound_connecting_help">কয়েক সেকেন্ড লাগবে।</string>
     <string name="clear_sound_success_help">দুজনের কথা স্পষ্ট রেকর্ড হবে।</string>
@@ -153,7 +153,7 @@
     <string name="clear_sound_step_wireless">২. ওয়্যারলেস ডিবাগিং চালু করুন</string>
     <string name="clear_sound_step_wireless_help">ওয়াই-ফাইতে যুক্ত হন। এখানে চাপুন, “Wireless debugging” খুঁজে সুইচটি চালু করুন। ফোন জিজ্ঞেস করলে “Always allow” টিক দিয়ে Allow চাপুন। তারপর ফিরে আসুন।</string>
     <string name="clear_sound_step_pair">৩. কোড দিয়ে পেয়ার করুন</string>
-    <string name="clear_sound_step_pair_help">এখানে চাপুন, তারপর সুইচে নয়, “Wireless debugging” লেখাটিতে চাপুন। “Pair device with pairing code”-এ চাপ দিয়ে কোডটি খোলা রাখুন। নোটিফিকেশন নামিয়ে CallShed-এর নোটিফিকেশনে কোডটি লিখুন।</string>
+    <string name="clear_sound_step_pair_help">এখানে চাপুন, তারপর সুইচে নয়, “Wireless debugging” লেখাটিতে চাপুন। “Pair device with pairing code”-এ চাপ দিয়ে কোডটি খোলা রাখুন। নোটিফিকেশন নামিয়ে CallShed-এর নোটিফিকেশন ছোট তীর চিহ্ন দিয়ে খুলুন, “কোড লিখুন” চাপুন, কোডটি দিন।</string>
     <string name="clear_sound_pairing">কোডের অপেক্ষায়। Wireless debugging-এ ফিরতে এখানে চাপুন।</string>
     <string name="clear_sound_code_title">পেয়ারিং কোড লিখুন</string>
     <string name="clear_sound_code_hint">৬ সংখ্যার কোড</string>

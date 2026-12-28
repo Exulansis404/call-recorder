@@ -135,7 +135,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">Clear sound setup</string>
     <string name="clear_sound_type_code">Type code</string>
-    <string name="clear_sound_code_help">Type the 6-digit code from your screen here. Keep the code open.</string>
+    <string name="clear_sound_code_help">Keep the code open. Pull this notification open, tap Type code, and enter the 6 digits.</string>
     <string name="clear_sound_connecting">Connecting…</string>
     <string name="clear_sound_connecting_help">This takes a few seconds.</string>
     <string name="clear_sound_success_help">Both voices will be recorded clearly.</string>
@@ -160,7 +160,7 @@
     <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">Connect to Wi-Fi. Tap here, find “Wireless debugging” and turn its switch on. If your phone asks, tick “Always allow” and tap Allow. Then come back.</string>
     <string name="clear_sound_step_pair">3. Pair with a code</string>
-    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and keep that code open. Pull down your notifications and type the code into the CallShed notification.</string>
+    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and keep that code open. Pull down your notifications, open the one from CallShed with its small arrow, tap “Type code” and enter it.</string>
     <string name="clear_sound_pairing">Waiting for the code. Tap here to go back to Wireless debugging.</string>
     <string name="clear_sound_code_title">Type the pairing code</string>
     <string name="clear_sound_code_hint">6-digit code</string>
