@@ -123,6 +123,9 @@ class Notifications(private val context: Context) {
      * be typed right here.
      */
     fun askForPairingCode() {
+        // Next to older notifications this one would be folded, and its button hidden.
+        manager.cancel(ID_ALERT)
+        withdrawClearSoundOff()
         val input = RemoteInput.Builder(PairingReceiver.CODE).setLabel(context.getString(R.string.clear_sound_code_hint)).build()
         val answer = PendingIntent.getBroadcast(
             context, 0, Intent(context, PairingReceiver::class.java),
