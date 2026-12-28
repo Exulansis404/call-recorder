@@ -161,6 +161,15 @@
     <string name="clear_sound_failed">কাজ হয়নি: %1$s। Wireless debugging চালু আছে কিনা দেখে আবার চেষ্টা করুন।</string>
     <string name="clear_sound_success">হয়ে গেছে। ক্লিয়ার সাউন্ড চালু হয়েছে।</string>
     <string name="clear_sound_done">ক্লিয়ার সাউন্ড সেটআপ হয়েছে। Wireless debugging চালু থাকলে এটি কাজ করে, আর তার জন্য ওয়াই-ফাই লাগে। ফোন রিস্টার্ট করলে বা ওয়াই-ফাই ছাড়লে এটি বন্ধ হতে পারে। তখন মাইক্রোফোনে কল রেকর্ড হয়।</string>
+    <string name="clear_sound_off">ক্লিয়ার সাউন্ড বন্ধ আছে</string>
+    <string name="clear_sound_off_help">ফোন রিস্টার্ট হলে এমন হয়। ওয়াই-ফাইয়ে যুক্ত হয়ে Wireless debugging আবার চালু করুন। ওয়াই-ফাই ছাড়া এটি চালু হয় না। চালু করতে এখানে চাপুন। ততক্ষণ মাইক্রোফোনে কল রেকর্ড হবে।</string>
+    <string name="clear_sound_off_waiting">ফোন রিস্টার্ট হলে এমন হয়। একবার ওয়াই-ফাইয়ে যুক্ত হলে CallShed নিজে থেকেই এটি চালু করবে। ততক্ষণ মাইক্রোফোনে কল রেকর্ড হবে।</string>
+    <string name="clear_sound_no_wifi">আপনি ওয়াই-ফাইয়ে নেই</string>
+    <string name="clear_sound_no_wifi_help">ফোন ওয়াই-ফাইয়ে যুক্ত থাকলেই শুধু Wireless debugging চালু করা যায়। যুক্ত হতে এখানে চাপুন।</string>
+    <string name="clear_sound_keep">ক্লিয়ার সাউন্ড চালু রাখুন</string>
+    <string name="clear_sound_keep_help">মোবাইল ডেটাতেও কাজ করে, আর রিস্টার্টের পর ওয়াই-ফাই পেলে নিজে থেকেই চালু হয়। এজন্য CallShed ফোনে একটি ছোট সহায়ক চালু রাখে এবং দরকার হলে Wireless debugging চালু করে।</string>
+    <string name="clear_sound_keep_failed">কাজ হয়নি: %1$s। ওয়াই-ফাইয়ে যুক্ত হয়ে Wireless debugging চালু করে আবার চেষ্টা করুন।</string>
+    <string name="clear_sound_done_kept">ক্লিয়ার সাউন্ড সেটআপ হয়েছে এবং মোবাইল ডেটাতেও চালু থাকে। রিস্টার্টের পর একবার ওয়াই-ফাইয়ে যুক্ত হলে এটি নিজে থেকেই চালু হয়।</string>
     <string name="clear_sound_redo">আবার সেটআপ করুন</string>
     <string name="clear_sound_redo_help">ফোন বদলালে বা কাজ বন্ধ হলে এটি করুন</string>
 

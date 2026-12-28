@@ -1,18 +1,16 @@
 package io.github.exulansis404.callrecorder.adb
 
 import io.github.exulansis404.callrecorder.record.PcmSource
-import io.github.muntashirakon.adb.AdbStream
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * Reads the call audio that [CaptureMain] sends back over the ADB connection. The stream begins
+ * Reads the call audio that [CaptureMain] sends back over a connection to the shell. It begins
  * with the four bytes "EAR1" and a short header; this skips anything before that marker so a
  * stray line from the shell cannot corrupt the sound.
  */
-class AdbShellSource(private val stream: AdbStream) : PcmSource {
-    private val input: InputStream = stream.openInputStream()
+class AdbShellSource(private val input: InputStream, private val disconnect: () -> Unit) : PcmSource {
     private var bytes = ByteArray(0)
     private var started = false
 
@@ -64,7 +62,7 @@ class AdbShellSource(private val stream: AdbStream) : PcmSource {
      * over the network, which Android does not allow on the main thread.
      */
     override fun interrupt() {
-        Thread { runCatching { stream.close() } }.start()
+        Thread { runCatching(disconnect) }.start()
     }
 
     override fun close() {

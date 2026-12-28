@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.call.Call
 import io.github.exulansis404.callrecorder.call.CallMonitor
 import io.github.exulansis404.callrecorder.data.CallSource
@@ -30,6 +31,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     private lateinit var recorder: CallRecorder
     private lateinit var wakeLock: PowerManager.WakeLock
     private var monitor: CallMonitor? = null
+    private var clearSoundKeeper: ClearSoundKeeper? = null
 
     override fun onServiceConnected() {
         notifications = Notifications(this)
@@ -39,6 +41,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
             .apply { setReferenceCounted(false) }
         instance = this
         monitor = CallMonitor(this, this).apply { start() }
+        clearSoundKeeper = ClearSoundKeeper(this).apply { start() }
         keepUpToDate()
         state.emit()
     }
@@ -71,6 +74,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     private fun shutDown() {
         monitor?.stop() ?: return
         monitor = null
+        clearSoundKeeper?.stop()
+        clearSoundKeeper = null
         instance = null
         state.emit()
     }

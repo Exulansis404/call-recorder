@@ -7,7 +7,6 @@ import android.os.Looper
 import android.util.Log
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.record.SAMPLE_RATE
-import java.io.IOException
 import java.util.Timer
 import kotlin.concurrent.schedule
 
@@ -52,21 +51,19 @@ class ClearSound(context: Context) {
         val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
         private fun openAudio(context: Context, internet: Boolean): AdbShellSource {
-            val manager = AdbManager.get(context)
-            manager.connectToThisPhone(context)
-            val command = "shell:export CLASSPATH=${context.applicationInfo.sourceDir}; exec app_process /system/bin " +
-                "--nice-name=callshed_capture io.github.exulansis404.callrecorder.capture.CaptureMain " +
-                "${if (internet) "internet" else "phone"} 2>/dev/null"
-            val stream = try {
-                manager.openStream(command)
-            } catch (_: IOException) {
-                // The connection was left over from before Wireless debugging was switched off.
-                manager.disconnect()
-                manager.connectToThisPhone(context)
-                manager.openStream(command)
+            if (context.app.settings.keepClearSound) {
+                val helper = ClearSoundHelper(context)
+                if (helper.isRunning()) return helper.openAudio(internet)
             }
-            return AdbShellSource(stream)
+            val command = captureCommand(context.applicationInfo.sourceDir, if (internet) "internet" else "phone")
+            val stream = AdbManager.get(context).openShell(context, "shell:$command")
+            return AdbShellSource(stream.openInputStream(), stream::close)
         }
+
+        /** The shell command that starts CaptureMain out of the installed app. */
+        fun captureCommand(apk: String, mode: String) =
+            "export CLASSPATH=$apk; exec app_process /system/bin --nice-name=callshed_capture " +
+                "io.github.exulansis404.callrecorder.capture.CaptureMain $mode 2>/dev/null"
 
         /** Connects and starts recording for a moment. Returns null if it works, or what went wrong. */
         fun check(context: Context): String? = try {

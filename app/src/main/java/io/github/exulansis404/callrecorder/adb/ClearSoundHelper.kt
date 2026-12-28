@@ -1,0 +1,95 @@
+package io.github.exulansis404.callrecorder.adb
+
+import android.content.Context
+import android.util.Log
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.security.SecureRandom
+
+/**
+ * A small listener that keeps running as Android's shell user after the ADB connection is gone, so
+ * Clear sound also works without Wi-Fi. It is Android's own `nc`, reachable only from this phone,
+ * and it obeys only requests that carry the current key. A restart of the phone ends it.
+ * All functions block.
+ */
+class ClearSoundHelper(private val context: Context) {
+    private val prefs = context.getSharedPreferences("clear_sound_helper", Context.MODE_PRIVATE)
+
+    fun isRunning(): Boolean = runCatching {
+        request("ping").use { it.getInputStream().read() == 'o'.code }
+    }.getOrDefault(false)
+
+    /** Opens the call audio, or throws when the helper is not running. */
+    fun openAudio(internet: Boolean): AdbShellSource {
+        val socket = request(if (internet) "internet" else "phone")
+        return AdbShellSource(socket.getInputStream(), socket::close)
+    }
+
+    /** Needs Wireless debugging. Also lets CallShed turn that on by itself next time. */
+    fun start() {
+        stop()
+        val key = ByteArray(16).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
+        val port = FIRST_PORT + SecureRandom().nextInt(PORT_COUNT)
+        AdbManager.get(context).openShell(context, startCommand(key, port)).use { stream ->
+            stream.openInputStream().readUntilEnd()
+        }
+        prefs.edit().putString("key", key).putInt("port", port).commit()
+        repeat(START_ATTEMPTS) {
+            if (isRunning()) return
+            Thread.sleep(START_PAUSE_MS)
+        }
+        throw IOException("the helper did not start")
+    }
+
+    fun stop() {
+        runCatching { request("stop").close() }
+    }
+
+    private fun request(what: String): Socket {
+        val key = prefs.getString("key", null) ?: throw IOException("The helper was never started")
+        val socket = Socket()
+        try {
+            socket.connect(InetSocketAddress(AdbManager.LOOPBACK, prefs.getInt("port", 0)), CONNECT_TIMEOUT_MS)
+            if (what == "ping") socket.soTimeout = CONNECT_TIMEOUT_MS
+            socket.getOutputStream().write("$key $what ${context.applicationInfo.sourceDir}\n".toByteArray())
+            return socket
+        } catch (e: IOException) {
+            socket.close()
+            throw e
+        }
+    }
+
+    private fun startCommand(key: String, port: Int): String {
+        val answer = "read -r key what apk; [ \"\$key\" = $key ] || exit; case \"\$what\" in " +
+            "ping) echo ok;; " +
+            "stop) kill \$PPID;; " +
+            "internet|phone) ${ClearSound.captureCommand("\"\$apk\"", "\"\$what\"")};; esac"
+        // Leaving ADB's process group keeps the helper alive when Android stops ADB.
+        return "shell:{ for group in /sys/fs/cgroup /acct /dev/cg2_bpf; do echo \$\$ > \$group/cgroup.procs; done; } 2>/dev/null; " +
+            "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS; " +
+            "setsid nc -s ${AdbManager.LOOPBACK} -p $port -L sh -c '$answer' </dev/null >/dev/null 2>&1 & sleep 1"
+    }
+
+    private fun java.io.InputStream.readUntilEnd() {
+        val output = StringBuilder()
+        try {
+            while (true) {
+                val byte = read()
+                if (byte < 0) break
+                output.append(byte.toChar())
+            }
+        } catch (_: IOException) {
+            // The command has finished.
+        }
+        if (output.isNotBlank()) Log.w("CallRecorder", "Clear sound helper: $output")
+    }
+
+    private companion object {
+        const val FIRST_PORT = 20_000
+        const val PORT_COUNT = 10_000
+        const val CONNECT_TIMEOUT_MS = 2_000
+        const val START_ATTEMPTS = 10
+        const val START_PAUSE_MS = 300L
+    }
+}
