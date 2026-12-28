@@ -183,7 +183,7 @@ class SettingsActivity : BaseActivity() {
                 app.store.deleteOlderThan(settings.autoDeleteDays)
             }
         }
-        options.switch(R.string.app_lock, R.string.app_lock_help, settings.appLock, ::setAppLock)
+        options.switch(R.string.app_lock, R.string.app_lock_help, settings.appLock, onChange = ::setAppLock)
     }
 
     private fun setAppLock(enabled: Boolean): Boolean {
