@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.exulansis404.callrecorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.1.1"
+        versionCode = 7
+        versionName = "2.1.2"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
