@@ -5,7 +5,7 @@ shot(){ sleep 2; adb exec-out screencap -p > shots/$API-$1.png; }
 tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; XY=$(python3 - "$1" <<'P'
 import re,sys
 for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
-    if 'text="%s"'%sys.argv[1].lower() in n.lower():
+    if sys.argv[1].lower() in re.search(r'text="([^"]*)"',n)[1].lower() and (('·' in sys.argv[1]) or 'text="%s"'%sys.argv[1].lower() in n.lower()):
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 ); say "tap '$1' -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; sleep 2; }
@@ -28,7 +28,16 @@ adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.ui.MainActivi
 signin "for=admin" Owner >/dev/null; sed -i 's/x/x/' head.txt; ADMIN=$(grep -oiP 'set-cookie: \Kadmin=[^;]+' head.txt); say "admin cookie ${#ADMIN}"
 adm '{"action":"tester","user":1,"on":true}'; account; sleep 2; sleep 20; shot 6tester
 adb shell input keyevent KEYCODE_HOME; call 7call
-adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot 8recorded
+adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 3
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; shot 8recorded
+top(){ adb shell dumpsys activity activities | grep -m1 -oE '(topResumedActivity|mResumedActivity)[^/]*/[^ }]*' | sed 's/.*\///'; }
+tap "Phone · Incoming"; say "after tapping a recording: $(top)"; shot 8player; adb shell dumpsys media.audio_flinger >/dev/null; sleep 2; shot 8player2
+adb shell input keyevent KEYCODE_BACK; sleep 1
+read X Y <<<$XY; adb shell input swipe $X $Y $X $Y 1200; shot 8menu; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml u.xml; STAR=$(python3 -c "
+import re
+n=[n for n in re.findall(r'<node [^>]*>',open('u.xml').read()) if 'avourite\"' in n and 'ImageButton' in n][0]
+a=list(map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2)"); adb shell input tap $STAR; sleep 1; say "star at $STAR, still on: $(top)"; shot 8star
 account; tap "Report a problem"; adb shell input text "No%ssound%son%simo"; shot 9report; tap Send; sleep 1
 adm '{"action":"payTo","bkash":"017XX-XXXXXX (Send Money)","cash":"Give it to Rashed"}'; adm '{"action":"mode","mode":"open"}'; adm '{"action":"tester","user":1,"on":false}'
 sleep 11; account; adb shell input keyevent KEYCODE_HOME; sleep 12; account; sleep 3; shot a-plans
