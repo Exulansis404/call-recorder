@@ -12,8 +12,12 @@ android {
         applicationId = "io.github.exulansis404.callrecorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "2.2.0"
+        versionCode = 10
+        versionName = "2.3.0"
+
+        buildConfigField("String", "SERVER", "\"https://callshed.pages.dev\"")
+        // The public half of the key the server signs with. It can only check signatures.
+        buildConfigField("String", "LICENSE_KEY", "\"\"")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 

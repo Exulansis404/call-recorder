@@ -36,10 +36,18 @@ class SettingsActivity : BaseActivity() {
 
     private fun showOptions() {
         options.clear()
+        showAccount()
         showAutomaticRecording()
         showQuality()
         showStorage()
         showAppOptions()
+    }
+
+    private fun showAccount() {
+        val text = if (app.account.signedIn) app.account.email else getString(R.string.sign_in_needed)
+        options.action(R.string.account, text, R.drawable.ic_next) {
+            startActivity(Intent(this, AccountActivity::class.java))
+        }
     }
 
     private fun showAutomaticRecording() {
@@ -156,8 +164,8 @@ class SettingsActivity : BaseActivity() {
         options.action(R.string.setup, getString(R.string.setup_help), R.drawable.ic_next) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
-        options.action(R.string.support, getString(R.string.support_sub), R.drawable.ic_star) {
-            startActivity(Intent(this, DonateActivity::class.java))
+        if (app.account.signedIn) {
+            options.action(R.string.report, getString(R.string.report_help), R.drawable.ic_next) { ReportDialog.show(this) }
         }
         options.action(R.string.about, getString(R.string.about_sub), R.drawable.ic_next) {
             startActivity(Intent(this, AboutActivity::class.java))

@@ -78,6 +78,8 @@ class MainActivity : BaseActivity() {
         super.onStart()
         app.store.changes.add(refreshList)
         RecorderService.state.add(refreshStatus)
+        app.account.changes.add(refreshStatus)
+        app.account.refreshIfOlderThan(if (app.account.mayRecord) HOUR_MS else 0)
         showRecordings()
         showStatus()
     }
@@ -86,6 +88,7 @@ class MainActivity : BaseActivity() {
         super.onStop()
         app.store.changes.remove(refreshList)
         RecorderService.state.remove(refreshStatus)
+        app.account.changes.remove(refreshStatus)
     }
 
     private fun showRecordings() {
@@ -113,11 +116,24 @@ class MainActivity : BaseActivity() {
                 time.visibility = View.VISIBLE
                 time.start()
             }
+            !app.account.mayRecord -> showAccountStatus()
             service?.hasCall == true -> showStatus(R.string.call_in_progress, R.string.record_now) {
                 service.recordCurrentCall()
             }
             else -> findViewById<View>(R.id.status).visibility = View.GONE
         }
+    }
+
+    private fun showAccountStatus() {
+        val account = app.account
+        val text = when {
+            !account.signedIn -> R.string.sign_in_needed
+            account.state == "approval" -> R.string.state_approval
+            account.state == "blocked" -> R.string.state_blocked
+            account.state == "active" -> R.string.state_offline_help
+            else -> R.string.state_none_help
+        }
+        showStatus(text, if (account.signedIn) R.string.details else R.string.sign_in) { open(AccountActivity::class.java) }
     }
 
     private fun showStatus(text: Int, action: Int, onAction: () -> Unit) {
@@ -144,5 +160,6 @@ class MainActivity : BaseActivity() {
 
     private companion object {
         const val STATE_FILTER = "filter"
+        const val HOUR_MS = 60 * 60 * 1000L
     }
 }

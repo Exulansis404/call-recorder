@@ -2,9 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- CallShed keeps recordings on the phone. The only network it ever uses is a connection to
-         the phone's own Wireless debugging, over the loopback address, for the optional
-         "Clear sound" mode. Android requires this permission for any such connection. -->
+    <!-- Used for the account, app updates, and Clear sound, which connects to the phone's own
+         Wireless debugging. Recordings never leave the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -50,7 +49,18 @@
         <activity android:name=".ui.PhoneTestActivity" />
         <activity android:name=".ui.ClearSoundActivity" />
         <activity android:name=".ui.AboutActivity" />
-        <activity android:name=".ui.DonateActivity" />
+        <activity
+            android:name=".ui.AccountActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <!-- The browser returns here after signing in. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:host="signin" android:scheme="callshed" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name=".RecorderService"

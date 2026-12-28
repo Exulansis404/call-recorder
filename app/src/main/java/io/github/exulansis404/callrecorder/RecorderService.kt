@@ -38,6 +38,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
             .apply { setReferenceCounted(false) }
         instance = this
         monitor = CallMonitor(this, this).apply { start() }
+        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
         state.emit()
     }
 
@@ -97,6 +98,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     override fun onCallEnded(call: Call) {
         notifications.withdrawOffer()
         recorder.stop()
+        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
         state.emit()
     }
 
@@ -131,6 +133,11 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     private fun record(call: Call) {
         if (recorder.isRecording) return
+        if (!app.account.mayRecord) {
+            notifications.alert(R.string.call_not_recorded, R.string.account_needed)
+            app.account.refreshIfOlderThan(0)
+            return
+        }
         if (checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED) {
             notifications.alert(R.string.call_not_recorded, R.string.microphone_permission_missing)
             return
@@ -196,6 +203,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
         private const val CALL_LOG_DELAY_MS = 2_000L
         private const val CALL_LOG_WINDOW_MS = 90_000L
+        private const val REFRESH_ACCOUNT_MS = 12 * 60 * 60 * 1000L
         private const val MAX_CALL_MS = 6 * 60 * 60 * 1000L
 
         /** The running service, or null while it is turned off. */

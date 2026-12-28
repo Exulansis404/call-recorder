@@ -12,8 +12,7 @@ import java.net.URL
 /**
  * Checks CallShed's GitHub releases for a newer build and downloads it. It reads a small
  * version.json published with each release (no API rate limit), and falls back to the GitHub
- * API. This is the only time CallShed talks to the internet apart from the loopback connection
- * that Clear sound uses; it sends nothing but the request itself.
+ * API. It sends nothing but the request itself.
  */
 object Updater {
     private const val OWNER_REPO = "Exulansis404/call-recorder"

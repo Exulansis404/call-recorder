@@ -18,7 +18,7 @@ import android.widget.Toast
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.data.CreatorInfo
 
-/** The About screen: the app, who made it, and a way to support it. */
+/** The About screen: the app, and who made it. */
 class AboutActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,12 +65,6 @@ class AboutActivity : BaseActivity() {
         }
         box.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(18) })
 
-        // ---- support ----
-        findViewById<TextView>(R.id.action).apply {
-            visibility = View.VISIBLE
-            setText(R.string.support_cta)
-            setOnClickListener { startActivity(Intent(this@AboutActivity, DonateActivity::class.java)) }
-        }
         box.addView(centeredText(getString(R.string.made_note), 12f, R.attr.ink_soft, topDp = 22))
     }
 
