@@ -15,7 +15,7 @@ const routes = {
   "GET key": async ({ db }) => json({ key: await publicKey(db) }),
   "GET plans": async ({ db }) => {
     const { mode, plans } = await readSettings(db);
-    return json({ mode, plans: mode === "open" ? plans : [] });
+    return json({ mode, plans });
   },
   "GET auth/start": auth.start,
   "GET auth/callback": auth.callback,

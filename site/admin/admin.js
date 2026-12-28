@@ -173,10 +173,10 @@ const views = {
     Object.entries(METHODS).map(([id, name]) => h("label", {}, name, h("textarea", { name: id, maxlength: 500 }, payTo[id] ?? ""))), h("button", { class: "main" }, "Save payment details"));
     return [
       h("div", { class: "card" }, h("h3", {}, open ? "Subscriptions are open" : "Testing mode"),
-        h("p", { class: "muted" }, open ? "People can start the free trial and buy a plan." : "Only testers and people with a gift can record. Nobody sees prices."),
+        h("p", { class: "muted" }, open ? "People can start the free trial and buy a plan." : "Only testers and people with a gift can record. The website shows the prices, but nobody can buy yet."),
         open
-          ? button("Go back to testing mode", () => askSure("Go back to testing mode?", "Prices are hidden again. People who paid keep their time.", "Go back", "mode", { mode: "testing" }, "Testing mode is on"))
-          : button("Open subscriptions", () => askSure("Open subscriptions?", "Everyone sees the prices. Testers keep their access for 7 more days, so give them a gift if you want them to keep it.", "Open now", "mode", { mode: "open" }, "Subscriptions are open"), "main")),
+          ? button("Go back to testing mode", () => askSure("Go back to testing mode?", "Nobody can buy a plan until you open subscriptions again. People who paid keep their time.", "Go back", "mode", { mode: "testing" }, "Testing mode is on"))
+          : button("Open subscriptions", () => askSure("Open subscriptions?", "People can start the free trial and buy a plan. Testers keep their access for 7 more days, so give them a gift if you want them to keep it.", "Open now", "mode", { mode: "open" }, "Subscriptions are open"), "main")),
       h("h2", {}, "Prices"), prices, h("h2", {}, "Where people pay"), details,
     ];
   },

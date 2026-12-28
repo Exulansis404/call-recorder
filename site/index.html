@@ -140,7 +140,20 @@
   footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
   .warnbox{border:1px solid var(--line);border-left:3px solid var(--record);background:var(--card);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin-top:18px}
 
+  .when-open,[data-sales="open"] .when-testing{display:none}[data-sales="open"] .when-open{display:block}
+  .offer{background:var(--soft);border-radius:16px;padding:16px 20px}
+  .currency{display:flex;gap:8px;margin:20px 0}
+  .currency button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .currency button[aria-pressed="true"]{background:var(--fill);border-color:transparent;color:var(--on-accent)}
+  .plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .plan{padding:22px 18px;position:relative}.plan h3{margin:0;font-size:17px}.plan strong{display:block;font-size:30px;line-height:1.2;margin:6px 0 4px}.plan p{margin:0;color:var(--muted);font-size:14.5px}
+  .plan.best{background:var(--fill);border-color:transparent;color:var(--on-accent)}.plan.best p{color:var(--on-accent)}
+  .flag{position:absolute;top:-12px;left:16px;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+  .howpay{margin:36px 0 26px;font-size:20px}
   @media (max-width:860px){
+    .plans{grid-template-columns:1fr}.plan{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center;padding:18px}
+    .plan.best{margin-top:6px;padding-top:24px}
+    .plan strong{grid-column:2;grid-row:1/3;margin:0;font-size:26px}.plan p{grid-column:1}
     .hero .wrap{grid-template-columns:1fr;text-align:center}
     .hero p.lead{margin-inline:auto}.cta{justify-content:center}
     .phone{grid-row:1;width:240px}
@@ -168,6 +181,7 @@
       <a href="#install">Install</a>
       <a href="#setup">Setup</a>
       <a href="#clear">Clear sound</a>
+      <a href="#pricing">Pricing</a>
       <a href="#faq">Help</a>
       <details class="theme-box" id="themes"><summary class="icon-btn" aria-label="Change theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 000 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg></summary>
         <div class="theme-menu"><button data-set="neon"><i style="background:linear-gradient(135deg,#1F5FF0,#A31FE8)"></i>Neon</button><button data-set="teal"><i style="background:linear-gradient(135deg,#17685E,#1D7A6E)"></i>Teal</button><button data-set="sunset"><i style="background:linear-gradient(135deg,#C23B12,#C2185B)"></i>Sunset</button><button data-set="forest"><i style="background:linear-gradient(135deg,#2F6B1F,#1E7A52)"></i>Forest</button><button data-set="rose"><i style="background:linear-gradient(135deg,#C2185B,#8E24AA)"></i>Rose</button><button data-set="black"><i style="background:linear-gradient(135deg,#3A3A40,#4A4A52)"></i>Pure black</button><div class="modes"><button data-mode="dark">Dark</button><button data-mode="light">Light</button></div></div></details>
@@ -228,7 +242,7 @@
 <div class="strip"><div class="wrap">
   <span><span class="dot"></span><b>No root</b></span>
   <span><span class="dot"></span><b>No ads</b></span>
-  <span><span class="dot"></span><b>Works offline</b></span>
+  <span><span class="dot"></span><b>Recordings stay on your phone</b></span>
   <span><span class="dot"></span><b>English and Bangla</b></span>
 </div></div>
 
@@ -328,6 +342,28 @@
   </div>
 </section>
 
+<section id="pricing" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Pricing</span><h2>One app, five plans.</h2><p>Every plan has every feature. Pay for the time you want. Nothing renews by itself.</p></div>
+    <div class="offer when-testing"><b>Free while we're testing.</b> Subscriptions aren't open yet. Sign in to the app and ask for tester access.</div>
+    <div class="offer when-open"><b>Try it free for 3 days.</b> No payment needed. One trial for each account and phone.</div>
+    <div class="currency" role="group" aria-label="Currency"><button data-money="taka" aria-pressed="true">Taka ৳</button><button data-money="dollar" aria-pressed="false">Dollar $</button></div>
+    <div class="plans">
+      <div class="card plan" data-plan="month1" data-months="1"><h3>1 month</h3><strong>৳99</strong><p>Try it for a month</p></div>
+      <div class="card plan" data-plan="month3" data-months="3"><h3>3 months</h3><strong>৳249</strong><p>About ৳83 a month</p></div>
+      <div class="card plan" data-plan="month6" data-months="6"><h3>6 months</h3><strong>৳449</strong><p>About ৳75 a month</p></div>
+      <div class="card plan best" data-plan="year1" data-months="12"><span class="flag">Best value</span><h3>1 year</h3><strong>৳799</strong><p>About ৳67 a month</p></div>
+      <div class="card plan" data-plan="lifetime" data-months="0"><h3>Lifetime</h3><strong>৳4,999</strong><p>Pay once, keep it</p></div>
+    </div>
+    <h3 class="howpay">How you'll pay</h3>
+    <div class="steps">
+      <div class="step"><h3>Choose a plan</h3><p>Open <b>Settings → Account</b> in the app and pick how long you want.</p></div>
+      <div class="step"><h3>Send the money</h3><p>Use bKash, a bank transfer or PayPal, or pay by cash. The app shows where to send it.</p></div>
+      <div class="step"><h3>Enter the transaction ID</h3><p>Your payment is checked by hand. Recording unlocks by itself once it's approved.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="faq" style="padding-top:20px">
   <div class="wrap">
     <div class="shead"><span class="tag">Help &amp; FAQ</span><h2>Common questions.</h2></div>
@@ -335,7 +371,7 @@
     <details><summary>A call wasn't recorded</summary><div class="body"><p>Check that the CallShed service is still on (Settings → Setup), and that the app's battery use is set to <b>Unrestricted</b>. For messaging apps, make sure that app is switched on under <b>Record automatically</b>.</p></div></details>
     <details><summary>Where are my recordings stored?</summary><div class="body"><p>Inside the app, on your phone only. They're never uploaded. You can play, share, or save a copy to your Files from the player screen.</p></div></details>
     <details><summary>Does CallShed use the internet?</summary><div class="body"><p>It never uploads a recording. It goes online to check your account and to look for a new version of the app. The optional Clear sound mode only connects to your own phone. See the <a href="/privacy" style="color:var(--accent)">privacy policy</a>.</p></div></details>
-    <details><summary>Why do I need to sign in?</summary><div class="body"><p>CallShed is being tested, and recording is unlocked for approved testers. Sign in with Google in the app, and recording starts by itself once you're approved. An account works on one phone at a time.</p></div></details>
+    <details><summary>Why do I need to sign in?</summary><div class="body"><p class="when-testing">CallShed is being tested, and recording is unlocked for approved testers. Sign in with Google in the app, and recording starts by itself once you're approved. An account works on one phone at a time.</p><p class="when-open">Your account holds your free trial and your plan, so you keep them if you change phones. It works on one phone at a time.</p></div></details>
     <details><summary>How do I update to a new version?</summary><div class="body"><p>Download the latest APK from this page and open it — it installs over the old one and keeps your recordings and settings.</p></div></details>
     <details><summary>Is recording calls legal?</summary><div class="body"><p>It depends where you are. Some places let you record your own calls freely; others require that everyone on the call agrees. CallShed doesn't tell the other person anything — please check the rules where you live and use it responsibly.</p></div></details>
   </div>
@@ -345,7 +381,7 @@
   <div class="wrap">
     <div class="cta-band">
       <h2>Ready to record?</h2>
-      <p>Now in testing. Sign in with Google and ask for access.</p>
+      <p><span class="when-testing">Free while we're testing. Sign in with Google and ask for access.</span><span class="when-open">Try it free for 3 days. No payment needed.</span></p>
       <a class="btn" href="https://github.com/Exulansis404/call-recorder/releases/latest/download/CallShed.apk">Download CallShed</a>
       <p style="margin-top:16px;font-size:14px">Android 8.0+ · about 5 MB</p>
     </div>
@@ -377,6 +413,20 @@
   document.addEventListener('click',function(e){if(!box.contains(e.target)) box.open=false});
   document.getElementById('menu').addEventListener('click',function(){document.getElementById('navlinks').classList.toggle('open')});
   document.querySelectorAll('#navlinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navlinks').classList.remove('open')})});
+  // Prices and whether subscriptions are open come from the server. The prices in the page are shown until then.
+  var money='taka', cards=document.querySelectorAll('[data-plan]'), prices={};
+  cards.forEach(function(c){prices[c.dataset.plan]=null});
+  function amount(v){return money==='taka'?'৳'+Number(v).toLocaleString('en-US'):'$'+Number(v).toFixed(2)}
+  function showPrices(){cards.forEach(function(c){
+    var p=prices[c.dataset.plan], months=Number(c.dataset.months); if(!p) return;
+    c.querySelector('strong').textContent=amount(p[money]);
+    if(months>1) c.querySelector('p').textContent='About '+amount(money==='taka'?Math.round(p.taka/months):p.dollar/months)+' a month';})}
+  document.querySelectorAll('[data-money]').forEach(function(b){b.addEventListener('click',function(){
+    money=b.dataset.money; showPrices();
+    document.querySelectorAll('[data-money]').forEach(function(o){o.setAttribute('aria-pressed',o===b)})})});
+  function usePlans(plans){plans.forEach(function(p){if(p.id in prices) prices[p.id]=p}); showPrices()}
+  usePlans([{id: 'month1', taka: 99, dollar: 1.99}, {id: 'month3', taka: 249, dollar: 4.99}, {id: 'month6', taka: 449, dollar: 8.99}, {id: 'year1', taka: 799, dollar: 14.99}, {id: 'lifetime', taka: 4999, dollar: 89.99}]);
+  fetch('/api/plans').then(function(r){return r.json()}).then(function(a){root.dataset.sales=a.mode; usePlans(a.plans)}).catch(function(){});
   document.getElementById('yr').textContent=new Date().getFullYear();
 </script>
 </body>

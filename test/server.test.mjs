@@ -68,6 +68,8 @@ test("testing mode: testers need approval and see no prices", async () => {
   const me = await signIn("tina");
   assert.equal(me.state, "approval");
   assert.deepEqual(me.plans, []);
+  const website = (await call("GET", "plans")).body;
+  assert.deepEqual([website.mode, website.plans.length], ["testing", 5]);
   assert.equal((await call("POST", "account/pay", { token: me.token, data: { plan: "month1", method: "cash" } })).status, 403);
   assert.equal((await call("POST", "account/trial", { token: me.token })).status, 403);
   const { users } = (await call("GET", "admin", { cookie: adminCookie })).body;
