@@ -21,7 +21,7 @@ jobs:
           node -e 'const c=require("crypto");const k=c.generateKeyPairSync("ec",{namedCurve:"P-256"});const j=k.privateKey.export({format:"jwk"});require("fs").writeFileSync("test-key.json",JSON.stringify(j));require("fs").writeFileSync("test-key.txt",k.publicKey.export({type:"spki",format:"der"}).toString("base64"))'
           python3 - <<'P'
           p="app/build.gradle.kts";s=open(p).read()
-          s=s.replace('"LICENSE_KEY", "\\"\\""','"LICENSE_KEY", "\\"'+open("test-key.txt").read()+'\\""').replace("https://callshed.pages.dev","http://10.0.2.2:8787").replace('"armeabi-v7a"','"armeabi-v7a", "x86_64"');open(p,"w").write(s)
+          import re;s=re.sub(r'("LICENSE_KEY", )"[^\n]*"\)',lambda m:m[1]+'"\\"'+open("test-key.txt").read()+'\\"")',s);s=s.replace("https://callshed.pages.dev","http://10.0.2.2:8787").replace('"armeabi-v7a"','"armeabi-v7a", "x86_64"');open(p,"w").write(s)
           p="app/src/main/AndroidManifest.xml";s=open(p).read();s=s.replace('android:allowBackup','android:usesCleartextTraffic="true" android:allowBackup');open(p,"w").write(s)
           P
           ./gradlew :app:assembleRelease --console=plain && cp app/build/outputs/apk/release/app-release.apk CallShed.apk
