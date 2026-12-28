@@ -10,12 +10,15 @@ import android.os.Bundle
 import android.provider.Settings.ACTION_APP_LOCALE_SETTINGS
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.widget.Toast
+import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
 import io.github.exulansis404.callrecorder.record.CallRecorder
-import io.github.exulansis404.callrecorder.adb.ClearSound
+import io.github.exulansis404.callrecorder.update.UpdatePrompt
+import io.github.exulansis404.callrecorder.update.Updater
 
 class SettingsActivity : BaseActivity() {
     private lateinit var options: OptionList
@@ -167,8 +170,26 @@ class SettingsActivity : BaseActivity() {
         if (app.account.signedIn) {
             options.action(R.string.report, getString(R.string.report_help), R.drawable.ic_next) { ReportDialog.show(this) }
         }
+        options.action(R.string.update_check, updateText(), null, ::checkForUpdate)
         options.action(R.string.about, getString(R.string.about_sub), R.drawable.ic_next) {
             startActivity(Intent(this, AboutActivity::class.java))
+        }
+    }
+
+    private fun updateText() = Updater.available?.let { getString(R.string.update_ready, it.name) }
+        ?: getString(R.string.update_current, BuildConfig.VERSION_NAME)
+
+    private fun checkForUpdate() {
+        Toast.makeText(this, R.string.please_wait, Toast.LENGTH_SHORT).show()
+        Updater.check(maxAgeMs = 0) { reached ->
+            if (isDestroyed) return@check
+            showOptions()
+            val info = Updater.available
+            when {
+                !reached -> Toast.makeText(this, R.string.no_connection, Toast.LENGTH_LONG).show()
+                info != null -> UpdatePrompt.show(this, info)
+                else -> Toast.makeText(this, R.string.update_none, Toast.LENGTH_LONG).show()
+            }
         }
     }
 

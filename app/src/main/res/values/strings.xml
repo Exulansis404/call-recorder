@@ -158,10 +158,10 @@
     <string name="clear_sound_step_developer">1. Turn on Developer options</string>
     <string name="clear_sound_step_developer_help">Tap here to open About phone. Find “Build number” and tap it 7 times. You will see “You are now a developer”.</string>
     <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>
-    <string name="clear_sound_step_wireless_help">Connect to Wi-Fi. Tap here and turn Wireless debugging on. If your phone asks, turn on “Always allow” and tap Allow. Then come back.</string>
+    <string name="clear_sound_step_wireless_help">Connect to Wi-Fi. Tap here, find “Wireless debugging” and turn its switch on. If your phone asks, tick “Always allow” and tap Allow. Then come back.</string>
     <string name="clear_sound_step_pair">3. Pair with a code</string>
-    <string name="clear_sound_step_pair_help">Tap here, then tap “Pair device with pairing code”. Keep that code open. Pull down your notifications and type the code into the CallShed notification.</string>
-    <string name="clear_sound_pairing">Waiting for the code. Tap here to open the screen again.</string>
+    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and keep that code open. Pull down your notifications and type the code into the CallShed notification.</string>
+    <string name="clear_sound_pairing">Waiting for the code. Tap here to go back to Wireless debugging.</string>
     <string name="clear_sound_code_title">Type the pairing code</string>
     <string name="clear_sound_code_hint">6-digit code</string>
     <string name="clear_sound_no_dialog">The pairing screen was not found. Check that you are on Wi-Fi, then do step 3 again.</string>
@@ -172,6 +172,10 @@
     <string name="clear_sound_redo_help">Do this if you changed phones or it stopped working</string>
 
     <!-- Updates -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_current">You have version %1$s</string>
+    <string name="update_ready">Version %1$s is ready to install</string>
+    <string name="update_none">You have the newest version</string>
     <string name="update_available">Update available</string>
     <string name="update_message">Version %1$s is available. You have %2$s.</string>
     <string name="update_now">Update now</string>
@@ -180,7 +184,7 @@
     <string name="update_downloading">Downloading…</string>
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update_install_failed">Could not open the installer</string>
-    <string name="update_allow_install">Allow CallShed to install apps, then tap Update now again.</string>
+    <string name="update_allow_install">Allow CallShed to install apps, then come back here.</string>
 
     <!-- About -->
     <string name="about">About</string>

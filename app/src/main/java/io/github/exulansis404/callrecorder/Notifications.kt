@@ -57,6 +57,16 @@ class Notifications(private val context: Context) {
             .build(),
     )
 
+    /** Tapping it opens the app, which offers the update. */
+    fun updateAvailable(version: String) = manager.notify(
+        ID_UPDATE,
+        builder(CHANNEL_ALERTS, R.drawable.ic_notify_call)
+            .setContentTitle(context.getString(R.string.update_available))
+            .setContentText(context.getString(R.string.update_ready, version))
+            .setAutoCancel(true)
+            .build(),
+    )
+
     /** True when the user can see and answer the notifications that Clear sound needs for its setup. */
     fun canShowSetup() = manager.areNotificationsEnabled() &&
         manager.getNotificationChannel(CHANNEL_SETUP).importance != NotificationManager.IMPORTANCE_NONE
@@ -115,6 +125,7 @@ class Notifications(private val context: Context) {
         private const val ID_OFFER = 2
         private const val ID_ALERT = 3
         private const val ID_SETUP = 4
+        private const val ID_UPDATE = 5
         private const val CHANNEL_CALLS = "calls"
         private const val CHANNEL_ALERTS = "alerts"
         private const val CHANNEL_SETUP = "setup"

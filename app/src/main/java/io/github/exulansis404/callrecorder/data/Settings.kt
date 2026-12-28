@@ -12,6 +12,11 @@ class Settings(context: Context) {
         get() = prefs.getInt("theme_mode", THEME_DARK)
         set(value) = prefs.edit().putInt("theme_mode", value).apply()
 
+    /** The newest version the user was told about in a notification. */
+    var announcedUpdate: Int
+        get() = prefs.getInt("announced_update", 0)
+        set(value) = prefs.edit().putInt("announced_update", value).apply()
+
     /** The id of the chosen colour theme. */
     var palette: String
         get() = prefs.getString("palette", null).orEmpty()

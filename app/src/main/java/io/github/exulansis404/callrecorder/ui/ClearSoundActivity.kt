@@ -93,12 +93,16 @@ class ClearSoundActivity : BaseActivity() {
         }.start()
     }
 
+    /** Android has no direct way to that screen, but it can point at it in Developer options. */
     private fun openWirelessDebugging() {
-        // The direct screen exists on most phones; fall back to Developer options, then Settings.
+        val key = "toggle_adb_wireless"
+        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            .putExtra(":settings:fragment_args_key", key)
+            .putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", key) })
         try {
-            startActivity(Intent("android.settings.ADB_WIFI_SETTINGS"))
-        } catch (_: Exception) {
-            open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 
