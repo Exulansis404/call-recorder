@@ -41,17 +41,21 @@ tap "Pair device with pairing code"; sleep 5; shot c4code; dumpui
 CODE=$(python3 -c "
 import re
 m=re.findall(r'text=\"(\d{6})\"',open('u.xml').read());print(m[0] if m else '')"); say "code: $CODE"
-adb shell cmd statusbar expand-notifications; sleep 2; dumpui; read X Y <<<$(python3 -c "
+adb shell cmd statusbar expand-notifications; sleep 3; dumpui; if ! grep -q 'text="Type code"' u.xml; then read X Y <<<$(python3 - <<'P'
 import re
-for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
-    if 'text=\"Type the pairing code\"' in n:
-        a=list(map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); say "notification at $X $Y"; [ -n "$Y" ] && adb shell input swipe $X $Y $X $((Y+450)) 500; sleep 1; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
+ns=[(re.search(r'text="([^"]*)"',n)[1],re.search(r'content-desc="([^"]*)"',n)[1],list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()))) for n in re.findall(r'<node [^>]*bounds[^>]*>',open('u.xml').read())]
+t=[b for x,_,b in ns if x=="Type the pairing code"]
+e=[b for _,d,b in ns if d.startswith("Expand")]
+if t and e:
+    b=min(e,key=lambda b:abs(b[1]-t[0][1]));print((b[0]+b[2])//2,(b[1]+b[3])//2)
+P
+); say "folded, arrow at $X $Y"; [ -n "$Y" ] && adb shell input tap $X $Y; sleep 1; fi; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 8; shot c9check
 simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 48; adb logcat -d | grep -E "CallRecorder|CallSim" | cut -c1-200 | sed "s/^/SMOKE [$API] $1 /"; }
 simcall internet
 adb logcat -c; adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 12; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-200 | sed "s/^/SMOKE [$API] phone /"
-adb shell am force-stop com.whatsapp; adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 4; simcall after-restart
+adb shell am force-stop com.whatsapp; say "capture left running: $(adb shell ps -A | grep -c callshed_capture)"; say "killing $(adb shell pidof $PKG)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 12; say "back as $(adb shell pidof $PKG), service $(adb shell settings get secure enabled_accessibility_services)"; simcall after-restart
 adb shell settings put global adb_wifi_enabled 0; sleep 3; simcall debugging-off; adb shell cmd statusbar expand-notifications; shot d1missed; adb shell cmd statusbar collapse
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot d2list
 mkdir -p rec; for f in $(adb shell find /data/data/$PKG/files -name "*.m4a" -o -name "*.aac" | tr -d '\r' | sort); do adb pull -q $f rec/; done
