@@ -26,7 +26,7 @@ CH=$(printf %s "$SECRET" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' 
 signin(){ ST=$(curl -s -D - -o /dev/null "$B/auth/start?$1" | grep -oP '[?&]state=\K[\w-]+'); curl -s -D head.txt "$B/auth/callback?who=$2&state=$ST&code=x" -H "cookie: login=$ST"; }
 CODE=$(signin "challenge=$CH" rahim | grep -oP 'code=\K[\w-]+' | head -1); say "code length ${#CODE}"
 adb shell am start -a android.intent.action.VIEW -d "callshed://signin?code=$CODE" >/dev/null; sleep 3; shot 4approval
-adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot 5main-waiting
+adb shell input keyevent KEYCODE_BACK; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot 5main-waiting
 signin "for=admin" Owner >/dev/null; sed -i 's/x/x/' head.txt; ADMIN=$(grep -oiP 'set-cookie: \Kadmin=[^;]+' head.txt); say "admin cookie ${#ADMIN}"
 adm '{"action":"tester","user":1,"on":true}'; account; sleep 2; sleep 20; shot 6tester
 
@@ -74,11 +74,11 @@ adb logcat -c; adb shell am start -a android.intent.action.CALL -d tel:5559876 >
 adb logcat -c; adb shell am start -a android.intent.action.CALL -d tel:+97455512345 >/dev/null; sleep 12; adb emu gsm list | tr '\n' ' '; adb shell input keyevent KEYCODE_ENDCALL; sleep 3; adb logcat -d | grep -E " CallRecorder" | cut -c1-190 | sed "s/^/SMOKE [$API] to-qatar /"; files to-qatar
 adb pull -q /data/data/$PKG/files rec 2>/dev/null; for f in $(find rec -name '*.aac' | sort); do say "$f $(ffmpeg -i $f -af volumedetect -f null - 2>&1 | grep -E 'Duration|mean_vol|max_vol' | tr '\n' ' ' | cut -c1-200)"; done
 mkdir -p shots; for f in $(find rec -name '*.aac'); do cp $f shots/$API-$(basename $f); done; cp rec/notice_*.wav shots/ 2>/dev/null
-adb shell settings put secure sms_default_application none 2>/dev/null; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u1us; country QA; adb shell input keyevent KEYCODE_HOME; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u2qa; adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot u3qamain
+adb shell settings put secure sms_default_application none 2>/dev/null; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u1us; country QA; adb shell input keyevent KEYCODE_HOME; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot u2qa; adb shell input keyevent KEYCODE_BACK; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot u3qamain
 country BD; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; sleep 1; tap "Recording notice"; shot u4bd; tap "TURN OFF"; [ -z "$XY" ] && tap "Turn off"; sleep 1; tap "Call recording"; shot u5off; adb shell input keyevent KEYCODE_BACK; shot u6mainoff; tap "Turn on"; shot u7mainon
 adb shell settings put secure enabled_accessibility_services '""'
 country US
-for l in ar ur hi es bn; do adb shell cmd locale set-app-locales $PKG --locales $l; sleep 2; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 1; adb shell cmd statusbar collapse; shot v-$l-1main; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot v-$l-2set; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; shot v-$l-3terms; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; done
-adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2; adb shell input tap 540 700; shot v-ar-4player; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; sleep 1; tap "اللغة"; shot v-ar-5choose
+for l in ar ur hi es bn; do adb shell cmd locale set-app-locales $PKG --locales $l; sleep 2; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; sleep 1; adb shell cmd statusbar collapse; shot v-$l-1main; adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot v-$l-2set; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; shot v-$l-3terms; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; done
+adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; sleep 2; adb shell input tap 540 860; shot v-ar-4player; adb shell am start -n $PKG/.ui.TermsActivity >/dev/null; sleep 1; tap "اللغة"; shot v-ar-5choose
 say "crashes: $(adb logcat -d -b crash | grep -c 'Process: '$PKG)"; adb logcat -d -b crash | grep -A8 $PKG | head -20 | sed "s/^/SMOKE [$API] crash /"
 say done
