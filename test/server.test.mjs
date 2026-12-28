@@ -1,33 +1,12 @@
-/** Runs the real server code against an in-memory database, with Google played by a stub. */
+/** Runs the real server code against an in-memory database, with a stand-in for Google. */
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { addMonths } from "../server/access.js";
 import { hash } from "../server/crypto.js";
+import { env, google } from "./support.mjs";
 import { onRequest } from "../functions/api/[[route]].js";
 
 const HOST = "https://callshed.pages.dev";
-const sqlite = new DatabaseSync(":memory:");
-const statement = (sql, values = []) => ({
-  bind: (...next) => statement(sql, next),
-  all: async () => ({ results: sqlite.prepare(sql).all(...numbered(sql, values)) }),
-  first: async (column) => {
-    const row = sqlite.prepare(sql).get(...numbered(sql, values));
-    return row ? (column ? row[column] : row) : null;
-  },
-  run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...numbered(sql, values)).changes) } }),
-});
-const numbered = (sql, values) => (/\?1/.test(sql) ? [Object.fromEntries(values.map((v, i) => [`?${i + 1}`, v]))] : values);
-const env = {
-  DB: { prepare: statement, batch: async (list) => Promise.all(list.map((s) => s.run())) },
-  GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret", ADMIN_EMAIL: "Owner@example.com",
-};
-
-let person;
-globalThis.fetch = async () => {
-  const claims = { aud: "id", email_verified: true, ...person };
-  return Response.json({ id_token: `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x` });
-};
 
 async function call(method, path, { data, token, cookie, origin } = {}) {
   const url = new URL(`${HOST}/api/${path}`);
@@ -39,7 +18,7 @@ async function call(method, path, { data, token, cookie, origin } = {}) {
 }
 
 async function browser(query, who) {
-  person = { sub: who, email: `${who}@example.com`, name: who };
+  google.person = { sub: who, email: `${who}@example.com`, name: who };
   const begin = await call("GET", `auth/start?${query}`);
   const state = new URL(begin.headers.get("location")).searchParams.get("state");
   return call("GET", `auth/callback?state=${state}&code=x`, { cookie: `login=${state}` });

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CallShed</string>
-    <string name="service_description">Notices when a call starts and records it. Android only gives call audio to accessibility services. This app sees which app is open and its call notifications. It cannot read your screen, and it has no internet access.</string>
+    <string name="service_description">Notices when a call starts and records it. Android only gives call audio to accessibility services. This app sees which app is open and its call notifications. It cannot read your screen, and recordings never leave the phone.</string>
 
     <string name="source_phone">Phone</string>
     <string name="source_whatsapp" translatable="false">WhatsApp</string>
@@ -170,22 +170,74 @@
     <string name="update_install_failed">Could not open the installer</string>
     <string name="update_allow_install">Allow CallShed to install apps, then tap Update now again.</string>
 
-    <!-- About and support -->
+    <!-- About -->
     <string name="about">About</string>
-    <string name="about_sub">The app, the developer, and support</string>
+    <string name="about_sub">The app and its developer</string>
     <string name="app_version">Call recorder · v%1$s</string>
     <string name="created_by">CREATED BY</string>
     <string name="tap_write_hold_copy">tap to write · hold to copy</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="made_note">Made with care. No ads, no tracking.</string>
-    <string name="support_cta">♥  Support CallShed</string>
-    <string name="support">Support CallShed</string>
-    <string name="support_sub">Help keep the app growing</string>
-    <string name="support_intro">CallShed is made with care and is free, with no ads. If it helps you, a small gift keeps it going.</string>
-    <string name="thank_you">Thank you — from Rashed</string>
-    <string name="coming_soon">Coming soon</string>
-    <string name="send_money">Send Money</string>
-    <string name="paypal_gift">One-off gift</string>
-    <string name="number_copied">Number copied — open the app and paste it</string>
+
+    <!-- Account -->
+    <string name="account">Account</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_needed">Sign in to start recording</string>
+    <string name="sign_in_intro">Sign in with Google to use CallShed. Your browser opens, you choose your account, and you come back here.\n\nCallShed gets your name and email address, and your phone model. Your recordings never leave this phone.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="no_browser">No web browser was found on this phone</string>
+    <string name="please_wait">One moment…</string>
+    <string name="no_connection">No connection. Please check the internet and try again.</string>
+    <string name="details">Details</string>
+    <string name="recording_unlocked">Recording is on</string>
+    <string name="state_approval">Waiting for approval</string>
+    <string name="state_approval_help">The developer approves each tester. Tap here to check again.</string>
+    <string name="state_blocked">This account is blocked</string>
+    <string name="state_blocked_help">Send a report below if you think this is a mistake.</string>
+    <string name="state_offline">Connection needed</string>
+    <string name="state_offline_help">Connect to the internet to keep recording</string>
+    <string name="state_expired">Your plan has ended</string>
+    <string name="state_none">No plan yet</string>
+    <string name="state_none_help">Choose a plan to record calls</string>
+    <string name="account_needed">Open CallShed to sign in or check your plan.</string>
+    <string name="message_from_developer">Message from Rashed</string>
+    <string name="plans">Plans</string>
+    <string name="plan_tester">Tester</string>
+    <string name="plan_trial">Free trial</string>
+    <string name="plan_subscription">Subscription</string>
+    <string name="plan_lifetime">Lifetime</string>
+    <string name="plan_year">1 year</string>
+    <string name="plan_until">%1$s, until %2$s</string>
+    <string name="start_trial">Start 3-day free trial</string>
+    <string name="pay_with">Pay with</string>
+    <string name="method_bkash">bKash</string>
+    <string name="method_bank">Bank transfer</string>
+    <string name="method_paypal">PayPal</string>
+    <string name="method_cash">Cash</string>
+    <string name="pay_title">Pay %1$s with %2$s</string>
+    <string name="pay_help">Send the money first, then type the transaction ID here.</string>
+    <string name="pay_cash_help">Hand over the money first. Recording starts when it is confirmed.</string>
+    <string name="transaction_id">Transaction ID</string>
+    <string name="send_payment">Submit</string>
+    <string name="paid_cash">I paid by cash</string>
+    <string name="payment_waiting">Payment is being checked</string>
+    <string name="payment_waiting_help">Recording starts by itself once it is approved.</string>
+    <string name="payment_rejected">Payment was not found</string>
+    <string name="payment_rejected_help">Please check the transaction ID and send it again.</string>
+    <string name="help">Help</string>
+    <string name="report">Report a problem</string>
+    <string name="report_help">Tell the developer what went wrong</string>
+    <string name="report_message">What happened, and in which app? Your phone model and app version are added.</string>
+    <string name="report_hint">Describe the problem</string>
+    <string name="report_sent">Sent. Thank you!</string>
+    <string name="send">Send</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_help">Your recordings stay on this phone</string>
+    <string name="sign_out_question">Sign out?</string>
+    <string name="sign_out_warning">Calls will not be recorded until you sign in again.</string>
+    <plurals name="plan_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
 </resources>

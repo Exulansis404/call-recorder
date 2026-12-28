@@ -1,6 +1,6 @@
 # CallShed
 
-A call recorder for Android 8 and newer. No root, no ads, no accounts. Recordings stay on the phone.
+A call recorder for Android 8 and newer. No root, no ads. Recordings stay on the phone.
 
 - Records phone calls, and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber (Android 10 and newer)
 - Search, favourites, notes, sharing and automatic clean-up
@@ -36,13 +36,18 @@ Tell the other person that you are recording. In many places the law requires it
 | `capture` | Reads the call audio as the shell user (for Clear sound) |
 | `adb` | Clear sound: in-app pairing and connection to the phone's own Wireless debugging |
 | `data` | Recordings, settings and contacts |
+| `account` | Sign-in, and the signed license that allows recording |
 | `ui` | Screens |
 
 Build with `./gradlew assembleRelease`. Every push is built by GitHub Actions, and a tag such as `v1.0.0` publishes a release.
 
 ## Privacy
 
-CallShed has no accounts and no ads, and never uploads a recording. It holds the `INTERNET` permission for two things only: an app-update check against this repository's GitHub releases, and the optional Clear sound mode, which connects to the phone's **own** Wireless debugging over the loopback address (`127.0.0.1`). It does nothing else online.
+Recordings never leave the phone. The app uses the internet for three things: the account that unlocks recording, a check for app updates, and the optional Clear sound mode, which connects to the phone's **own** Wireless debugging. The full policy is at [callshed.pages.dev/privacy](https://callshed.pages.dev/privacy).
+
+## Server
+
+The website in `site` and the account server in `functions` and `server` are published by Cloudflare Pages. It needs a D1 database bound as `DB`, and the variables `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The admin panel is at `/admin`. Run the tests with `npm test`.
 
 ## Thanks
 
