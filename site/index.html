@@ -330,13 +330,14 @@
       <p><b>3. Turn on Wireless debugging.</b> Tap step 2 and switch <b>Wireless debugging</b> on. If your phone asks, tick <b>Always allow</b> and tap Allow.</p>
       <p><b>4. Show the code.</b> Tap step 3 in CallShed, then tap the words <b>Wireless debugging</b>, not the switch. Tap <b>Pair device with pairing code</b>. Leave the 6-digit code open.</p>
       <p><b>5. Type the code in the notification.</b> Pull down your notifications, open the one from CallShed, tap <b>Type code</b> and enter the 6 digits. CallShed says when Clear sound is on.</p>
-      <p>Clear sound works while Wireless debugging is on, and that needs Wi-Fi. Restarting the phone or leaving Wi-Fi can turn it off. Your calls are then recorded with the microphone until you switch Wireless debugging on again. You don't need a new code.</p>
+      <p><b>6. Keep it on.</b> Switch on <b>Keep Clear sound on</b>. Clear sound then also works on mobile data. After a restart, connect to Wi-Fi once and it comes back by itself.</p>
+      <p><b>You need Wi-Fi for the setup.</b> Android only lets you turn on Wireless debugging while the phone is connected to Wi-Fi. If you leave "Keep Clear sound on" off, Clear sound stops when you restart the phone or leave Wi-Fi. After a restart, CallShed tells you to turn on Wireless debugging again. Until then, calls are recorded with the microphone.</p>
     </div></details>
     <details><summary>Why does it need a pairing code?</summary><div class="body">
       <p>Android protects call audio so that no app can secretly record your calls. The only way in without rooting your phone is for <b>you</b> to approve it through the phone's own Wireless debugging. The 6-digit code is your phone handing CallShed the key. It can't be skipped or faked — and that's exactly what keeps your calls safe.</p>
     </div></details>
     <details><summary>Is it safe? Does it slow my phone?</summary><div class="body">
-      <p>CallShed only connects to your <b>own phone</b>, over the address <b>127.0.0.1</b>, which never leaves the device. It doesn't upload anything. You can turn Developer options back off when you're not using the app, though Clear sound then needs setting up again. If Clear sound ever fails on a call, CallShed records with the microphone instead and tells you.</p>
+      <p>CallShed only connects to your <b>own phone</b>, over the address <b>127.0.0.1</b>, which never leaves the device. It doesn't upload anything. With "Keep Clear sound on", a small helper keeps running on your phone until you switch it off or restart. Only CallShed can use it, and it can't be reached from outside your phone. You can turn Developer options back off when you're not using the app, though Clear sound then needs setting up again. If Clear sound ever fails on a call, CallShed records with the microphone instead and tells you.</p>
     </div></details>
     <div class="warnbox">A few phones don't share call audio even this way, and some banking apps refuse to run while Developer options are on. Clear sound is optional — plain recording with the speaker works without any of this.</div>
   </div>
