@@ -49,13 +49,15 @@ e=[b for _,d,b in ns if d.startswith("Expand")]
 if t and e:
     b=min(e,key=lambda b:abs(b[1]-t[0][1]));print((b[0]+b[2])//2,(b[1]+b[3])//2)
 P
-); say "folded, arrow at $X $Y"; [ -n "$Y" ] && adb shell input tap $X $Y; sleep 1; fi; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
+); say "folded, arrow at $X $Y"; [ -n "$Y" ] && adb shell input tap $X $Y; sleep 1; fi; shot c5shade; tap "Type code"; [ -z "$XY" ] && [ $API = 31 ] && adb shell input tap 263 999; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 8; shot c9check
+left(){ say "capture left running after $1: $(adb shell ps -A | grep -c callshed_capture)"; }; left check
 simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 48; adb logcat -d | grep -E "CallRecorder|CallSim" | cut -c1-200 | sed "s/^/SMOKE [$API] $1 /"; }
-simcall internet
-adb logcat -c; adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 12; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-200 | sed "s/^/SMOKE [$API] phone /"
-adb shell am force-stop com.whatsapp; say "capture left running: $(adb shell ps -A | grep -c callshed_capture)"; say "killing $(adb shell pidof $PKG)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 12; say "back as $(adb shell pidof $PKG), service $(adb shell settings get secure enabled_accessibility_services)"; simcall after-restart
+simcall internet; left internet
+adb logcat -c; adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 12; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-200 | sed "s/^/SMOKE [$API] phone /"; left phone
+adb shell am force-stop com.whatsapp; say "killing $(adb shell pidof $PKG)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 12; say "back as $(adb shell pidof $PKG), service $(adb shell settings get secure enabled_accessibility_services)"; simcall after-restart; left restart
+adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 10; say "during a call: $(adb shell ps -A | grep -c callshed_capture)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 2; adb shell am force-stop com.whatsapp; sleep 8; left killed-in-call
 adb shell settings put global adb_wifi_enabled 0; sleep 3; simcall debugging-off; adb shell cmd statusbar expand-notifications; shot d1missed; adb shell cmd statusbar collapse
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot d2list
 mkdir -p rec; for f in $(adb shell find /data/data/$PKG/files -name "*.m4a" -o -name "*.aac" | tr -d '\r' | sort); do adb pull -q $f rec/; done
