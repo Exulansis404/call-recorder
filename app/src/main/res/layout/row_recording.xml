@@ -2,8 +2,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:descendantFocusability="blocksDescendants"
     android:orientation="vertical">
 
+    <!-- The list ignores taps on a row that has a focusable child, and an ImageButton always
+         makes itself focusable. That is why the row above blocks focus for its children. -->
     <TextView
         android:id="@+id/day"
         style="@style/Section"
@@ -63,7 +66,6 @@
         <ImageButton
             android:id="@+id/favourite"
             style="@style/IconButton"
-            android:contentDescription="@string/favourite"
-            android:focusable="false" />
+            android:contentDescription="@string/favourite" />
     </LinearLayout>
 </LinearLayout>
