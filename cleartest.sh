@@ -54,11 +54,27 @@ adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb she
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 8; shot c9check
 left(){ say "capture left running after $1: $(adb shell ps -A | grep -c callshed_capture)"; }; left check
 simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 48; adb logcat -d | grep -E "CallRecorder|CallSim" | cut -c1-200 | sed "s/^/SMOKE [$API] $1 /"; }
-simcall internet; left internet
-adb logcat -c; adb emu gsm call 5551234 >/dev/null; sleep 4; adb shell input keyevent KEYCODE_CALL; sleep 12; adb emu gsm cancel 5551234 >/dev/null; sleep 3; adb logcat -d | grep -E "CallRecorder" | cut -c1-200 | sed "s/^/SMOKE [$API] phone /"; left phone
-adb shell am force-stop com.whatsapp; say "killing $(adb shell pidof $PKG)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 12; say "back as $(adb shell pidof $PKG), service $(adb shell settings get secure enabled_accessibility_services)"; simcall after-restart; left restart
-adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 10; say "during a call: $(adb shell ps -A | grep -c callshed_capture)"; adb shell 'kill -9 $(pidof '$PKG')'; sleep 2; adb shell am force-stop com.whatsapp; sleep 8; left killed-in-call
-adb shell settings put global adb_wifi_enabled 0; sleep 3; simcall debugging-off; adb shell cmd statusbar expand-notifications; shot d1missed; adb shell cmd statusbar collapse
+helper(){ say "helper $1: $(adb shell ps -A -o USER,NAME | grep -cE '^shell +nc$')  wifi-debug $(adb shell settings get global adb_wifi_enabled) adbd $(adb shell pidof adbd)"; }
+log(){ adb logcat -d | grep -E "CallRecorder|avc.*(callrec| nc )" | tail -14 | cut -c1-220 | sed "s/^/SMOKE [$API] $1 /"; }
+shade(){ adb shell cmd statusbar expand-notifications; shot $1; dumpui; say "notice $1: $(grep -oE 'text="[^"]*(Clear sound|Wi-Fi|debugging)[^"]*"' u.xml | tr '\n' ' ')"; adb shell cmd statusbar collapse; sleep 1; }
+adb logcat -c; adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Keep Clear sound on"; sleep 12; shot d1keep; helper on; log keep
+say "permission: $(adb shell dumpsys package $PKG | grep -m1 'WRITE_SECURE_SETTINGS: granted')"
+simcall wifi; left wifi
+adb shell svc wifi disable; sleep 8; helper no-wifi; simcall mobile-data; left mobile-data
+cat > /tmp/off.sh <<'O'
+echo $$ > /sys/fs/cgroup/cgroup.procs; echo $$ > /acct/cgroup.procs
+B=$(pidof adbd); settings put global adb_enabled 0; settings put global adb_wifi_enabled 0; setprop ctl.stop adbd; sleep 6
+echo "adbd before $B now [$(pidof adbd)] helper $(ps -A -o USER,NAME | grep -c 'nc$')" > /data/local/tmp/off.txt
+input keyevent KEYCODE_HOME; am start -n com.whatsapp/sim.CallActivity; sleep 46
+settings put global adb_enabled 1; setprop ctl.start adbd
+O
+adb push -q /tmp/off.sh /data/local/tmp/off.sh; adb logcat -c; adb shell 'setsid sh /data/local/tmp/off.sh </dev/null >/dev/null 2>&1 &'; sleep 62; timeout 60 adb wait-for-device; sleep 2; say "adbd stopped: $(adb shell cat /data/local/tmp/off.txt)"; log adbd-stopped
+restart(){ adb reboot; sleep 15; timeout 240 adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 5; adb root >/dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 82; sleep $1; }
+restart 50; helper restarted-no-wifi; log restarted-no-wifi; shade d3nowifi; adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot d4screen
+simcall restarted-no-wifi
+adb logcat -c; adb shell svc wifi enable; sleep 45; helper wifi-back; log wifi-back; shade d5wifiback; simcall wifi-back; left wifi-back
+adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Keep Clear sound on"; sleep 5; helper switched-off; adb shell settings put global adb_wifi_enabled 0; restart 50; helper restarted-unkept; log restarted-unkept; shade d6unkept
+adb shell svc wifi disable; sleep 4; adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot d7nowifi
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; shot d2list
 mkdir -p rec; for f in $(adb shell find /data/data/$PKG/files -name "*.m4a" -o -name "*.aac" | tr -d '\r' | sort); do adb pull -q $f rec/; done
 for f in $(ls rec/* | sort); do say "$f $(ffmpeg -hide_banner -i $f -af 'bandpass=f=440:width_type=h:w=30,volumedetect' -f null - 2>&1 | grep -E 'Duration|mean_volume|max_volume' | tr -s ' ' | tr '\n' ' ')"; done
