@@ -13,9 +13,9 @@ adb root; sleep 3; adb wait-for-device; adb logcat -c
 adb install -r CallShed.apk 2>&1 | tail -1
 for p in RECORD_AUDIO READ_PHONE_STATE READ_CALL_LOG READ_CONTACTS POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 2
-adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 4; shot 1main
-tap Settings; for i in 1 2 3; do adb shell input swipe 500 1500 500 300 300; done; sleep 2; shot 2settings
-tap "Colour theme"; shot 3picker; tap Sunset; shot 4sunset
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 4; adb shell input keyevent KEYCODE_BACK; shot 1main
+adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; sleep 2; for i in 1 2 3; do adb shell input swipe 500 1500 500 300 300; done; sleep 2; shot 2settings
+tap "Colour theme"; shot 3picker; tap Sunset; for i in 1 2 3; do adb shell input swipe 500 1500 500 300 300; done; shot 4sunset; tap Appearance; tap Light; shot 4zlight
 adb shell input keyevent KEYCODE_BACK; shot 5main-sunset
 adb shell am start -n $PKG/.ui.AboutActivity >/dev/null; shot 6about
 adb shell am force-stop $PKG; adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell input swipe 500 1600 500 300 300; sleep 3; shot 7launcher
