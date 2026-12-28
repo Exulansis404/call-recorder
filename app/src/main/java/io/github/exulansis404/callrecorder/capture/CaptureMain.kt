@@ -28,13 +28,20 @@ import kotlin.system.exitProcess
 object CaptureMain {
     private val MAGIC = byteArrayOf('E'.code.toByte(), 'A'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
 
-    /** args[0] is "internet" for a messaging-app call, anything else for a phone call. */
+    /**
+     * args[0] is "internet" to record a messaging-app call, or "phone" to record a phone call.
+     * "notice" and "notice-now" speak to the other person instead, see [Notice].
+     */
     @TargetApi(31)
     @JvmStatic
     fun main(args: Array<String>) {
         if (Looper.myLooper() == null) Looper.prepareMainLooper()
         val output = FileOutputStream(FileDescriptor.out)
         val context = ShellContext(systemContext())
+        if (args.firstOrNull().orEmpty().startsWith("notice")) {
+            runCatching { Notice.play(context, answered = args[0] == "notice-now", System.`in`, output) }
+            Runtime.getRuntime().halt(0)
+        }
         val inputs = try {
             if (args.firstOrNull() == "internet") openInternet(context) else openPhone(context)
         } catch (e: Throwable) {
@@ -106,7 +113,7 @@ object CaptureMain {
         val bytes = ByteBuffer.allocate(voice.size * 2).order(ByteOrder.LITTLE_ENDIAN)
         while (true) {
             val length = inputs.voice.read(voice, 0, voice.size)
-            if (length < 0) break
+            if (length <= 0) break
             inputs.microphone?.let { mix(voice, microphone, it.read(microphone, 0, length)) }
             bytes.clear()
             for (i in 0 until length) bytes.putShort(voice[i])

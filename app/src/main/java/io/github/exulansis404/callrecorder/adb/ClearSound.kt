@@ -51,13 +51,19 @@ class ClearSound(context: Context) {
         val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
         private fun openAudio(context: Context, internet: Boolean): AdbShellSource {
+            val stream = openShell(context, if (internet) "internet" else "phone")
+            return AdbShellSource(stream.input, stream.close)
+        }
+
+        /** Starts CaptureMain in one of its modes, or throws. Blocks. */
+        fun openShell(context: Context, mode: String): ShellStream {
             if (context.app.settings.keepClearSound) {
                 val helper = ClearSoundHelper(context)
-                if (helper.isRunning()) return helper.openAudio(internet)
+                if (helper.isRunning()) return helper.open(mode)
             }
-            val command = captureCommand(context.applicationInfo.sourceDir, if (internet) "internet" else "phone")
-            val stream = AdbManager.get(context).openShell(context, "shell:$command")
-            return AdbShellSource(stream.openInputStream(), stream::close)
+            val command = captureCommand(context.applicationInfo.sourceDir, mode)
+            val stream = AdbManager.get(context).openShell(context, "exec:$command")
+            return ShellStream(stream.openInputStream(), stream.openOutputStream(), stream::close)
         }
 
         /** The shell command that starts CaptureMain out of the installed app. */

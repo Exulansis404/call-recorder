@@ -28,13 +28,15 @@ class OptionList(private val container: ViewGroup) {
         container.addView(view)
     }
 
-    /** [onChange] returns whether the new value was accepted. */
-    fun switch(title: Int, text: Int?, checked: Boolean, onChange: (Boolean) -> Boolean) {
+    /** [onChange] returns whether the new value was accepted. A locked switch is grey and does nothing. */
+    fun switch(title: Int, text: Int?, checked: Boolean, locked: Boolean = false, onChange: (Boolean) -> Boolean) {
         val view = row(title, text?.let(container.context::getString))
+        if (locked) view.alpha = LOCKED_ALPHA
         val toggle = view.findViewById<Switch>(R.id.option_switch)
         toggle.visibility = View.VISIBLE
         toggle.isChecked = checked
-        view.setOnClickListener { if (onChange(!toggle.isChecked)) toggle.toggle() }
+        toggle.isEnabled = !locked
+        if (!locked) view.setOnClickListener { if (onChange(!toggle.isChecked)) toggle.toggle() }
     }
 
     fun action(title: Int, text: String?, icon: Int? = null, onClick: (() -> Unit)? = null) {
@@ -62,5 +64,9 @@ class OptionList(private val container: ViewGroup) {
         }
         container.addView(view)
         return view
+    }
+
+    private companion object {
+        const val LOCKED_ALPHA = 0.5f
     }
 }

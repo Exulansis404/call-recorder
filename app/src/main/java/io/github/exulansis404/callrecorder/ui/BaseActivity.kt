@@ -22,9 +22,11 @@ abstract class BaseActivity : Activity() {
     private lateinit var root: View
     private lateinit var shownPalette: Palette
     private var shownMode = Settings.THEME_SYSTEM
+    private var shownLanguage = ""
 
     /** Forces light or dark when the user has overridden the system appearance. */
-    override fun attachBaseContext(newBase: Context) {
+    override fun attachBaseContext(systemContext: Context) {
+        val newBase = Languages.wrap(systemContext)
         val mode = Settings.themeMode(newBase)
         if (mode == Settings.THEME_SYSTEM) {
             super.attachBaseContext(newBase)
@@ -43,6 +45,7 @@ abstract class BaseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         shownPalette = Palette.of(app.settings.palette)
         shownMode = app.settings.themeMode
+        shownLanguage = Languages.chosen(this)
         setTheme(shownPalette.style)
         super.onCreate(savedInstanceState)
     }
@@ -69,8 +72,10 @@ abstract class BaseActivity : Activity() {
     override fun onStart() {
         super.onStart()
         visibleScreens++
-        // Screens further back were drawn before the theme was changed in the settings.
-        if (shownPalette != Palette.of(app.settings.palette) || shownMode != app.settings.themeMode) recreate()
+        // Screens further back were drawn before the settings were changed.
+        val changed = shownPalette != Palette.of(app.settings.palette) || shownMode != app.settings.themeMode ||
+            shownLanguage != Languages.chosen(this)
+        if (changed) recreate()
         val locked = app.settings.appLock && !unlocked
         root.visibility = if (locked) View.INVISIBLE else View.VISIBLE
         if (locked && !askingToUnlock) askToUnlock()

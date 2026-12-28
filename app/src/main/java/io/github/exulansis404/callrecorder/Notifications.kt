@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import io.github.exulansis404.callrecorder.adb.PairingReceiver
+import io.github.exulansis404.callrecorder.notice.NoticeText
 import io.github.exulansis404.callrecorder.ui.ClearSoundActivity
 import io.github.exulansis404.callrecorder.ui.MainActivity
 
@@ -24,6 +25,10 @@ class Notifications(private val context: Context) {
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_SETUP, context.getString(R.string.channel_setup), NotificationManager.IMPORTANCE_HIGH),
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_NOTICE, context.getString(R.string.call_notice), NotificationManager.IMPORTANCE_HIGH)
+                .apply { setSound(null, null) },
         )
     }
 
@@ -56,6 +61,33 @@ class Notifications(private val context: Context) {
             .setAutoCancel(true)
             .build(),
     )
+
+    /** Asks the user to read the notice aloud. With [required], recording waits for the answer. */
+    fun askToTell(required: Boolean) {
+        val words = NoticeText.all(context)
+        val help = if (required) context.getString(R.string.notice_tell_required) + "\n" else ""
+        showNotice(R.string.notice_tell, help + words) {
+            if (required) addAction(action(R.string.notice_told, RecorderService.ACTION_TOLD))
+        }
+    }
+
+    /** Nobody can see from outside whether an app call was answered, so the user says when. */
+    fun askWhenAnswered() = showNotice(R.string.notice_answered, context.getString(R.string.notice_answered_help)) {
+        addAction(action(R.string.notice_speak, RecorderService.ACTION_SPEAK))
+    }
+
+    private fun showNotice(title: Int, text: String, extra: Notification.Builder.() -> Unit) = manager.notify(
+        ID_NOTICE,
+        builder(CHANNEL_NOTICE, R.drawable.ic_notify_call)
+            .setContentTitle(context.getString(title))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setGroup(CHANNEL_NOTICE)
+            .apply(extra)
+            .build(),
+    )
+
+    fun withdrawNotice() = manager.cancel(ID_NOTICE)
 
     /** Clear sound stopped, usually because the phone was restarted. */
     fun clearSoundOff(help: Int) = manager.notify(
@@ -144,8 +176,10 @@ class Notifications(private val context: Context) {
         private const val ID_SETUP = 4
         private const val ID_UPDATE = 5
         private const val ID_CLEAR_SOUND_OFF = 6
+        private const val ID_NOTICE = 7
         private const val CHANNEL_CALLS = "calls"
         private const val CHANNEL_ALERTS = "alerts"
         private const val CHANNEL_SETUP = "setup"
+        private const val CHANNEL_NOTICE = "notice"
     }
 }

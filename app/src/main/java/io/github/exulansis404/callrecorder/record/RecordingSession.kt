@@ -28,6 +28,11 @@ class RecordingSession(
     @Volatile
     private var current = source
 
+    /** Sound that is added to the recording, and how much of it has been written. */
+    @Volatile
+    private var extra: ShortArray? = null
+    private var extraPosition = 0
+
     // Loudness since the last call of takeLevel().
     private val levelLock = Any()
     private var energy = 0.0
@@ -45,6 +50,11 @@ class RecordingSession(
     fun stop() {
         running = false
         current.interrupt()
+    }
+
+    /** Mixes [sound] into the recording from now on. Only the first sound counts. */
+    fun add(sound: ShortArray) {
+        if (extra == null) extra = sound
     }
 
     /** What was heard since the previous call of this function. */
@@ -87,6 +97,7 @@ class RecordingSession(
             when {
                 length > 0 -> {
                     measure(buffer, length)
+                    mixExtra(buffer, length)
                     writer.write(buffer, length)
                 }
                 length < 0 && running && next.get() == null -> {
@@ -96,6 +107,16 @@ class RecordingSession(
                 else -> Thread.sleep(5)
             }
         }
+    }
+
+    private fun mixExtra(buffer: ShortArray, length: Int) {
+        val sound = extra ?: return
+        val count = minOf(length, sound.size - extraPosition)
+        for (i in 0 until count) {
+            val sum = buffer[i] + sound[extraPosition + i]
+            buffer[i] = sum.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        extraPosition += maxOf(count, 0)
     }
 
     private fun measure(buffer: ShortArray, length: Int) {

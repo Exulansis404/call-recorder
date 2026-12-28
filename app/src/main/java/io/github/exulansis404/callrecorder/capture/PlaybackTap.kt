@@ -73,7 +73,7 @@ class PlaybackTap private constructor(val record: AudioRecord, private val polic
         }
 
         /** The policy reads its identity from the process's application, which is not set here. */
-        private fun useAsApplication(context: Context) {
+        fun useAsApplication(context: Context) {
             val threadClass = Class.forName("android.app.ActivityThread")
             val thread = threadClass.getMethod("currentActivityThread").invoke(null)
             val application = Application()

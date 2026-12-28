@@ -57,7 +57,8 @@ class ClearSoundKeeper(context: Context) {
     }
 
     private fun restore(): Boolean {
-        if (helper.isRunning()) return true
+        val running = helper.isRunning()
+        if (running && (helper.isCurrent || !isOnWifi(app))) return true
         repeat(ATTEMPTS) { attempt ->
             if (attempt > 0) Thread.sleep(RETRY_PAUSE_MS)
             if (!isOnWifi(app)) return false
@@ -70,7 +71,7 @@ class ClearSoundKeeper(context: Context) {
                 Log.w(TAG, "Clear sound could not be turned on again: $e")
             }
         }
-        return false
+        return running && helper.isRunning()
     }
 
     private fun turnOnWirelessDebugging() {

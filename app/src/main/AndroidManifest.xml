@@ -25,6 +25,13 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <queries>
+        <!-- To speak the recording notice. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -50,6 +57,7 @@
             android:name=".ui.PlayerActivity"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".ui.SettingsActivity" />
+        <activity android:name=".ui.TermsActivity" />
         <activity android:name=".ui.SetupActivity" />
         <activity android:name=".ui.SkipListActivity" />
         <activity android:name=".ui.PhoneTestActivity" />

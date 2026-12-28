@@ -12,6 +12,21 @@ class Settings(context: Context) {
         get() = prefs.getInt("theme_mode", THEME_DARK)
         set(value) = prefs.edit().putInt("theme_mode", value).apply()
 
+    /** The user has read the notice about responsible use and accepted it. */
+    var agreed: Boolean
+        get() = prefs.getBoolean("agreed", false)
+        set(value) = prefs.edit().putBoolean("agreed", value).apply()
+
+    /** The main switch. */
+    var callRecording: Boolean
+        get() = prefs.getBoolean("call_recording", true)
+        set(value) = prefs.edit().putBoolean("call_recording", value).apply()
+
+    /** Tells the other person about the recording, where the law leaves this to the user. */
+    var callNotice: Boolean
+        get() = prefs.getBoolean("call_notice", true)
+        set(value) = prefs.edit().putBoolean("call_notice", value).apply()
+
     /** The newest version the user was told about in a notification. */
     var announcedUpdate: Int
         get() = prefs.getInt("announced_update", 0)
