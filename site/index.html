@@ -323,20 +323,20 @@
 <section id="clear" style="padding-top:20px">
   <div class="wrap">
     <div class="shead"><span class="tag">Clear sound</span><h2>Both voices, crystal clear — no extra app.</h2>
-      <p>An optional mode for Android 11 and newer. It records both sides of the call directly, so the sound doesn't depend on the speaker. You set it up once, in about a minute. Nothing is hidden: you unlock it on your own phone, and it only ever connects to your phone itself.</p></div>
+      <p>An optional mode for Android 11 and newer. It records both sides of the call directly, so it works with the earpiece and Bluetooth too. You set it up once, on Wi-Fi. Nothing is hidden: you unlock it on your own phone, and it only ever connects to your phone itself.</p></div>
     <details open><summary>How to set up Clear sound</summary><div class="body">
-      <p><b>1. Open it.</b> In CallShed, go to <b>Settings → Clear sound</b> and turn it on. CallShed shows you these steps.</p>
+      <p><b>1. Open it.</b> Connect to Wi-Fi. In CallShed, go to <b>Settings → Clear sound</b>. The steps are listed there, and tapping one opens the right screen.</p>
       <p><b>2. Turn on Developer options.</b> Tap step 1 to open About phone. Find <b>Build number</b> and tap it 7 times until it says "You are now a developer".</p>
-      <p><b>3. Turn on Wireless debugging.</b> Tap step 2, switch <b>Wireless debugging</b> on, and keep the phone on Wi-Fi.</p>
-      <p><b>4. Pair with a code.</b> On that screen tap <b>Pair device with pairing code</b>. Your phone shows a 6-digit code. Tap step 3 in CallShed and type that code.</p>
-      <p><b>5. Allow it.</b> When the phone asks <b>"Allow wireless debugging?"</b>, tick <b>Always allow</b> and tap Allow.</p>
-      <p>That's it. After this, the switch just works. After a restart it may need Wi-Fi for a moment to reconnect.</p>
+      <p><b>3. Turn on Wireless debugging.</b> Tap step 2 and switch <b>Wireless debugging</b> on. If your phone asks, tick <b>Always allow</b> and tap Allow.</p>
+      <p><b>4. Show the code.</b> Tap step 3 in CallShed, then tap the words <b>Wireless debugging</b>, not the switch. Tap <b>Pair device with pairing code</b>. Leave the 6-digit code open.</p>
+      <p><b>5. Type the code in the notification.</b> Pull down your notifications, open the one from CallShed, tap <b>Type code</b> and enter the 6 digits. CallShed says when Clear sound is on.</p>
+      <p>Clear sound works while Wireless debugging is on, and that needs Wi-Fi. Restarting the phone or leaving Wi-Fi can turn it off. Your calls are then recorded with the microphone until you switch Wireless debugging on again. You don't need a new code.</p>
     </div></details>
     <details><summary>Why does it need a pairing code?</summary><div class="body">
       <p>Android protects call audio so that no app can secretly record your calls. The only way in without rooting your phone is for <b>you</b> to approve it through the phone's own Wireless debugging. The 6-digit code is your phone handing CallShed the key. It can't be skipped or faked — and that's exactly what keeps your calls safe.</p>
     </div></details>
     <details><summary>Is it safe? Does it slow my phone?</summary><div class="body">
-      <p>CallShed only connects to your <b>own phone</b>, over the address <b>127.0.0.1</b>, which never leaves the device. It doesn't upload anything. You can turn Developer options back off when you're not using the app, though Clear sound then needs setting up again. If Clear sound ever fails on a call, CallShed quietly falls back to the microphone, so you never lose a recording.</p>
+      <p>CallShed only connects to your <b>own phone</b>, over the address <b>127.0.0.1</b>, which never leaves the device. It doesn't upload anything. You can turn Developer options back off when you're not using the app, though Clear sound then needs setting up again. If Clear sound ever fails on a call, CallShed records with the microphone instead and tells you.</p>
     </div></details>
     <div class="warnbox">A few phones don't share call audio even this way, and some banking apps refuse to run while Developer options are on. Clear sound is optional — plain recording with the speaker works without any of this.</div>
   </div>

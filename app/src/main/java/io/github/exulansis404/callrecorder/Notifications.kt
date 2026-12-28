@@ -98,6 +98,8 @@ class Notifications(private val context: Context) {
                     context, 1, Intent(context, ClearSoundActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
+            // On its own, because Android folds grouped notifications and hides their buttons.
+            .setGroup(CHANNEL_SETUP)
             .setAutoCancel(true)
             .apply(extra)
             .build(),
