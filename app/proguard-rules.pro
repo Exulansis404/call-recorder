@@ -3,7 +3,7 @@
 -keep class io.github.exulansis404.callrecorder.capture.** { *; }
 
 # The ADB library and its TLS provider use reflection internally.
--keep class io.github.muntashirakon.adb.** { *; }
+-keep class io.github.muntashirakon.** { *; }
 -keep class org.conscrypt.** { *; }
 -keep class sun.security.** { *; }
 -dontwarn org.conscrypt.**
