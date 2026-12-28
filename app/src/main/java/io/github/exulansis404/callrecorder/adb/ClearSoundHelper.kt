@@ -20,10 +20,14 @@ class ClearSoundHelper(private val context: Context) {
         request("ping").use { it.getInputStream().read() == 'o'.code }
     }.getOrDefault(false)
 
-    /** Opens the call audio, or throws when the helper is not running. */
-    fun openAudio(internet: Boolean): AdbShellSource {
-        val socket = request(if (internet) "internet" else "phone")
-        return AdbShellSource(socket.getInputStream(), socket::close)
+    /** False when an older version of the app has started it. */
+    val isCurrent: Boolean
+        get() = prefs.getInt("version", 1) == VERSION
+
+    /** Starts CaptureMain in one of its modes, or throws when the helper is not running. */
+    fun open(mode: String): ShellStream {
+        val socket = request(mode)
+        return ShellStream(socket.getInputStream(), socket.getOutputStream(), socket::close)
     }
 
     /** Needs Wireless debugging. Also lets CallShed turn that on by itself next time. */
@@ -34,7 +38,7 @@ class ClearSoundHelper(private val context: Context) {
         AdbManager.get(context).openShell(context, startCommand(key, port)).use { stream ->
             stream.openInputStream().readUntilEnd()
         }
-        prefs.edit().putString("key", key).putInt("port", port).commit()
+        prefs.edit().putString("key", key).putInt("port", port).putInt("version", VERSION).commit()
         repeat(START_ATTEMPTS) {
             if (isRunning()) return
             Thread.sleep(START_PAUSE_MS)
@@ -64,7 +68,7 @@ class ClearSoundHelper(private val context: Context) {
         val answer = "read -r key what apk; [ \"\$key\" = $key ] || exit; case \"\$what\" in " +
             "ping) echo ok;; " +
             "stop) kill \$PPID;; " +
-            "internet|phone) ${ClearSound.captureCommand("\"\$apk\"", "\"\$what\"")};; esac"
+            "internet|phone|notice|notice-now) ${ClearSound.captureCommand("\"\$apk\"", "\"\$what\"")};; esac"
         // Leaving ADB's process group keeps the helper alive when Android stops ADB.
         return "shell:{ for group in /sys/fs/cgroup /acct /dev/cg2_bpf; do echo \$\$ > \$group/cgroup.procs; done; } 2>/dev/null; " +
             "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS; " +
@@ -86,6 +90,8 @@ class ClearSoundHelper(private val context: Context) {
     }
 
     private companion object {
+        /** Goes up whenever the requests it understands change. */
+        const val VERSION = 2
         const val FIRST_PORT = 20_000
         const val PORT_COUNT = 10_000
         const val CONNECT_TIMEOUT_MS = 2_000

@@ -83,6 +83,11 @@ class CallRecorder(private val context: Context) {
         clearSound.close()
     }
 
+    /** Keeps the spoken notice in the recording. The sound of a phone call already contains it. */
+    fun addNotice(sound: ShortArray) {
+        active?.takeIf { !it.call.isPhone }?.session?.add(sound)
+    }
+
     /** Tries every microphone source in the running call and remembers the loudest one. */
     fun testSources(onProgress: (List<SourceTest.Result>, finished: Boolean) -> Unit): Boolean {
         val recording = active ?: return false

@@ -109,7 +109,6 @@
     <string name="add_contact">Add a contact</string>
     <string name="remove">Remove</string>
     <string name="language">Language</string>
-    <string name="language_help">English or Bangla</string>
     <string name="setup">Setup</string>
     <string name="setup_help">Permissions and the recording service</string>
 
@@ -265,4 +264,59 @@
         <item quantity="one">%d month</item>
         <item quantity="other">%d months</item>
     </plurals>
+
+    <!-- Recording rules, the notice to the other person, and responsible use -->
+    <string name="language_system">Same as the phone</string>
+    <string name="call_recording">Call recording</string>
+    <string name="call_recording_on">Calls are recorded automatically</string>
+    <string name="call_recording_off">No calls are recorded</string>
+    <string name="country_off">Not available in this country</string>
+    <string name="call_notice">Recording notice</string>
+    <string name="call_notice_on">Tells the other person that the call is being recorded</string>
+    <string name="call_notice_off">The other person is not told</string>
+    <string name="call_notice_locked">Required in this country</string>
+    <string name="call_notice_unneeded">Not needed, because recording is off</string>
+    <string name="call_notice_unclear">The law here is not fully clear. It is safer to tell the other person.</string>
+    <string name="keep_on">Keep it on</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="country_here">Your phone is in: %1$s</string>
+    <string name="country_unknown">The country is not known, so the notice stays on.</string>
+    <string name="recording_is_off">Call recording is off</string>
+    <string name="country_off_status">Recording is not available in %1$s</string>
+    <string name="country_off_call">Recording is not available in the other person’s country.</string>
+    <string name="notice_tell">Tell the other person</string>
+    <string name="notice_tell_required">Read this aloud, then tap “I told them”. Recording starts after that.</string>
+    <string name="notice_told">I told them</string>
+    <string name="notice_answered">Has the other person answered?</string>
+    <string name="notice_answered_help">Tap “Say it now” when they answer. CallShed then tells them about the recording.</string>
+    <string name="notice_speak">Say it now</string>
+    <string name="terms_open">Responsible use</string>
+    <string name="terms_open_help">Read the notice again</string>
+    <string name="terms_needed">Open CallShed and read the notice first.</string>
+    <string name="terms_title">Before you record</string>
+    <string name="terms_lead">Record responsibly. Call recording is a sensitive thing. In some places, recording a call without permission is a crime.</string>
+    <string name="terms_promise">Your promise</string>
+    <string name="terms_promise_own">I will only record calls that I am part of.</string>
+    <string name="terms_promise_law">I will follow the law where I am, and where the other person is.</string>
+    <string name="terms_promise_ask">If the law needs permission, or I’m not sure, I will ask first.</string>
+    <string name="terms_promise_harm">I will not use a recording to threaten, blackmail, cheat or shame anyone.</string>
+    <string name="terms_promise_share">I will not share or post a recording without permission, unless the law allows it.</string>
+    <string name="terms_promise_spy">I will not install CallShed on someone else’s phone to spy on them.</string>
+    <string name="terms_telling">Telling the other person</string>
+    <string name="terms_telling_text">CallShed can say that the call is being recorded. In some countries this is always on, and in some countries recording is switched off. The notice may not be heard, and it may not count as permission. Making sure is up to you.</string>
+    <string name="terms_law">Examples of the law</string>
+    <string name="terms_law_bd">Bangladesh: Article 43 of the Constitution protects private communication. Under section 71 of the Telecommunication Act 2001, listening in on other people’s calls can mean up to 2 years in jail, a fine of up to Tk 1.5 crore, or both.</string>
+    <string name="terms_law_in">India: Courts have disagreed on whether secret recording breaks the right to privacy (Article 21).</string>
+    <string name="terms_law_gb">United Kingdom: You may record your own calls for yourself. Giving the recording to others without consent may break privacy law.</string>
+    <string name="terms_law_us">United States: Federal law (18 U.S.C. § 2511) needs one person’s consent. Some states, like California (Penal Code § 632), need everyone’s.</string>
+    <string name="terms_law_ae">United Arab Emirates: Recording without consent can bring jail and a fine of AED 150,000 to 500,000 (Article 44, Cybercrime Law).</string>
+    <string name="terms_law_de">Germany: Recording without permission can mean up to 3 years in jail or a fine (Criminal Code § 201).</string>
+    <string name="terms_law_note">These are only examples, not legal advice. Laws change, so check the rules or ask a lawyer.</string>
+    <string name="terms_who">Who is responsible?</string>
+    <string name="terms_who_text">You are responsible for what you record and how you use it. As far as the law allows, CallShed and its maker are not responsible for misuse, or for any loss, claim or penalty it causes.</string>
+    <string name="terms_translation"></string>
+    <string name="terms_agree">I have read this and I agree</string>
+    <string name="terms_tick">Tick “I have read this and I agree” first</string>
+    <string name="terms_continue">Agree and continue</string>
 </resources>

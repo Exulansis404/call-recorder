@@ -32,6 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:background="@drawable/bg_card"
+                android:layoutDirection="ltr"
                 android:orientation="vertical"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="20dp">
@@ -117,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_card"
-                android:gravity="top"
+                android:gravity="top|start"
                 android:hint="@string/note_hint"
                 android:importantForAutofill="no"
                 android:inputType="textMultiLine|textCapSentences"

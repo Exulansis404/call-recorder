@@ -4,22 +4,23 @@ import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings.ACTION_APP_LOCALE_SETTINGS
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.widget.Toast
 import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.RecorderService
 import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
+import io.github.exulansis404.callrecorder.notice.CountryRules
+import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.update.UpdatePrompt
 import io.github.exulansis404.callrecorder.update.Updater
+import java.util.Locale
 
 class SettingsActivity : BaseActivity() {
     private lateinit var options: OptionList
@@ -41,6 +42,7 @@ class SettingsActivity : BaseActivity() {
     private fun showOptions() {
         options.clear()
         showAccount()
+        showRecording()
         showAutomaticRecording()
         showQuality()
         showStorage()
@@ -52,6 +54,63 @@ class SettingsActivity : BaseActivity() {
         options.action(R.string.account, text, R.drawable.ic_next) {
             startActivity(Intent(this, AccountActivity::class.java))
         }
+    }
+
+    private fun showRecording() {
+        val country = CountryRules.country(this)
+        val rule = CountryRules.here(this)
+        val off = rule == Rule.OFF
+        val recording = settings.callRecording && !off
+        val notice = !off && (rule == Rule.NOTICE || settings.callNotice)
+        options.section(R.string.call_recording)
+        options.switch(
+            R.string.call_recording,
+            when {
+                off -> R.string.country_off
+                recording -> R.string.call_recording_on
+                else -> R.string.call_recording_off
+            },
+            recording,
+            locked = off,
+        ) {
+            settings.callRecording = it
+            if (!it) RecorderService.instance?.stopRecording()
+            showOptions()
+            false
+        }
+        options.switch(
+            R.string.call_notice,
+            when {
+                off -> R.string.call_notice_unneeded
+                rule == Rule.NOTICE -> R.string.call_notice_locked
+                notice -> R.string.call_notice_on
+                else -> R.string.call_notice_off
+            },
+            notice,
+            locked = rule != Rule.FREE,
+        ) { on ->
+            if (!on && country == UNCLEAR_LAW) confirmWithoutNotice() else setNotice(on)
+            false
+        }
+        options.text(
+            if (country == null) getString(R.string.country_unknown)
+            else getString(R.string.country_here, Locale("", country).displayCountry),
+        )
+    }
+
+    private fun setNotice(on: Boolean) {
+        settings.callNotice = on
+        if (on) RecorderService.instance?.prepareNotice()
+        showOptions()
+    }
+
+    private fun confirmWithoutNotice() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.call_notice)
+            .setMessage(R.string.call_notice_unclear)
+            .setPositiveButton(R.string.keep_on, null)
+            .setNegativeButton(R.string.turn_off) { _, _ -> setNotice(false) }
+            .show()
     }
 
     private fun showAutomaticRecording() {
@@ -164,11 +223,7 @@ class SettingsActivity : BaseActivity() {
                 }
                 .show()
         }
-        if (Build.VERSION.SDK_INT >= 33) {
-            options.action(R.string.language, getString(R.string.language_help), R.drawable.ic_next) {
-                startActivity(Intent(ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)))
-            }
-        }
+        options.action(R.string.language, Languages.name(this), R.drawable.ic_next) { Languages.choose(this) }
         options.action(R.string.setup, getString(R.string.setup_help), R.drawable.ic_next) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
@@ -176,6 +231,9 @@ class SettingsActivity : BaseActivity() {
             options.action(R.string.report, getString(R.string.report_help), R.drawable.ic_next) { ReportDialog.show(this) }
         }
         options.action(R.string.update_check, updateText(), null, ::checkForUpdate)
+        options.action(R.string.terms_open, getString(R.string.terms_open_help), R.drawable.ic_next) {
+            startActivity(Intent(this, TermsActivity::class.java))
+        }
         options.action(R.string.about, getString(R.string.about_sub), R.drawable.ic_next) {
             startActivity(Intent(this, AboutActivity::class.java))
         }
@@ -220,5 +278,8 @@ class SettingsActivity : BaseActivity() {
 
     private companion object {
         val AUTO_DELETE_DAYS = listOf(0, 30, 60, 90)
+
+        /** Bangladesh, where no court has decided yet whether the other person must know. */
+        const val UNCLEAR_LAW = "BD"
     }
 }

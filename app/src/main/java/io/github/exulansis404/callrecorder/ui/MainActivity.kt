@@ -17,8 +17,11 @@ import io.github.exulansis404.callrecorder.RecorderService
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Filter
 import io.github.exulansis404.callrecorder.data.Recording
+import io.github.exulansis404.callrecorder.notice.CountryRules
+import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.update.UpdatePrompt
 import io.github.exulansis404.callrecorder.update.Updater
+import java.util.Locale
 
 /** The list of recordings. */
 class MainActivity : BaseActivity() {
@@ -35,6 +38,7 @@ class MainActivity : BaseActivity() {
         Updater.check(HOUR_MS) { if (started) UpdatePrompt.showIfWelcome(this) }
     }
     private var started = false
+    private var askForSetup = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +68,7 @@ class MainActivity : BaseActivity() {
                 showRecordings()
             }
         }
-        if (savedInstanceState == null && !Setup.isComplete(this)) open(SetupActivity::class.java)
+        askForSetup = savedInstanceState == null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -75,6 +79,7 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         started = true
+        openFirstSteps()
         app.store.changes.add(refreshList)
         RecorderService.state.add(refreshStatus)
         app.account.changes.add(refreshStatus)
@@ -91,6 +96,12 @@ class MainActivity : BaseActivity() {
         app.account.changes.remove(refreshStatus)
         window.decorView.removeCallbacks(checkForUpdate)
         started = false
+    }
+
+    private fun openFirstSteps() {
+        if (!app.settings.agreed) return open(TermsActivity::class.java)
+        if (askForSetup && !Setup.isComplete(this)) open(SetupActivity::class.java)
+        askForSetup = false
     }
 
     private fun showRecordings() {
@@ -118,6 +129,14 @@ class MainActivity : BaseActivity() {
                 time.visibility = View.VISIBLE
                 time.start()
             }
+            CountryRules.here(this) == Rule.OFF -> {
+                val country = Locale("", CountryRules.country(this).orEmpty()).displayCountry
+                showStatus(getString(R.string.country_off_status, country), R.string.details) { open(TermsActivity::class.java) }
+            }
+            !app.settings.callRecording -> showStatus(R.string.recording_is_off, R.string.turn_on) {
+                app.settings.callRecording = true
+                showStatus()
+            }
             !app.account.mayRecord -> showAccountStatus()
             service?.hasCall == true -> showStatus(R.string.call_in_progress, R.string.record_now) {
                 service.recordCurrentCall()
@@ -138,9 +157,11 @@ class MainActivity : BaseActivity() {
         showStatus(text, if (account.signedIn) R.string.details else R.string.sign_in) { open(AccountActivity::class.java) }
     }
 
-    private fun showStatus(text: Int, action: Int, onAction: () -> Unit) {
+    private fun showStatus(text: Int, action: Int, onAction: () -> Unit) = showStatus(getString(text), action, onAction)
+
+    private fun showStatus(text: String, action: Int, onAction: () -> Unit) {
         findViewById<View>(R.id.status).visibility = View.VISIBLE
-        findViewById<TextView>(R.id.status_text).setText(text)
+        findViewById<TextView>(R.id.status_text).text = text
         findViewById<TextView>(R.id.status_action).apply {
             setText(action)
             setOnClickListener { onAction() }

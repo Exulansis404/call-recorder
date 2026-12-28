@@ -2,6 +2,7 @@ package io.github.exulansis404.callrecorder
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.accessibilityservice.AccessibilityService
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.content.pm.ServiceInfo
@@ -17,8 +18,14 @@ import io.github.exulansis404.callrecorder.call.Call
 import io.github.exulansis404.callrecorder.call.CallMonitor
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Contacts
+import io.github.exulansis404.callrecorder.data.Direction
+import io.github.exulansis404.callrecorder.notice.CountryRules
+import io.github.exulansis404.callrecorder.notice.NoticeSpeaker
+import io.github.exulansis404.callrecorder.notice.NoticeVoice
+import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.record.SourceTest
+import io.github.exulansis404.callrecorder.ui.Languages
 import io.github.exulansis404.callrecorder.update.Updater
 
 /**
@@ -32,6 +39,15 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     private lateinit var wakeLock: PowerManager.WakeLock
     private var monitor: CallMonitor? = null
     private var clearSoundKeeper: ClearSoundKeeper? = null
+    private lateinit var voice: NoticeVoice
+
+    /** The notice that is being spoken, or waits for the other person to answer. */
+    private var speaker: NoticeSpeaker? = null
+
+    /** The call whose other person has been told about the recording. */
+    private var toldCall: Call? = null
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
 
     override fun onServiceConnected() {
         notifications = Notifications(this)
@@ -39,6 +55,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "callrecorder:recording")
             .apply { setReferenceCounted(false) }
+        voice = NoticeVoice(this)
         instance = this
         monitor = CallMonitor(this, this).apply { start() }
         clearSoundKeeper = ClearSoundKeeper(this).apply { start() }
@@ -56,6 +73,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         when (intent?.action) {
             ACTION_STOP -> stopRecording()
             ACTION_RECORD -> recordCurrentCall()
+            ACTION_TOLD -> monitor?.current?.let(::onTold)
+            ACTION_SPEAK -> monitor?.current?.let { tell(it, answered = true) }
         }
         stopSelf(startId)
         return START_NOT_STICKY
@@ -86,6 +105,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         val settings = app.settings
         val source = call.source
         when {
+            !settings.callRecording || CountryRules.here(this) == Rule.OFF -> Unit
             settings.isSkipped(call.number) -> Unit
             // Until the app is known, record rather than miss the beginning of the call.
             source == null -> if (CallSource.messagingApps.any(settings::autoRecord)) record(call)
@@ -97,12 +117,24 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     override fun onCallChanged(call: Call) {
         val unwanted = app.settings.isSkipped(call.number) || call.source?.let { !app.settings.autoRecord(it) } == true
-        if (unwanted && recorder.isRecording && !call.requestedByUser) recorder.stop(keep = false)
+        when {
+            unwanted && !call.requestedByUser -> {
+                stopTelling()
+                if (recorder.isRecording) recorder.stop(keep = false)
+            }
+            // The number of the other person has just shown which country they are in.
+            recorder.isRecording && toldCall !== call && ruleFor(call) != Rule.FREE -> {
+                recorder.stop(keep = false)
+                record(call)
+            }
+        }
         state.emit()
     }
 
     override fun onCallEnded(call: Call) {
         notifications.withdrawOffer()
+        stopTelling()
+        toldCall = null
         recorder.stop()
         keepUpToDate()
         state.emit()
@@ -128,6 +160,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     }
 
     fun stopRecording() {
+        stopTelling()
         recorder.stop()
         state.emit()
     }
@@ -139,6 +172,15 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     private fun record(call: Call) {
         if (recorder.isRecording) return
+        val rule = ruleFor(call)
+        if (!app.settings.agreed) {
+            notifications.alert(R.string.call_not_recorded, R.string.terms_needed)
+            return
+        }
+        if (rule == Rule.OFF) {
+            notifications.alert(R.string.call_not_recorded, R.string.country_off_call)
+            return
+        }
         if (!app.account.mayRecord) {
             notifications.alert(R.string.call_not_recorded, R.string.account_needed)
             app.account.refreshIfOlderThan(0)
@@ -148,6 +190,16 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
             notifications.alert(R.string.call_not_recorded, R.string.microphone_permission_missing)
             return
         }
+        if (toldCall !== call && (rule == Rule.NOTICE || app.settings.callNotice)) {
+            tell(call)
+            // Where the notice is required, it comes before the recording.
+            if (rule == Rule.NOTICE) return
+        }
+        startRecording(call)
+    }
+
+    private fun startRecording(call: Call) {
+        if (recorder.isRecording) return
         currentStart = System.currentTimeMillis()
         enterForeground()
         val started = recorder.start(call) { id, saved, silent -> onRecordingFinished(call, id, saved, silent) }
@@ -157,6 +209,57 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         } else if (app.settings.speakerReminder) {
             Toast.makeText(this, R.string.speaker_reminder_toast, Toast.LENGTH_LONG).show()
         }
+    }
+
+    // Telling the other person
+
+    private fun ruleFor(call: Call) = CountryRules.forCall(this, call.number)
+
+    /** Makes the spoken notice ready for the next call. */
+    fun prepareNotice() {
+        val rule = CountryRules.here(this)
+        val needed = rule == Rule.NOTICE || rule == Rule.FREE && app.settings.callNotice
+        if (needed && NoticeSpeaker.isAvailable(this)) voice.prepare()
+    }
+
+    /** Speaks the notice into the call, or asks the user to read it aloud. */
+    private fun tell(call: Call, answered: Boolean = !call.isPhone && call.direction == Direction.INCOMING) {
+        if (speaker != null) return
+        val sound = if (NoticeSpeaker.isAvailable(this)) voice.sound() else null
+        if (sound == null) {
+            prepareNotice()
+            askToTell(call)
+            return
+        }
+        notifications.withdrawNotice()
+        speaker = NoticeSpeaker(this, sound).also {
+            it.speak(answered) { result ->
+                speaker = null
+                when (result) {
+                    NoticeSpeaker.Result.STARTED -> {
+                        onTold(call)
+                        recorder.addNotice(sound)
+                    }
+                    NoticeSpeaker.Result.NOT_ANSWERED -> notifications.askWhenAnswered()
+                    NoticeSpeaker.Result.FAILED -> askToTell(call)
+                }
+            }
+        }
+    }
+
+    private fun askToTell(call: Call) = notifications.askToTell(required = ruleFor(call) == Rule.NOTICE)
+
+    private fun onTold(call: Call) {
+        toldCall = call
+        notifications.withdrawNotice()
+        startRecording(call)
+        state.emit()
+    }
+
+    private fun stopTelling() {
+        speaker?.cancel()
+        speaker = null
+        notifications.withdrawNotice()
     }
 
     private fun onRecordingFinished(call: Call, id: Long, saved: Boolean, silent: Boolean) {
@@ -173,7 +276,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     private fun findNumber(call: Call, id: Long) {
         call.number = Contacts.lastNumberSince(this, call.startedAt - CALL_LOG_WINDOW_MS) ?: return
-        if (app.settings.isSkipped(call.number) && !call.requestedByUser) app.store.delete(id) else saveDetails(call, id)
+        val unwanted = app.settings.isSkipped(call.number) && !call.requestedByUser
+        if (unwanted || ruleFor(call) == Rule.OFF) app.store.delete(id) else saveDetails(call, id)
     }
 
     private fun saveDetails(call: Call, id: Long) {
@@ -205,6 +309,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     /** Runs after every call, because the app itself may not be opened for weeks. */
     private fun keepUpToDate() {
+        prepareNotice()
         app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
         Updater.check(CHECK_UPDATE_MS) {
             val update = Updater.available
@@ -218,6 +323,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     companion object {
         const val ACTION_STOP = "stop"
         const val ACTION_RECORD = "record"
+        const val ACTION_TOLD = "told"
+        const val ACTION_SPEAK = "speak"
 
         private const val CALL_LOG_DELAY_MS = 2_000L
         private const val CALL_LOG_WINDOW_MS = 90_000L
