@@ -59,8 +59,12 @@ class AdbShellSource(private val stream: AdbStream) : PcmSource {
         return true
     }
 
+    /**
+     * Ends the capture process too, by telling it that the connection is closed. That message goes
+     * over the network, which Android does not allow on the main thread.
+     */
     override fun interrupt() {
-        runCatching { stream.close() }
+        Thread { runCatching { stream.close() } }.start()
     }
 
     override fun close() {
