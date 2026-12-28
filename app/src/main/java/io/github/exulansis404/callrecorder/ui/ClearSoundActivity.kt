@@ -53,7 +53,7 @@ class ClearSoundActivity : BaseActivity() {
         val result = if (checking) getString(R.string.please_wait) else checked ?: getString(R.string.clear_sound_check_help)
         options.action(R.string.clear_sound_check, result, null, ::check)
         val keepHelp = if (switching) R.string.please_wait else R.string.clear_sound_keep_help
-        options.switch(R.string.clear_sound_keep, keepHelp, keep, ::setKeep)
+        options.switch(R.string.clear_sound_keep, keepHelp, keep, onChange = ::setKeep)
         options.action(R.string.clear_sound_open_wireless, getString(R.string.clear_sound_open_wireless_help), R.drawable.ic_next) {
             openWirelessDebugging()
         }
