@@ -168,6 +168,15 @@
     <string name="clear_sound_failed">It did not work: %1$s. Check that Wireless debugging is on, then try again.</string>
     <string name="clear_sound_success">Done. Clear sound is on.</string>
     <string name="clear_sound_done">Clear sound is set up. It works while Wireless debugging is on, which needs Wi-Fi. Restarting the phone or leaving Wi-Fi can turn it off. Calls are then recorded with the microphone.</string>
+    <string name="clear_sound_off">Clear sound is off</string>
+    <string name="clear_sound_off_help">This happens when the phone restarts. Connect to Wi-Fi, then turn on Wireless debugging again. It cannot be turned on without Wi-Fi. Tap here to do it. Until then, calls are recorded with the microphone.</string>
+    <string name="clear_sound_off_waiting">This happens when the phone restarts. Connect to Wi-Fi once, and CallShed turns it back on by itself. Until then, calls are recorded with the microphone.</string>
+    <string name="clear_sound_no_wifi">You are not on Wi-Fi</string>
+    <string name="clear_sound_no_wifi_help">Wireless debugging can only be turned on while the phone is connected to Wi-Fi. Tap here to connect.</string>
+    <string name="clear_sound_keep">Keep Clear sound on</string>
+    <string name="clear_sound_keep_help">Works on mobile data too, and comes back by itself after a restart once the phone is on Wi-Fi. To do this, CallShed leaves a small helper running on this phone and may turn on Wireless debugging for you.</string>
+    <string name="clear_sound_keep_failed">That did not work: %1$s. Connect to Wi-Fi, turn on Wireless debugging and try again.</string>
+    <string name="clear_sound_done_kept">Clear sound is set up and stays on, also on mobile data. After a restart, connect to Wi-Fi once and it comes back by itself.</string>
     <string name="clear_sound_redo">Set it up again</string>
     <string name="clear_sound_redo_help">Do this if you changed phones or it stopped working</string>
 

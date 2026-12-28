@@ -8,6 +8,7 @@ import android.widget.Toast
 import io.github.exulansis404.callrecorder.Notifications
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.adb.ClearSound
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.adb.ClearSoundSetup
 import io.github.exulansis404.callrecorder.app
 
@@ -19,6 +20,7 @@ class ClearSoundActivity : BaseActivity() {
     private lateinit var options: OptionList
     private var checking = false
     private var checked: String? = null
+    private var switching = false
     private val refresh = { show() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,20 +47,26 @@ class ClearSoundActivity : BaseActivity() {
     }
 
     private fun showReady() {
-        options.text(R.string.clear_sound_done)
+        val keep = app.settings.keepClearSound
+        options.text(if (keep) R.string.clear_sound_done_kept else R.string.clear_sound_done)
+        if (!keep) showWifiWarning()
         val result = if (checking) getString(R.string.please_wait) else checked ?: getString(R.string.clear_sound_check_help)
         options.action(R.string.clear_sound_check, result, null, ::check)
+        val keepHelp = if (switching) R.string.please_wait else R.string.clear_sound_keep_help
+        options.switch(R.string.clear_sound_keep, keepHelp, keep, ::setKeep)
         options.action(R.string.clear_sound_open_wireless, getString(R.string.clear_sound_open_wireless_help), R.drawable.ic_next) {
             openWirelessDebugging()
         }
         options.action(R.string.clear_sound_redo, getString(R.string.clear_sound_redo_help), R.drawable.ic_next) {
             app.settings.clearSoundReady = false
+            ClearSoundKeeper.setEnabled(this, false)
             show()
         }
     }
 
     private fun showSteps() {
         options.text(R.string.clear_sound_intro)
+        showWifiWarning()
         options.action(R.string.clear_sound_step_developer, getString(R.string.clear_sound_step_developer_help), R.drawable.ic_next) {
             open(Settings.ACTION_DEVICE_INFO_SETTINGS)
         }
@@ -67,6 +75,28 @@ class ClearSoundActivity : BaseActivity() {
         }
         val help = if (ClearSoundSetup.running) R.string.clear_sound_pairing else R.string.clear_sound_step_pair_help
         options.action(R.string.clear_sound_step_pair, getString(help), R.drawable.ic_next, ::pair)
+    }
+
+    private fun showWifiWarning() {
+        if (ClearSoundKeeper.isOnWifi(this)) return
+        options.action(R.string.clear_sound_no_wifi, getString(R.string.clear_sound_no_wifi_help), R.drawable.ic_next) {
+            open(Settings.ACTION_WIFI_SETTINGS)
+        }
+    }
+
+    /** The switch moves when the change has really happened. */
+    private fun setKeep(on: Boolean): Boolean {
+        if (switching) return false
+        switching = true
+        show()
+        ClearSoundKeeper.setEnabled(this, on) { problem ->
+            switching = false
+            if (problem != null) {
+                Toast.makeText(this, getString(R.string.clear_sound_keep_failed, problem), Toast.LENGTH_LONG).show()
+            }
+            show()
+        }
+        return false
     }
 
     private fun pair() {
@@ -87,6 +117,7 @@ class ClearSoundActivity : BaseActivity() {
             val problem = ClearSound.check(applicationContext)
             runOnUiThread {
                 checking = false
+                if (problem == null) Notifications(this).withdrawClearSoundOff()
                 checked = if (problem == null) getString(R.string.clear_sound_works) else getString(R.string.clear_sound_failed, problem)
                 show()
             }

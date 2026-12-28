@@ -57,6 +57,21 @@ class Notifications(private val context: Context) {
             .build(),
     )
 
+    /** Clear sound stopped, usually because the phone was restarted. */
+    fun clearSoundOff(help: Int) = manager.notify(
+        ID_CLEAR_SOUND_OFF,
+        builder(CHANNEL_ALERTS, R.drawable.ic_notify_call)
+            .setContentTitle(context.getString(R.string.clear_sound_off))
+            .setContentText(context.getString(help))
+            .setStyle(Notification.BigTextStyle().bigText(context.getString(help)))
+            .setContentIntent(openClearSound())
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .build(),
+    )
+
+    fun withdrawClearSoundOff() = manager.cancel(ID_CLEAR_SOUND_OFF)
+
     /** Tapping it opens the app, which offers the update. */
     fun updateAvailable(version: String) = manager.notify(
         ID_UPDATE,
@@ -93,16 +108,16 @@ class Notifications(private val context: Context) {
             .setContentTitle(context.getString(title))
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    context, 1, Intent(context, ClearSoundActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
+            .setContentIntent(openClearSound())
             // On its own, because Android folds grouped notifications and hides their buttons.
             .setGroup(CHANNEL_SETUP)
             .setAutoCancel(true)
             .apply(extra)
             .build(),
+    )
+
+    private fun openClearSound() = PendingIntent.getActivity(
+        context, 1, Intent(context, ClearSoundActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
     )
 
     private fun builder(channel: String, icon: Int) = Notification.Builder(context, channel)
@@ -128,6 +143,7 @@ class Notifications(private val context: Context) {
         private const val ID_ALERT = 3
         private const val ID_SETUP = 4
         private const val ID_UPDATE = 5
+        private const val ID_CLEAR_SOUND_OFF = 6
         private const val CHANNEL_CALLS = "calls"
         private const val CHANNEL_ALERTS = "alerts"
         private const val CHANNEL_SETUP = "setup"

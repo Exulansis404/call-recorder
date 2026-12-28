@@ -39,6 +39,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("clear_sound_ready", false)
         set(value) = prefs.edit().putBoolean("clear_sound_ready", value).apply()
 
+    /** Clear sound also works on mobile data, and comes back by itself after a restart. */
+    var keepClearSound: Boolean
+        get() = prefs.getBoolean("keep_clear_sound", false)
+        set(value) = prefs.edit().putBoolean("keep_clear_sound", value).apply()
+
     /** 0 keeps recordings forever. */
     var autoDeleteDays: Int
         get() = prefs.getInt("auto_delete_days", 0)

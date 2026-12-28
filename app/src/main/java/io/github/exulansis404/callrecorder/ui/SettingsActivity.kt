@@ -13,6 +13,7 @@ import android.widget.Toast
 import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.adb.ClearSound
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
@@ -98,7 +99,11 @@ class SettingsActivity : BaseActivity() {
         } else {
             options.switch(R.string.clear_sound, text, settings.clearSound) { on ->
                 settings.clearSound = on
-                if (on) startActivity(Intent(this, ClearSoundActivity::class.java))
+                if (on) {
+                    startActivity(Intent(this, ClearSoundActivity::class.java))
+                } else if (settings.keepClearSound) {
+                    ClearSoundKeeper.setEnabled(this, false)
+                }
                 true
             }
             options.action(R.string.clear_sound_setup, getString(R.string.clear_sound_setup_help), R.drawable.ic_next) {

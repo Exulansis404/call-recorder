@@ -3,6 +3,7 @@ package io.github.exulansis404.callrecorder.adb
 import android.content.Context
 import android.os.Build
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
+import io.github.muntashirakon.adb.AdbStream
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.File
@@ -57,6 +58,19 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
         // The answer is false when another thread has connected in the meantime.
         connect(LOOPBACK, port)
         if (!isConnected) throw IOException("The phone did not accept the connection")
+    }
+
+    /** Runs a command as Android's shell user. */
+    fun openShell(context: Context, command: String): AdbStream {
+        connectToThisPhone(context)
+        return try {
+            openStream(command)
+        } catch (_: IOException) {
+            // The connection was left over from before Wireless debugging was switched off.
+            disconnect()
+            connectToThisPhone(context)
+            openStream(command)
+        }
     }
 
     private fun generate(): Pair<PrivateKey, X509Certificate> {
