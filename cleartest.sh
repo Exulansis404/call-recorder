@@ -5,7 +5,7 @@ shot(){ sleep 2; adb exec-out screencap -p > shots/$API-$1.png; }
 tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; XY=$(python3 - "$1" <<'P'
 import re,sys
 for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
-    if sys.argv[1].lower() in re.search(r'text="([^"]*)"',n)[1].lower() and (('·' in sys.argv[1]) or 'text="%s"'%sys.argv[1].lower() in n.lower()):
+    if sys.argv[1].lower() in (re.search(r'text="([^"]*)"',n) or [0,""])[1].lower() and (('·' in sys.argv[1]) or 'text="%s"'%sys.argv[1].lower() in n.lower()):
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 ); say "tap '$1' -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; sleep 2; }
@@ -32,10 +32,10 @@ settings_screen(){ adb shell am start -a android.settings.ADB_WIFI_SETTINGS >/de
 dumpui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; }
 adb shell svc wifi enable; adb shell settings put global development_settings_enabled 1; sleep 4
 say "wifi: $(adb shell dumpsys wifi | grep -m1 -oE 'mWifiInfo SSID: [^,]*')"
-adb shell settings put global adb_wifi_enabled 1; sleep 3; shot c1allow; tap "Allow"; tap "ALLOW"; sleep 2
+adb shell settings put global adb_wifi_enabled 1; sleep 3; shot c1allow; case $API in 31) A=1435;C=1269;; 34) A=1497;C=1334;; *) A=1466;C=1300;; esac; adb shell input tap 147 $C; sleep 1; adb shell input tap 891 $A; sleep 3
 say "wireless debugging: $(adb shell settings get global adb_wifi_enabled) port $(adb shell getprop service.adb.tls.port)"
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot c2steps
-tap "3. Pair with a code"; sleep 3; shot c3wireless
+tap "3. Pair with a code"; sleep 3; shot c3wireless; tap "Wireless debugging"; sleep 3
 tap "Pair device with pairing code"; sleep 5; shot c4code; dumpui
 CODE=$(python3 -c "
 import re
