@@ -79,6 +79,14 @@ const actions = {
     await db.prepare(`UPDATE users SET blocked = ? WHERE id = ?`).bind(data.on ? 1 : 0, user.id).run();
     await log(db, user.id, data.on ? "Was blocked" : "Was unblocked");
   },
+  /** Removes everything about a customer. The phone's trial stays used. */
+  async remove(db, data) {
+    const user = await findUser(db, data.user);
+    await db.batch([
+      ...["sessions", "logins", "payments", "reports", "history"].map((table) => db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(user.id)),
+      db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
+    ]);
+  },
   async payment(db, data) {
     const payment = await db.prepare(
       `UPDATE payments SET status = ?, decided = ? WHERE id = ? AND status = 'waiting' RETURNING *`,

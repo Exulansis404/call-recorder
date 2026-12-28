@@ -178,3 +178,10 @@ test("blocking, reports, prices and unknown requests", async () => {
   assert.equal((await call("GET", "constructor")).status, 404);
   assert.equal(JSON.stringify((await call("GET", "admin", { cookie: adminCookie })).body).includes("signing_key"), false);
 });
+
+test("deleting a customer removes their data and signs them out", async () => {
+  const me = await signIn("gone");
+  await admin({ action: "remove", user: Number(me.account.number.slice(3)) - 1000 });
+  assert.equal((await call("POST", "account", { token: me.token })).status, 401);
+  assert.equal(JSON.stringify((await call("GET", "admin", { cookie: adminCookie })).body).includes("gone@example.com"), false);
+});
