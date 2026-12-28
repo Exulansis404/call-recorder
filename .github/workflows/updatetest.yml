@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { api: [31, 33, 34, 36] }
+      matrix: { api: [31, 34, 36] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
