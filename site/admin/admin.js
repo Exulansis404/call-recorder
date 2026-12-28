@@ -106,7 +106,8 @@ function customerCard(user) {
       paid && button("Take back", () => askSure("Take back this subscription?", `${user.name} loses the remaining time.`, "Take back", "takeBack", { user: user.id }, "Taken back")),
       user.blocked
         ? button("Unblock", () => send("block", { user: user.id, on: false }, "Unblocked"))
-        : button("Block", () => askSure(`Block ${user.name}?`, "Recording stops until you unblock them.", "Block", "block", { user: user.id, on: true }, "Blocked"), "bad")));
+        : button("Block", () => askSure(`Block ${user.name}?`, "Recording stops until you unblock them.", "Block", "block", { user: user.id, on: true }, "Blocked"), "bad"),
+      button("Delete", () => askSure(`Delete ${user.name}'s account?`, "Their details, plan, payments and reports are removed. This cannot be undone.", "Delete for good", "remove", { user: user.id }, "Deleted"), "bad")));
 }
 
 const views = {

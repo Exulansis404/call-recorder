@@ -26,6 +26,14 @@ class AccountActivity : BaseActivity() {
         get() = app.account
     private val refreshScreen = { show() }
 
+    /** Shows an approval as soon as it is given, without a tap. */
+    private val watchForApproval = object : Runnable {
+        override fun run() {
+            if (account.state == "approval" || account.payment == "waiting") account.refreshIfOlderThan(RECENT_MS)
+            window.decorView.postDelayed(this, WATCH_MS)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_options)
@@ -43,12 +51,14 @@ class AccountActivity : BaseActivity() {
         super.onStart()
         account.changes.add(refreshScreen)
         account.refreshIfOlderThan(RECENT_MS)
+        window.decorView.postDelayed(watchForApproval, WATCH_MS)
         show()
     }
 
     override fun onStop() {
         super.onStop()
         account.changes.remove(refreshScreen)
+        window.decorView.removeCallbacks(watchForApproval)
     }
 
     private fun show() {
@@ -218,5 +228,6 @@ class AccountActivity : BaseActivity() {
 
     private companion object {
         const val RECENT_MS = 10_000L
+        const val WATCH_MS = 15_000L
     }
 }

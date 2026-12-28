@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CallShed — Call recorder for Android</title>
-<meta name="description" content="CallShed records phone calls and messaging-app calls on Android. No root, no ads, no account. Recordings stay on your phone." />
+<meta name="description" content="CallShed records phone calls and messaging-app calls on Android. No root, no ads. Recordings stay on your phone." />
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -182,13 +182,13 @@
     <div>
       <span class="tag">Android call recorder</span>
       <h1>Every call, kept on your phone.</h1>
-      <p class="lead">Record phone calls and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber. No root, no ads, no account — and nothing ever leaves your phone.</p>
+      <p class="lead">Record phone calls and calls in WhatsApp, Messenger, Instagram, Telegram, Signal, imo and Viber. No root, no ads, and your recordings never leave your phone.</p>
       <div class="cta">
         <a class="btn" href="https://github.com/Exulansis404/call-recorder/releases/latest/download/CallShed.apk" id="dl">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-5.7 1.4-1.4L12 13.6V3zM5 19h14v2H5z"/></svg>
           Download for Android
         </a>
-        <a class="btn ghost" href="https://github.com/Exulansis404/call-recorder">View on GitHub</a>
+        <a class="btn ghost" href="#install">How to install</a>
       </div>
       <div class="meta">Android 8.0 and newer · about 5 MB</div>
     </div>
@@ -228,9 +228,8 @@
 <div class="strip"><div class="wrap">
   <span><span class="dot"></span><b>No root</b></span>
   <span><span class="dot"></span><b>No ads</b></span>
-  <span><span class="dot"></span><b>No account</b></span>
   <span><span class="dot"></span><b>Works offline</b></span>
-  <span><span class="dot"></span><b>Open source</b></span>
+  <span><span class="dot"></span><b>English and Bangla</b></span>
 </div></div>
 
 <section id="features">
@@ -282,8 +281,8 @@
 
 <section id="setup" style="padding-top:20px">
   <div class="wrap">
-    <div class="shead"><span class="tag">First-time setup</span><h2>Three steps, then it just works.</h2>
-      <p>Open CallShed and follow the setup screen. It takes about a minute.</p></div>
+    <div class="shead"><span class="tag">First-time setup</span><h2>Sign in, then three quick steps.</h2>
+      <p>Open CallShed, sign in with Google, and follow the setup screen. It takes about a minute.</p></div>
     <div class="steps">
       <div class="step"><h3>Allow permissions</h3><p>Microphone to record. Phone, call log and contacts so recordings show who you talked to.</p></div>
       <div class="step"><h3>Turn on the service</h3><p>Open CallShed in the list and switch it on. Android only gives call sound to this kind of service.</p></div>
@@ -335,7 +334,8 @@
     <details><summary>The other person sounds faint or silent</summary><div class="body"><p>Turn on the <b>speaker</b> during the call — that's the biggest fix. For the clearest result without the speaker, set up <b>Clear sound</b>. You can also run <b>Settings → Test my phone</b> during a call and CallShed will pick the best audio source for your phone.</p></div></details>
     <details><summary>A call wasn't recorded</summary><div class="body"><p>Check that the CallShed service is still on (Settings → Setup), and that the app's battery use is set to <b>Unrestricted</b>. For messaging apps, make sure that app is switched on under <b>Record automatically</b>.</p></div></details>
     <details><summary>Where are my recordings stored?</summary><div class="body"><p>Inside the app, on your phone only. They're never uploaded. You can play, share, or save a copy to your Files from the player screen.</p></div></details>
-    <details><summary>Does CallShed use the internet?</summary><div class="body"><p>It never uploads a recording. It contacts GitHub only to check for a new version of the app, and the optional Clear sound mode connects to your phone's own Wireless debugging over the loopback address (127.0.0.1). It does nothing else online.</p></div></details>
+    <details><summary>Does CallShed use the internet?</summary><div class="body"><p>It never uploads a recording. It goes online to check your account and to look for a new version of the app. The optional Clear sound mode only connects to your own phone. See the <a href="/privacy" style="color:var(--accent)">privacy policy</a>.</p></div></details>
+    <details><summary>Why do I need to sign in?</summary><div class="body"><p>CallShed is being tested, and recording is unlocked for approved testers. Sign in with Google in the app, and recording starts by itself once you're approved. An account works on one phone at a time.</p></div></details>
     <details><summary>How do I update to a new version?</summary><div class="body"><p>Download the latest APK from this page and open it — it installs over the old one and keeps your recordings and settings.</p></div></details>
     <details><summary>Is recording calls legal?</summary><div class="body"><p>It depends where you are. Some places let you record your own calls freely; others require that everyone on the call agrees. CallShed doesn't tell the other person anything — please check the rules where you live and use it responsibly.</p></div></details>
   </div>
@@ -345,7 +345,7 @@
   <div class="wrap">
     <div class="cta-band">
       <h2>Ready to record?</h2>
-      <p>Free, open source, and yours to keep.</p>
+      <p>Now in testing. Sign in with Google and ask for access.</p>
       <a class="btn" href="https://github.com/Exulansis404/call-recorder/releases/latest/download/CallShed.apk">Download CallShed</a>
       <p style="margin-top:16px;font-size:14px">Android 8.0+ · about 5 MB</p>
     </div>
@@ -354,8 +354,8 @@
 
 <footer>
   <div class="wrap">
-    <span>CallShed — a free, open-source call recorder for Android.</span>
-    <span><a href="https://github.com/Exulansis404/call-recorder">GitHub</a> · <a href="#top">Back to top</a> · © <span id="yr"></span></span>
+    <span>CallShed — a call recorder for Android.</span>
+    <span><a href="/privacy">Privacy</a> · <a href="#top">Back to top</a> · © <span id="yr"></span></span>
   </div>
 </footer>
 
