@@ -8,6 +8,7 @@ import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.File
+import java.io.IOException
 import java.math.BigInteger
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
@@ -51,6 +52,16 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
 
     override fun getDeviceName(): String = "CallShed"
 
+    /** Connects to this phone's Wireless debugging. Fails if it is off or CallShed is not paired. */
+    fun connectToThisPhone(context: Context) {
+        if (isConnected) return
+        val port = AdbDiscovery.findPort(context, AdbDiscovery.CONNECT, CONNECT_TIMEOUT_MS)
+            ?: throw IOException("Wireless debugging is off")
+        // The answer is false when another thread has connected in the meantime.
+        connect(LOOPBACK, port)
+        if (!isConnected) throw IOException("The phone did not accept the connection")
+    }
+
     private fun generate(): Pair<PrivateKey, X509Certificate> {
         val generator = KeyPairGenerator.getInstance("RSA")
         generator.initialize(2048, SecureRandom.getInstance("SHA1PRNG"))
@@ -70,6 +81,9 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
     }
 
     companion object {
+        const val LOOPBACK = "127.0.0.1"
+        private const val CONNECT_TIMEOUT_MS = 10_000L
+
         @Volatile
         private var instance: AdbManager? = null
 

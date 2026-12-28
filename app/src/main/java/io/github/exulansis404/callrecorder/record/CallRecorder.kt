@@ -7,6 +7,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import io.github.exulansis404.callrecorder.Notifications
+import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.call.Call
 import io.github.exulansis404.callrecorder.data.CallSource
@@ -151,7 +153,10 @@ class CallRecorder(private val context: Context) {
 
     private fun onClearSoundOpened(recording: Active, internet: Boolean, opened: AdbShellSource?) {
         when {
-            opened == null -> Log.w(TAG, "Clear sound did not open the call audio")
+            opened == null -> {
+                Log.w(TAG, "Clear sound did not open the call audio")
+                Notifications(context).alert(R.string.clear_sound_missed, R.string.clear_sound_missed_help)
+            }
             active !== recording || recording.test != null -> opened.close()
             else -> {
                 Log.i(TAG, "Switching to Clear sound, internet call: $internet")

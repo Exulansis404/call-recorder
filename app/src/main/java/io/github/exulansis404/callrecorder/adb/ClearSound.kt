@@ -6,6 +6,10 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import io.github.exulansis404.callrecorder.app
+import io.github.exulansis404.callrecorder.record.SAMPLE_RATE
+import java.io.IOException
+import java.util.Timer
+import kotlin.concurrent.schedule
 
 /**
  * The optional "Clear sound" mode. It records both sides of a call directly, through a connection
@@ -16,8 +20,6 @@ class ClearSound(context: Context) {
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
 
-    @Volatile
-    private var connected = false
     private var source: AdbShellSource? = null
 
     /** The user turned the mode on and has paired the phone at least once before. */
@@ -27,29 +29,15 @@ class ClearSound(context: Context) {
     /** Opens the call audio off the main thread and returns the source on the main thread, or null. */
     fun open(internet: Boolean, onResult: (AdbShellSource?) -> Unit) {
         Thread {
-            val opened = runCatching { openBlocking(internet) }
-                .onFailure { Log.w(TAG, "Clear sound unavailable: $it"); connected = false }
+            val opened = runCatching { openAudio(appContext, internet) }
+                .onFailure { Log.w(TAG, "Clear sound unavailable: $it") }
                 .getOrNull()
-            main.post { onResult(opened) }
+            main.post {
+                source = opened
+                onResult(opened)
+            }
         }.start()
     }
-
-    private fun openBlocking(internet: Boolean): AdbShellSource {
-        val manager = AdbManager.get(appContext)
-        if (!connected) {
-            connected = manager.connectTls(appContext, CONNECT_TIMEOUT_MS)
-            check(connected) { "could not connect to Wireless debugging" }
-        }
-        val apk = appContext.applicationInfo.sourceDir
-        val mode = if (internet) "internet" else "phone"
-        val command = "shell:export CLASSPATH=$apk; exec app_process /system/bin " +
-            "--nice-name=callshed_capture io.github.exulansis404.callrecorder.capture.CaptureMain $mode 2>/dev/null"
-        val opened = AdbShellSource(manager.openStream(command))
-        source = opened
-        return opened
-    }
-
-    fun hearsOtherSide(): Boolean = source?.heardOtherSide ?: false
 
     fun close() {
         runCatching { source?.close() }
@@ -58,25 +46,45 @@ class ClearSound(context: Context) {
 
     companion object {
         private const val TAG = "CallRecorder"
-        private const val CONNECT_TIMEOUT_MS = 10_000L
+        private const val CHECK_TIMEOUT_MS = 8_000L
 
         /** Wireless debugging pairing needs Android 11. */
         val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-        /**
-         * Pairs the phone with the code it shows, then connects once so Android asks the user to
-         * allow it. Runs on a background thread. Returns null on success, or a short reason.
-         */
-        fun pairAndConnect(context: Context, pairingPort: Int, code: String): String? {
+        private fun openAudio(context: Context, internet: Boolean): AdbShellSource {
             val manager = AdbManager.get(context)
-            return try {
-                if (!manager.pair("127.0.0.1", pairingPort, code)) return "pairing was refused"
-                if (!manager.connectTls(context, CONNECT_TIMEOUT_MS)) return "could not connect after pairing"
-                context.app.settings.clearSoundReady = true
-                null
-            } catch (e: Exception) {
-                e.message ?: e.toString()
+            manager.connectToThisPhone(context)
+            val command = "shell:export CLASSPATH=${context.applicationInfo.sourceDir}; exec app_process /system/bin " +
+                "--nice-name=callshed_capture io.github.exulansis404.callrecorder.capture.CaptureMain " +
+                "${if (internet) "internet" else "phone"} 2>/dev/null"
+            val stream = try {
+                manager.openStream(command)
+            } catch (_: IOException) {
+                // The connection was left over from before Wireless debugging was switched off.
+                manager.disconnect()
+                manager.connectToThisPhone(context)
+                manager.openStream(command)
             }
+            return AdbShellSource(stream)
+        }
+
+        /** Connects and starts recording for a moment. Returns null if it works, or what went wrong. */
+        fun check(context: Context): String? = try {
+            val audio = openAudio(context, internet = true)
+            val timeout = Timer().apply { schedule(CHECK_TIMEOUT_MS) { audio.close() } }
+            val works = audio.read(ShortArray(SAMPLE_RATE / 50)) > 0
+            timeout.cancel()
+            audio.close()
+            if (works) null else "this phone does not share the sound of calls"
+        } catch (e: Exception) {
+            e.message ?: e.toString()
+        }
+
+        /** Pairs with the code the phone shows. Returns null on success, or what went wrong. */
+        fun pair(context: Context, port: Int, code: String): String? = try {
+            if (AdbManager.get(context).pair(AdbManager.LOOPBACK, port, code)) null else "the code was not accepted"
+        } catch (e: Exception) {
+            e.message ?: e.toString()
         }
     }
 }
