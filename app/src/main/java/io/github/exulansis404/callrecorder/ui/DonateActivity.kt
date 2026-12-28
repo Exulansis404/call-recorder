@@ -30,7 +30,7 @@ class DonateActivity : BaseActivity() {
         setTitle(R.string.support)
         val box = findViewById<LinearLayout>(R.id.options).apply { setPadding(dp(20), dp(8), dp(20), dp(24)) }
 
-        box.addView(center(TextView(this).apply { text = "♥"; textSize = 32f; setTextColor(getColor(R.color.accent)) }))
+        box.addView(center(TextView(this).apply { text = "♥"; textSize = 32f; setTextColor(themeColor(R.attr.accent)) }))
         box.addView(heading(getString(R.string.support)))
         box.addView(paragraph(getString(R.string.support_intro)))
 
@@ -75,11 +75,11 @@ class DonateActivity : BaseActivity() {
             setPadding(dp(14), 0, dp(10), 0)
             layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
         }
-        text.addView(TextView(this).apply { this.text = name; textSize = 16f; setTextColor(getColor(R.color.ink)) })
+        text.addView(TextView(this).apply { this.text = name; textSize = 16f; setTextColor(themeColor(R.attr.ink)) })
         text.addView(TextView(this).apply {
             this.text = if (enabled) "$label  ·  $value" else label
             textSize = 13f
-            setTextColor(getColor(R.color.ink_soft))
+            setTextColor(themeColor(R.attr.ink_soft))
         })
         row.addView(text)
         if (enabled) {
@@ -93,7 +93,7 @@ class DonateActivity : BaseActivity() {
             row.addView(TextView(this).apply {
                 setText(R.string.coming_soon)
                 textSize = 11f
-                setTextColor(getColor(R.color.ink_soft))
+                setTextColor(themeColor(R.attr.ink_soft))
                 background = getDrawable(R.drawable.bg_chip)
                 setPadding(dp(10), dp(4), dp(10), dp(4))
             })
@@ -129,7 +129,7 @@ class DonateActivity : BaseActivity() {
         this.text = text
         textSize = 26f
         gravity = Gravity.CENTER
-        setTextColor(getColor(R.color.ink))
+        setTextColor(themeColor(R.attr.ink))
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) }
     }
@@ -139,7 +139,7 @@ class DonateActivity : BaseActivity() {
         textSize = 14f
         gravity = Gravity.CENTER
         setLineSpacing(0f, 1.2f)
-        setTextColor(getColor(R.color.ink_soft))
+        setTextColor(themeColor(R.attr.ink_soft))
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }
     }
 }

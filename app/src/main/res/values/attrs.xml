@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours that change with the chosen colour theme. -->
+<resources>
+    <attr name="canvas" format="color" />
+    <attr name="surface" format="color" />
+    <attr name="ink" format="color" />
+    <attr name="ink_soft" format="color" />
+    <attr name="accent" format="color" />
+    <attr name="accent_soft" format="color" />
+    <attr name="fill_start" format="color" />
+    <attr name="fill_end" format="color" />
+    <attr name="ripple" format="color" />
+</resources>

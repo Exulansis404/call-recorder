@@ -124,6 +124,14 @@ class SettingsActivity : BaseActivity() {
 
     private fun showAppOptions() {
         options.section(R.string.section_app)
+        val palettes = Palette.entries
+        val palette = Palette.of(settings.palette)
+        options.action(R.string.color_theme, getString(palette.label)) {
+            choose(R.string.color_theme, palettes.map { getString(it.label) }, palettes.indexOf(palette)) {
+                settings.palette = palettes[it].id
+                recreate()
+            }
+        }
         options.action(R.string.appearance, getString(appearanceName(settings.themeMode))) {
             val modes = listOf(Settings.THEME_SYSTEM, Settings.THEME_LIGHT, Settings.THEME_DARK)
             AlertDialog.Builder(this)

@@ -9,8 +9,13 @@ class Settings(context: Context) {
 
     /** Appearance: [THEME_SYSTEM], [THEME_LIGHT] or [THEME_DARK]. */
     var themeMode: Int
-        get() = prefs.getInt("theme_mode", THEME_SYSTEM)
+        get() = prefs.getInt("theme_mode", THEME_DARK)
         set(value) = prefs.edit().putInt("theme_mode", value).apply()
+
+    /** The id of the chosen colour theme. */
+    var palette: String
+        get() = prefs.getString("palette", null).orEmpty()
+        set(value) = prefs.edit().putString("palette", value).apply()
 
     var speakerReminder: Boolean
         get() = prefs.getBoolean("speaker_reminder", true)
@@ -77,6 +82,6 @@ class Settings(context: Context) {
 
         /** Reads the stored appearance without building a full [Settings]; used before the UI exists. */
         fun themeMode(context: Context): Int =
-            context.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("theme_mode", THEME_SYSTEM)
+            context.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("theme_mode", THEME_DARK)
     }
 }

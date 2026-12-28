@@ -81,8 +81,8 @@
         android:inputType="text"
         android:maxLines="1"
         android:paddingHorizontal="16dp"
-        android:textColor="@color/ink"
-        android:textColorHint="@color/ink_soft"
+        android:textColor="?attr/ink"
+        android:textColorHint="?attr/ink_soft"
         android:textSize="16sp" />
 
     <HorizontalScrollView

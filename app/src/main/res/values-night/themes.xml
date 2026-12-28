@@ -2,14 +2,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:colorControlHighlight">@color/ripple</item>
-        <item name="android:colorBackgroundFloating">@color/surface</item>
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:navigationBarColor">@color/background</item>
-        <item name="android:textColorPrimary">@color/ink</item>
-        <item name="android:textColorSecondary">@color/ink_soft</item>
+        <item name="canvas">@color/neon_canvas</item>
+        <item name="surface">@color/neon_surface</item>
+        <item name="ink">@color/neon_ink</item>
+        <item name="ink_soft">@color/neon_ink_soft</item>
+        <item name="accent">@color/neon_accent</item>
+        <item name="accent_soft">@color/neon_accent_soft</item>
+        <item name="fill_start">@color/neon_fill_start</item>
+        <item name="fill_end">@color/neon_fill_end</item>
+        <item name="ripple">@color/neon_ripple</item>
+
+        <item name="android:colorAccent">?attr/accent</item>
+        <item name="android:colorControlHighlight">?attr/ripple</item>
+        <item name="android:colorBackgroundFloating">?attr/surface</item>
+        <item name="android:windowBackground">?attr/canvas</item>
+        <item name="android:statusBarColor">?attr/canvas</item>
+        <item name="android:navigationBarColor">?attr/canvas</item>
+        <item name="android:textColorPrimary">?attr/ink</item>
+        <item name="android:textColorSecondary">?attr/ink_soft</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>

@@ -123,8 +123,8 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:minHeight="96dp"
                 android:padding="20dp"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/ink_soft"
+                android:textColor="?attr/ink"
+                android:textColorHint="?attr/ink_soft"
                 android:textSize="16sp" />
         </LinearLayout>
     </ScrollView>

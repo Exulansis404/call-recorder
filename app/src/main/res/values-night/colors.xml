@@ -1,13 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0E1514</color>
-    <color name="surface">#1A2422</color>
-    <color name="ink">#E8EFED</color>
-    <color name="ink_soft">#9DAEA9</color>
-    <color name="accent">#7BCDBF</color>
-    <color name="accent_soft">#24413C</color>
-    <color name="on_accent">#07302A</color>
-    <color name="record">#FF7A62</color>
+    <color name="record">#FF6470</color>
     <color name="star">#F2BE4B</color>
-    <color name="ripple">#337BCDBF</color>
+
+    <!-- Neon -->
+    <color name="neon_canvas">#050818</color>
+    <color name="neon_surface">#10163A</color>
+    <color name="neon_ink">#EEF1FF</color>
+    <color name="neon_ink_soft">#A5AED4</color>
+    <color name="neon_accent">#6CAEFF</color>
+    <color name="neon_accent_soft">#1B2559</color>
+    <color name="neon_fill_start">#1F5FF0</color>
+    <color name="neon_fill_end">#A31FE8</color>
+    <color name="neon_ripple">#336CAEFF</color>
+
+    <!-- Teal -->
+    <color name="teal_canvas">#0E1514</color>
+    <color name="teal_surface">#1A2422</color>
+    <color name="teal_ink">#E8EFED</color>
+    <color name="teal_ink_soft">#9DAEA9</color>
+    <color name="teal_accent">#7BCDBF</color>
+    <color name="teal_accent_soft">#24413C</color>
+    <color name="teal_fill_start">#17685E</color>
+    <color name="teal_fill_end">#1D7A6E</color>
+    <color name="teal_ripple">#337BCDBF</color>
+
+    <!-- Sunset -->
+    <color name="sunset_canvas">#170B0C</color>
+    <color name="sunset_surface">#2A1618</color>
+    <color name="sunset_ink">#FFF0EB</color>
+    <color name="sunset_ink_soft">#D3AFA8</color>
+    <color name="sunset_accent">#FF9A76</color>
+    <color name="sunset_accent_soft">#4A241F</color>
+    <color name="sunset_fill_start">#C23B12</color>
+    <color name="sunset_fill_end">#C2185B</color>
+    <color name="sunset_ripple">#33FF9A76</color>
+
+    <!-- Forest -->
+    <color name="forest_canvas">#0C130A</color>
+    <color name="forest_surface">#182315</color>
+    <color name="forest_ink">#ECF4E7</color>
+    <color name="forest_ink_soft">#A6B79C</color>
+    <color name="forest_accent">#92D27A</color>
+    <color name="forest_accent_soft">#2A4023</color>
+    <color name="forest_fill_start">#2F6B1F</color>
+    <color name="forest_fill_end">#1E7A52</color>
+    <color name="forest_ripple">#3392D27A</color>
+
+    <!-- Rose -->
+    <color name="rose_canvas">#170911</color>
+    <color name="rose_surface">#2A1320</color>
+    <color name="rose_ink">#FFEDF4</color>
+    <color name="rose_ink_soft">#D3A9BC</color>
+    <color name="rose_accent">#FF8DB8</color>
+    <color name="rose_accent_soft">#4A1D33</color>
+    <color name="rose_fill_start">#C2185B</color>
+    <color name="rose_fill_end">#8E24AA</color>
+    <color name="rose_ripple">#33FF8DB8</color>
+
+    <!-- Pure black -->
+    <color name="black_canvas">#000000</color>
+    <color name="black_surface">#141416</color>
+    <color name="black_ink">#F5F5F7</color>
+    <color name="black_ink_soft">#A8A8B0</color>
+    <color name="black_accent">#D6D6DC</color>
+    <color name="black_accent_soft">#2A2A2E</color>
+    <color name="black_fill_start">#3A3A40</color>
+    <color name="black_fill_end">#4A4A52</color>
+    <color name="black_ripple">#33D6D6DC</color>
 </resources>

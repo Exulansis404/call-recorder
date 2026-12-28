@@ -65,6 +65,13 @@
     <string name="section_quality">শব্দের মান</string>
     <string name="section_storage">স্টোরেজ ও গোপনীয়তা</string>
     <string name="section_app">অ্যাপ</string>
+    <string name="color_theme">রঙের থিম</string>
+    <string name="palette_neon">নিয়ন</string>
+    <string name="palette_teal">টিল</string>
+    <string name="palette_sunset">সূর্যাস্ত</string>
+    <string name="palette_forest">অরণ্য</string>
+    <string name="palette_rose">গোলাপি</string>
+    <string name="palette_black">কালো</string>
     <string name="appearance">চেহারা</string>
     <string name="appearance_system">সিস্টেম ডিফল্ট</string>
     <string name="appearance_light">লাইট</string>

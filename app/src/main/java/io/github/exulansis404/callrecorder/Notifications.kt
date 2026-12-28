@@ -21,7 +21,7 @@ class Notifications(private val context: Context) {
     }
 
     /** Shown during every recording, so it is always clear that one is running. */
-    fun recording(startedAt: Long): Notification = builder(CHANNEL_CALLS, R.drawable.ic_record)
+    fun recording(startedAt: Long): Notification = builder(CHANNEL_CALLS, R.drawable.ic_notify_record)
         .setContentTitle(context.getString(R.string.recording_call))
         .setWhen(startedAt)
         .setUsesChronometer(true)
@@ -32,7 +32,7 @@ class Notifications(private val context: Context) {
     /** Offers to record a call that is not recorded automatically. */
     fun offerRecording() = manager.notify(
         ID_OFFER,
-        builder(CHANNEL_CALLS, R.drawable.ic_call)
+        builder(CHANNEL_CALLS, R.drawable.ic_notify_call)
             .setContentTitle(context.getString(R.string.call_not_recorded))
             .addAction(action(R.string.record_now, RecorderService.ACTION_RECORD))
             .build(),
@@ -42,7 +42,7 @@ class Notifications(private val context: Context) {
 
     fun alert(title: Int, text: Int) = manager.notify(
         ID_ALERT,
-        builder(CHANNEL_ALERTS, R.drawable.ic_call)
+        builder(CHANNEL_ALERTS, R.drawable.ic_notify_call)
             .setContentTitle(context.getString(title))
             .setContentText(context.getString(text))
             .setStyle(Notification.BigTextStyle().bigText(context.getString(text)))

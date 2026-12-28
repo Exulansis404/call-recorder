@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -18,6 +20,8 @@ import io.github.exulansis404.callrecorder.data.Settings
 /** Shared behaviour of all screens: space for the system bars, the back button and the app lock. */
 abstract class BaseActivity : Activity() {
     private lateinit var root: View
+    private lateinit var shownPalette: Palette
+    private var shownMode = Settings.THEME_SYSTEM
 
     /** Forces light or dark when the user has overridden the system appearance. */
     override fun attachBaseContext(newBase: Context) {
@@ -35,6 +39,16 @@ abstract class BaseActivity : Activity() {
         override.uiMode = (override.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
         super.attachBaseContext(newBase.createConfigurationContext(override))
     }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        shownPalette = Palette.of(app.settings.palette)
+        shownMode = app.settings.themeMode
+        setTheme(shownPalette.style)
+        super.onCreate(savedInstanceState)
+    }
+
+    /** A colour of the current theme, such as `R.attr.accent`. */
+    protected fun themeColor(attr: Int): Int = TypedValue().also { theme.resolveAttribute(attr, it, true) }.data
 
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
@@ -55,6 +69,8 @@ abstract class BaseActivity : Activity() {
     override fun onStart() {
         super.onStart()
         visibleScreens++
+        // Screens further back were drawn before the theme was changed in the settings.
+        if (shownPalette != Palette.of(app.settings.palette) || shownMode != app.settings.themeMode) recreate()
         val locked = app.settings.appLock && !unlocked
         root.visibility = if (locked) View.INVISIBLE else View.VISIBLE
         if (locked && !askingToUnlock) askToUnlock()

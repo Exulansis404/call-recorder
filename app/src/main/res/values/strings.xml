@@ -72,6 +72,13 @@
     <string name="section_quality">Sound quality</string>
     <string name="section_storage">Storage and privacy</string>
     <string name="section_app">App</string>
+    <string name="color_theme">Colour theme</string>
+    <string name="palette_neon">Neon</string>
+    <string name="palette_teal">Teal</string>
+    <string name="palette_sunset">Sunset</string>
+    <string name="palette_forest">Forest</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_black">Pure black</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_system">System default</string>
     <string name="appearance_light">Light</string>

@@ -1,32 +1,28 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-palette="neon">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CallShed — Call recorder for Android</title>
-<meta name="claude:search" content="CallShed is the download and documentation site for a free, open-source Android call recorder. Visitors download the app and read install, setup and troubleshooting help. It is a clean teal landing page with a phone mockup, feature cards, step-by-step guides and an FAQ. Also called the CallShed call recorder home page.">
 <meta name="description" content="CallShed records phone calls and messaging-app calls on Android. No root, no ads, no account. Recordings stay on your phone." />
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <style>
-  :root{
-    --accent:#17685e; --accent-2:#1f8a7c; --on-accent:#fff; --record:#d8432b;
-    --bg:#f3f6f5; --card:#ffffff; --ink:#132320; --muted:#5a6b67; --line:#e4ebe8;
-    --soft:#e2efec; --shadow:0 1px 2px rgba(10,40,35,.05),0 12px 30px -16px rgba(10,40,35,.18);
-  }
-  html[data-theme="dark"]{
-    --accent:#6fcebe; --accent-2:#8ad8c9; --on-accent:#06302a; --record:#ff7a62;
-    --bg:#0d1413; --card:#161f1d; --ink:#e9efed; --muted:#9bada8; --line:#243330;
-    --soft:#1d2d2a; --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.6);
-  }
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]){
-      --accent:#6fcebe; --accent-2:#8ad8c9; --on-accent:#06302a; --record:#ff7a62;
-      --bg:#0d1413; --card:#161f1d; --ink:#e9efed; --muted:#9bada8; --line:#243330;
-      --soft:#1d2d2a; --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.6);
-    }
-  }
+  :root{--on-accent:#fff;--record:#ff6470;--fill:linear-gradient(135deg,var(--fill-a),var(--fill-b));--shadow:0 14px 34px -20px rgba(0,0,0,.5)}
+  html[data-theme="light"]{--record:#d8232f}
+  html[data-palette="neon"][data-theme="dark"]{--accent:#6CAEFF;--fill-a:#1F5FF0;--fill-b:#A31FE8;--bg:#050818;--card:#10163A;--ink:#EEF1FF;--muted:#A5AED4;--soft:#1B2559;--line:rgba(255,255,255,.12)}
+  html[data-palette="neon"][data-theme="light"]{--accent:#2A55E5;--fill-a:#1F5FF0;--fill-b:#A31FE8;--bg:#F3F5FF;--card:#FFFFFF;--ink:#0D1230;--muted:#545B7D;--soft:#DFE6FF;--line:rgba(15,20,50,.12)}
+  html[data-palette="teal"][data-theme="dark"]{--accent:#7BCDBF;--fill-a:#17685E;--fill-b:#1D7A6E;--bg:#0E1514;--card:#1A2422;--ink:#E8EFED;--muted:#9DAEA9;--soft:#24413C;--line:rgba(255,255,255,.12)}
+  html[data-palette="teal"][data-theme="light"]{--accent:#17685E;--fill-a:#17685E;--fill-b:#17685E;--bg:#EFF3F1;--card:#FFFFFF;--ink:#14211F;--muted:#5B6B67;--soft:#D5E8E4;--line:rgba(15,20,50,.12)}
+  html[data-palette="sunset"][data-theme="dark"]{--accent:#FF9A76;--fill-a:#C23B12;--fill-b:#C2185B;--bg:#170B0C;--card:#2A1618;--ink:#FFF0EB;--muted:#D3AFA8;--soft:#4A241F;--line:rgba(255,255,255,.12)}
+  html[data-palette="sunset"][data-theme="light"]{--accent:#B83A14;--fill-a:#C23B12;--fill-b:#C2185B;--bg:#FFF5F0;--card:#FFFFFF;--ink:#2B1410;--muted:#755750;--soft:#FFE0D3;--line:rgba(15,20,50,.12)}
+  html[data-palette="forest"][data-theme="dark"]{--accent:#92D27A;--fill-a:#2F6B1F;--fill-b:#1E7A52;--bg:#0C130A;--card:#182315;--ink:#ECF4E7;--muted:#A6B79C;--soft:#2A4023;--line:rgba(255,255,255,.12)}
+  html[data-palette="forest"][data-theme="light"]{--accent:#2F6B1F;--fill-a:#2F6B1F;--fill-b:#1E7A52;--bg:#F2F7EE;--card:#FFFFFF;--ink:#16210F;--muted:#56654C;--soft:#DDEBD3;--line:rgba(15,20,50,.12)}
+  html[data-palette="rose"][data-theme="dark"]{--accent:#FF8DB8;--fill-a:#C2185B;--fill-b:#8E24AA;--bg:#170911;--card:#2A1320;--ink:#FFEDF4;--muted:#D3A9BC;--soft:#4A1D33;--line:rgba(255,255,255,.12)}
+  html[data-palette="rose"][data-theme="light"]{--accent:#B31458;--fill-a:#C2185B;--fill-b:#8E24AA;--bg:#FFF3F7;--card:#FFFFFF;--ink:#2C0F1C;--muted:#755363;--soft:#FFDBE8;--line:rgba(15,20,50,.12)}
+  html[data-palette="black"][data-theme="dark"]{--accent:#D6D6DC;--fill-a:#3A3A40;--fill-b:#4A4A52;--bg:#000000;--card:#141416;--ink:#F5F5F7;--muted:#A8A8B0;--soft:#2A2A2E;--line:rgba(255,255,255,.12)}
+  html[data-palette="black"][data-theme="light"]{--accent:#333338;--fill-a:#333338;--fill-b:#333338;--bg:#FFFFFF;--card:#F1F1F3;--ink:#111113;--muted:#5A5A61;--soft:#E2E2E6;--line:rgba(15,20,50,.12)}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
@@ -37,7 +33,7 @@
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
   .btn{
-    display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:var(--on-accent);
+    display:inline-flex;align-items:center;gap:9px;background:var(--fill);color:var(--on-accent);
     font-weight:600;padding:13px 22px;border-radius:999px;border:0;cursor:pointer;font-size:15px;
     transition:transform .15s ease,filter .15s ease;white-space:nowrap;
   }
@@ -58,6 +54,14 @@
   .icon-btn{background:var(--soft);border:0;color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
   .icon-btn svg{width:18px;height:18px}
   .menu-btn{display:none}
+  .theme-box{position:relative}
+  details.theme-box summary{padding:0;display:grid;place-items:center;justify-content:center}.theme-box summary::-webkit-details-marker,.theme-box summary::after{display:none!important;content:none}
+  details.theme-box{background:none;border:0;border-radius:0;margin:0;overflow:visible}
+  .theme-menu{position:absolute;right:0;top:46px;width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:4px;box-shadow:var(--shadow)}
+  .theme-menu button{display:flex;align-items:center;gap:10px;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;padding:6px 10px;cursor:pointer}
+  .theme-menu button:hover,.theme-menu button[aria-pressed="true"]{background:var(--soft)}
+  .theme-menu i{width:20px;height:20px;border-radius:50%}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.modes button{justify-content:center}
 
   /* hero */
   .hero{padding:70px 0 40px;position:relative;overflow:hidden}
@@ -102,7 +106,7 @@
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
   .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);position:relative}
   .step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:22px;width:30px;height:30px;
-    background:var(--accent);color:var(--on-accent);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+    background:var(--fill);color:var(--on-accent);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
   .step h3{margin:8px 0 6px;font-size:17px}
   .step p{margin:0;color:var(--muted);font-size:15px}
   .note{background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--ink);font-size:14.5px;margin-top:14px}
@@ -126,10 +130,10 @@
   details .body p{margin:0 0 10px}
   details .body b{color:var(--ink)}
 
-  .cta-band{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border-radius:24px;padding:46px 34px;text-align:center}
+  .cta-band{background:var(--fill);color:var(--on-accent);border-radius:24px;padding:46px 34px;text-align:center}
   .cta-band h2{margin:0 0 8px;font-size:30px}
   .cta-band p{margin:0 0 22px;opacity:.9;font-size:17px}
-  .cta-band .btn{background:var(--on-accent);color:var(--accent)}
+  .cta-band .btn{background:#fff;color:var(--fill-a)}
 
   footer{border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;padding:34px 0 50px}
   footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
@@ -144,6 +148,8 @@
     .nav nav{display:none}.nav nav.open{display:flex;position:absolute;top:62px;left:0;right:0;flex-direction:column;
       background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;gap:14px}
     .menu-btn{display:grid;margin-left:auto}
+    .theme-box{text-align:center}.theme-box summary{margin:auto}.theme-menu{position:static;margin-top:10px;width:min(260px,80vw)}
+    .nav nav.open{max-height:calc(100vh - 62px);overflow-y:auto}
   }
   @media (max-width:560px){.grid,.steps{grid-template-columns:1fr}}
 </style>
@@ -163,7 +169,8 @@
       <a href="#setup">Setup</a>
       <a href="#clear">Clear sound</a>
       <a href="#faq">Help</a>
-      <button class="icon-btn" id="theme" aria-label="Theme"><svg id="themeicon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0112 3z"/></svg></button>
+      <details class="theme-box" id="themes"><summary class="icon-btn" aria-label="Change theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 000 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg></summary>
+        <div class="theme-menu"><button data-set="neon"><i style="background:linear-gradient(135deg,#1F5FF0,#A31FE8)"></i>Neon</button><button data-set="teal"><i style="background:linear-gradient(135deg,#17685E,#1D7A6E)"></i>Teal</button><button data-set="sunset"><i style="background:linear-gradient(135deg,#C23B12,#C2185B)"></i>Sunset</button><button data-set="forest"><i style="background:linear-gradient(135deg,#2F6B1F,#1E7A52)"></i>Forest</button><button data-set="rose"><i style="background:linear-gradient(135deg,#C2185B,#8E24AA)"></i>Rose</button><button data-set="black"><i style="background:linear-gradient(135deg,#3A3A40,#4A4A52)"></i>Pure black</button><div class="modes"><button data-mode="dark">Dark</button><button data-mode="light">Light</button></div></div></details>
     </nav>
   </div>
 </header>
@@ -193,14 +200,14 @@
       <rect x="30" y="80" width="240" height="40" rx="20" fill="var(--card)" stroke="var(--line)"/>
       <circle cx="52" cy="100" r="7" fill="none" stroke="var(--muted)" stroke-width="2"/><line x1="57" y1="105" x2="62" y2="110" stroke="var(--muted)" stroke-width="2"/>
       <text x="72" y="105" font-family="sans-serif" font-size="13" fill="var(--muted)">Search</text>
-      <rect x="30" y="132" width="52" height="30" rx="15" fill="var(--accent)"/><text x="44" y="151" font-family="sans-serif" font-size="12" fill="var(--on-accent)">All</text>
+      <rect x="30" y="132" width="52" height="30" rx="15" fill="var(--fill-a)"/><text x="44" y="151" font-family="sans-serif" font-size="12" fill="var(--on-accent)">All</text>
       <rect x="90" y="132" width="86" height="30" rx="15" fill="var(--card)" stroke="var(--line)"/><text x="104" y="151" font-family="sans-serif" font-size="12" fill="var(--ink)">Favourites</text>
       <rect x="184" y="132" width="64" height="30" rx="15" fill="var(--card)" stroke="var(--line)"/><text x="198" y="151" font-family="sans-serif" font-size="12" fill="var(--ink)">Phone</text>
       <!-- rows -->
       <g font-family="sans-serif">
         <circle cx="48" cy="200" r="20" fill="var(--soft)"/><path transform="translate(38,190) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
         <text x="80" y="196" font-size="15" font-weight="600" fill="var(--ink)">Ayesha Rahman</text>
-        <text x="80" y="214" font-size="12" fill="var(--muted)">7:12 PM · WhatsApp · Incoming</text>
+        <text x="80" y="214" font-size="12" fill="var(--muted)">7:12 PM · WhatsApp</text>
         <text x="236" y="203" font-size="13" fill="var(--muted)">04:38</text>
 
         <circle cx="48" cy="258" r="20" fill="var(--soft)"/><path transform="translate(38,248) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
@@ -211,9 +218,9 @@
         <circle cx="48" cy="316" r="20" fill="var(--soft)"/><path transform="translate(38,306) scale(.85)" fill="var(--accent)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.5 0 1 .4 1 1V20c0 .5-.5 1-1 1-9.4 0-17-7.6-17-17 0-.5.5-1 1-1h3.5c.5 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/>
         <text x="80" y="312" font-size="15" font-weight="600" fill="var(--ink)">Maa</text>
         <text x="80" y="330" font-size="12" fill="var(--muted)">2:41 PM · Phone · Incoming</text>
-        <path d="M232 309 l3 6 6 .8 -4.5 4.3 1 6 -5.5-3 -5.5 3 1-6 -4.5-4.3 6-.8z" fill="var(--record)"/>
+        <path transform="translate(24 0)" d="M232 309 l3 6 6 .8 -4.5 4.3 1 6 -5.5-3 -5.5 3 1-6 -4.5-4.3 6-.8z" fill="var(--record)"/>
       </g>
-      <circle cx="248" cy="548" r="26" fill="var(--accent)"/><circle cx="248" cy="548" r="9" fill="var(--on-accent)"/>
+      <circle cx="248" cy="548" r="26" fill="var(--fill-b)"/><circle cx="248" cy="548" r="9" fill="var(--on-accent)"/>
     </svg>
   </div>
 </section>
@@ -353,18 +360,21 @@
 </footer>
 
 <script>
-  var root=document.documentElement, t=document.getElementById('theme');
-  function sysDark(){return window.matchMedia('(prefers-color-scheme:dark)').matches}
-  var saved=null; try{saved=localStorage.getItem('callshed-theme')}catch(e){}
-  if(saved) root.setAttribute('data-theme',saved);
-  function paintIcon(){var dark=(root.getAttribute('data-theme')||(sysDark()?'dark':'light'))==='dark';
-    document.getElementById('themeicon').innerHTML=dark
-      ?'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v3M12 20v3M4 12H1M23 12h-3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
-      :'<path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0112 3z"/>';}
-  paintIcon();
-  t.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(sysDark()?'dark':'light');
-    var next=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',next);
-    try{localStorage.setItem('callshed-theme',next)}catch(e){} paintIcon();});
+  var root=document.documentElement, box=document.getElementById('themes'), picks=box.querySelectorAll('button');
+  function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function mark(){picks.forEach(function(b){b.setAttribute('aria-pressed',
+    b.dataset.set?b.dataset.set===root.dataset.palette:b.dataset.mode===root.dataset.theme)})}
+  picks.forEach(function(b){
+    if(b.dataset.set===read('callshed-palette')) root.dataset.palette=b.dataset.set;
+    if(b.dataset.mode===read('callshed-theme')) root.dataset.theme=b.dataset.mode;
+    b.addEventListener('click',function(){
+      if(b.dataset.set){root.dataset.palette=b.dataset.set;save('callshed-palette',b.dataset.set)}
+      else{root.dataset.theme=b.dataset.mode;save('callshed-theme',b.dataset.mode)}
+      mark();});
+  });
+  mark();
+  document.addEventListener('click',function(e){if(!box.contains(e.target)) box.open=false});
   document.getElementById('menu').addEventListener('click',function(){document.getElementById('navlinks').classList.toggle('open')});
   document.querySelectorAll('#navlinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navlinks').classList.remove('open')})});
   document.getElementById('yr').textContent=new Date().getFullYear();
