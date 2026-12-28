@@ -30,12 +30,12 @@ adm '{"action":"tester","user":1,"on":true}'; account; sleep 2; sleep 20; shot 6
 
 settings_screen(){ adb shell am start -a android.settings.ADB_WIFI_SETTINGS >/dev/null; sleep 3; }
 dumpui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; }
-adb shell svc wifi enable; adb shell settings put global development_settings_enabled 1; sleep 4
+adb shell svc wifi enable; adb shell settings put global development_settings_enabled 1; for c in DevelopmentSettingsDashboardActivity DevelopmentSettingsActivity; do adb shell "pm enable 'com.android.settings/com.android.settings.Settings\$$c'" 2>&1 | tail -1 | cut -c1-120; done; sleep 4
 say "wifi: $(adb shell dumpsys wifi | grep -m1 -oE 'mWifiInfo SSID: [^,]*')"
 adb shell settings put global adb_wifi_enabled 1; sleep 3; shot c1allow; case $API in 31) A=1435;C=1269;; 34) A=1497;C=1334;; *) A=1466;C=1300;; esac; adb shell input tap 147 $C; sleep 1; adb shell input tap 891 $A; sleep 3
 say "wireless debugging: $(adb shell settings get global adb_wifi_enabled) port $(adb shell getprop service.adb.tls.port)"
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot c2steps
-adb logcat -c; tap "3. Pair with a code"; sleep 4; shot c3wireless; adb logcat -d | grep -E "START u0|FATAL|AndroidRuntime|Development" | cut -c1-230 | head -25 | sed "s/^/SMOKE [$API] open /"
+adb logcat -c; tap "3. Pair with a code"; sleep 4; shot c3wireless
 tap "Wireless debugging"; if [ -z "$XY" ]; then adb shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS --es :settings:fragment_args_key toggle_adb_wireless; sleep 4; for i in 1 2 3 4 5 6; do tap "Wireless debugging"; [ -n "$XY" ] && break; adb shell input swipe 500 1700 500 700 400; sleep 1; done; fi; sleep 3
 tap "Pair device with pairing code"; sleep 5; shot c4code; dumpui
 CODE=$(python3 -c "
@@ -45,7 +45,7 @@ adb shell cmd statusbar expand-notifications; sleep 2; dumpui; read X Y <<<$(pyt
 import re
 for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
     if 'text=\"Type the pairing code\"' in n:
-        a=list(map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); say "notification at $X $Y"; [ -n "$Y" ] && adb shell input swipe $X $Y $X $((Y+450)) 500; sleep 1; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result
+        a=list(map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); say "notification at $X $Y"; [ -n "$Y" ] && adb shell input swipe $X $Y $X $((Y+450)) 500; sleep 1; shot c5shade; tap "Type code"; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 14; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 8; shot c9check
 simcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 48; adb logcat -d | grep -E "CallRecorder|CallSim" | cut -c1-200 | sed "s/^/SMOKE [$API] $1 /"; }
