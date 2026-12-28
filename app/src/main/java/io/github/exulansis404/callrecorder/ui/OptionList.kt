@@ -35,7 +35,6 @@ class OptionList(private val container: ViewGroup) {
         val toggle = view.findViewById<Switch>(R.id.option_switch)
         toggle.visibility = View.VISIBLE
         toggle.isChecked = checked
-        toggle.isEnabled = !locked
         if (!locked) view.setOnClickListener { if (onChange(!toggle.isChecked)) toggle.toggle() }
     }
 

@@ -260,6 +260,7 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">فون کی زبان</string>
+    <string name="section_recording">ریکارڈنگ</string>
     <string name="call_recording">کال ریکارڈنگ</string>
     <string name="call_recording_on">کالز خود بخود ریکارڈ ہوتی ہیں</string>
     <string name="call_recording_off">کوئی کال ریکارڈ نہیں ہوتی</string>
