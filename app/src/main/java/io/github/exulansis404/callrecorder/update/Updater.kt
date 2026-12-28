@@ -3,6 +3,7 @@ package io.github.exulansis404.callrecorder.update
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import io.github.exulansis404.callrecorder.BuildConfig
 import org.json.JSONObject
 import java.io.File
@@ -24,22 +25,31 @@ object Updater {
 
     private val main = Handler(Looper.getMainLooper())
 
-    @Volatile
-    private var checked = false
-    private var cached: UpdateInfo? = null
+    /** A newer version than this one, if the last check found one. Main thread only. */
+    var available: UpdateInfo? = null
+        private set
+    private var checkedAt = 0L
 
-    /** Calls back on the main thread with the update, or null if there is none or the check failed. */
-    fun check(context: Context, force: Boolean = false, onResult: (UpdateInfo?) -> Unit) {
-        if (checked && !force) {
-            onResult(cached)
+    /**
+     * Looks for a newer version unless the last answer is younger than [maxAgeMs]. The recording
+     * service can keep the app running for weeks, so an answer must not be kept for good.
+     * Calls back on the main thread. [reached] is false when there was no connection.
+     */
+    fun check(maxAgeMs: Long, onResult: (reached: Boolean) -> Unit) {
+        val age = SystemClock.elapsedRealtime() - checkedAt
+        if (checkedAt != 0L && age < maxAgeMs) {
+            onResult(true)
             return
         }
-        val appContext = context.applicationContext
         Thread {
-            val info = runCatching { fromVersionFile() }.getOrNull() ?: runCatching { fromApi() }.getOrNull()
-            checked = true
-            cached = info?.takeIf { it.code > BuildConfig.VERSION_CODE }
-            main.post { onResult(cached) }
+            val latest = runCatching { fromVersionFile() }.getOrNull() ?: runCatching { fromApi() }.getOrNull()
+            main.post {
+                if (latest != null) {
+                    checkedAt = SystemClock.elapsedRealtime()
+                    available = latest.takeIf { it.code > BuildConfig.VERSION_CODE }
+                }
+                onResult(latest != null)
+            }
         }.start()
     }
 

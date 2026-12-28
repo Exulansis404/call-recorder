@@ -18,6 +18,7 @@ import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Contacts
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.record.SourceTest
+import io.github.exulansis404.callrecorder.update.Updater
 
 /**
  * Waits for calls and records them. It has to be an accessibility service, because since Android 10
@@ -38,7 +39,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
             .apply { setReferenceCounted(false) }
         instance = this
         monitor = CallMonitor(this, this).apply { start() }
-        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
+        keepUpToDate()
         state.emit()
     }
 
@@ -98,7 +99,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     override fun onCallEnded(call: Call) {
         notifications.withdrawOffer()
         recorder.stop()
-        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
+        keepUpToDate()
         state.emit()
     }
 
@@ -197,12 +198,25 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         wakeLock.release()
     }
 
+    /** Runs after every call, because the app itself may not be opened for weeks. */
+    private fun keepUpToDate() {
+        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
+        Updater.check(CHECK_UPDATE_MS) {
+            val update = Updater.available
+            if (update != null && update.code > app.settings.announcedUpdate) {
+                app.settings.announcedUpdate = update.code
+                notifications.updateAvailable(update.name)
+            }
+        }
+    }
+
     companion object {
         const val ACTION_STOP = "stop"
         const val ACTION_RECORD = "record"
 
         private const val CALL_LOG_DELAY_MS = 2_000L
         private const val CALL_LOG_WINDOW_MS = 90_000L
+        private const val CHECK_UPDATE_MS = 12 * 60 * 60 * 1000L
         private const val REFRESH_ACCOUNT_MS = 12 * 60 * 60 * 1000L
         private const val MAX_CALL_MS = 6 * 60 * 60 * 1000L
 

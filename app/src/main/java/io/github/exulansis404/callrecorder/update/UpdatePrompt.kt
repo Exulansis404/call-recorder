@@ -4,7 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -15,11 +15,23 @@ import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
 import java.io.File
 
-/** The "Update available" dialog, matching the behaviour of the user's other apps. */
+/** The "Update available" dialog and the download that follows. */
 object UpdatePrompt {
+    private const val REMIND_AFTER_MS = 24 * 60 * 60 * 1000L
+
+    private var visible = false
+    private var postponedAt = 0L
+
+    /** Shows the dialog on its own accord, but not again for a day after "Later". */
+    fun showIfWelcome(activity: Activity) {
+        val info = Updater.available ?: return
+        if (postponedAt != 0L && SystemClock.elapsedRealtime() - postponedAt < REMIND_AFTER_MS) return
+        show(activity, info)
+    }
 
     fun show(activity: Activity, info: Updater.UpdateInfo) {
-        if (activity.isFinishing) return
+        if (activity.isFinishing || visible) return
+        visible = true
         val message = buildString {
             append(activity.getString(R.string.update_message, info.name, BuildConfig.VERSION_NAME))
             if (info.notes.isNotBlank()) append("\n\n").append(info.notes.replace("*", "").trim())
@@ -27,13 +39,15 @@ object UpdatePrompt {
         AlertDialog.Builder(activity)
             .setTitle(R.string.update_available)
             .setMessage(message)
-            .setNegativeButton(R.string.update_later, null)
+            .setNegativeButton(R.string.update_later) { _, _ -> postponedAt = SystemClock.elapsedRealtime() }
+            .setOnCancelListener { postponedAt = SystemClock.elapsedRealtime() }
+            .setOnDismissListener { visible = false }
             .setPositiveButton(R.string.update_now) { _, _ -> start(activity, info) }
             .show()
     }
 
     private fun start(activity: Activity, info: Updater.UpdateInfo) {
-        if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
+        if (!activity.packageManager.canRequestPackageInstalls()) {
             Toast.makeText(activity, R.string.update_allow_install, Toast.LENGTH_LONG).show()
             activity.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),

@@ -31,6 +31,10 @@ class MainActivity : BaseActivity() {
 
     private val refreshList = { showRecordings() }
     private val refreshStatus = { showStatus() }
+    private val checkForUpdate = Runnable {
+        Updater.check(HOUR_MS) { if (started) UpdatePrompt.showIfWelcome(this) }
+    }
+    private var started = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,12 +65,6 @@ class MainActivity : BaseActivity() {
             }
         }
         if (savedInstanceState == null && !Setup.isComplete(this)) open(SetupActivity::class.java)
-        if (savedInstanceState == null) {
-            // A quiet check for a newer build on GitHub, a couple of seconds after opening.
-            window.decorView.postDelayed({
-                if (!isFinishing) Updater.check(this) { info -> if (info != null && !isFinishing) UpdatePrompt.show(this, info) }
-            }, 2500)
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -76,10 +74,12 @@ class MainActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
+        started = true
         app.store.changes.add(refreshList)
         RecorderService.state.add(refreshStatus)
         app.account.changes.add(refreshStatus)
         app.account.refreshIfOlderThan(if (app.account.mayRecord) HOUR_MS else 0)
+        window.decorView.postDelayed(checkForUpdate, UPDATE_DELAY_MS)
         showRecordings()
         showStatus()
     }
@@ -89,6 +89,8 @@ class MainActivity : BaseActivity() {
         app.store.changes.remove(refreshList)
         RecorderService.state.remove(refreshStatus)
         app.account.changes.remove(refreshStatus)
+        window.decorView.removeCallbacks(checkForUpdate)
+        started = false
     }
 
     private fun showRecordings() {
@@ -161,5 +163,6 @@ class MainActivity : BaseActivity() {
     private companion object {
         const val STATE_FILTER = "filter"
         const val HOUR_MS = 60 * 60 * 1000L
+        const val UPDATE_DELAY_MS = 1_500L
     }
 }
