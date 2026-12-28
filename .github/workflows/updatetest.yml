@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { api: [34, 36] }
+      matrix: { api: [31, 34, 36] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +35,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
-          script: ./cleartest.sh ${{ matrix.api }}
+          script: ./noticetest.sh ${{ matrix.api }}
       - if: always()
         run: |
           mkdir -p shots; cd shots && git init -q && git checkout -q -b s && git add -A
