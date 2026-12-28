@@ -3,9 +3,7 @@ package io.github.exulansis404.callrecorder.adb
 import android.content.Context
 import android.os.Build
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
-import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.File
 import java.io.IOException
@@ -35,8 +33,7 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
         setApi(Build.VERSION.SDK_INT)
         if (keyFile.exists() && certFile.exists()) {
             privateKey = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
-            certificate = CertificateFactory.getInstance("X.509")
-                .generateCertificate(certFile.inputStream()) as X509Certificate
+            certificate = readCertificate(certFile.readBytes())
         } else {
             val generated = generate()
             privateKey = generated.first
@@ -74,11 +71,12 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
             name, BigInteger.valueOf(System.currentTimeMillis()), from, to, name, pair.public,
         )
         val signer = JcaContentSignerBuilder("SHA512withRSA").build(pair.private)
-        val certificate = JcaX509CertificateConverter()
-            .setProvider(BouncyCastleProvider())
-            .getCertificate(builder.build(signer))
-        return pair.private to certificate
+        return pair.private to readCertificate(builder.build(signer).encoded)
     }
+
+    /** Android's own reader is used, because the one in Bouncy Castle does not survive shrinking. */
+    private fun readCertificate(bytes: ByteArray) =
+        CertificateFactory.getInstance("X.509").generateCertificate(bytes.inputStream()) as X509Certificate
 
     companion object {
         const val LOOPBACK = "127.0.0.1"
