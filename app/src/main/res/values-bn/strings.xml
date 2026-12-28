@@ -260,6 +260,7 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">ফোনের ভাষা</string>
+    <string name="section_recording">রেকর্ডিং</string>
     <string name="call_recording">কল রেকর্ডিং</string>
     <string name="call_recording_on">কল নিজে থেকেই রেকর্ড হয়</string>
     <string name="call_recording_off">কোনো কল রেকর্ড হয় না</string>

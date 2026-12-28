@@ -267,6 +267,7 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">Same as the phone</string>
+    <string name="section_recording">Recording</string>
     <string name="call_recording">Call recording</string>
     <string name="call_recording_on">Calls are recorded automatically</string>
     <string name="call_recording_off">No calls are recorded</string>

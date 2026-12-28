@@ -263,6 +263,7 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">لغة الهاتف</string>
+    <string name="section_recording">التسجيل</string>
     <string name="call_recording">تسجيل المكالمات</string>
     <string name="call_recording_on">تُسجَّل المكالمات تلقائياً</string>
     <string name="call_recording_off">لا تُسجَّل أي مكالمات</string>

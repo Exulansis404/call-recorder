@@ -260,6 +260,7 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">Igual que el teléfono</string>
+    <string name="section_recording">Grabación</string>
     <string name="call_recording">Grabación de llamadas</string>
     <string name="call_recording_on">Las llamadas se graban automáticamente</string>
     <string name="call_recording_off">No se graba ninguna llamada</string>

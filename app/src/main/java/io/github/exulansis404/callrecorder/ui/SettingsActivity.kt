@@ -62,7 +62,7 @@ class SettingsActivity : BaseActivity() {
         val off = rule == Rule.OFF
         val recording = settings.callRecording && !off
         val notice = !off && (rule == Rule.NOTICE || settings.callNotice)
-        options.section(R.string.call_recording)
+        options.section(R.string.section_recording)
         options.switch(
             R.string.call_recording,
             when {
