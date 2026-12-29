@@ -67,6 +67,7 @@ class SettingsActivity : BaseActivity() {
             R.string.call_recording,
             when {
                 off -> R.string.country_off
+                recording && settings.askFirst -> R.string.call_recording_ask
                 recording -> R.string.call_recording_on
                 else -> R.string.call_recording_off
             },
@@ -78,6 +79,7 @@ class SettingsActivity : BaseActivity() {
             showOptions()
             false
         }
+        if (recording) showRecordingRules()
         options.switch(
             R.string.call_notice,
             when {
@@ -96,6 +98,18 @@ class SettingsActivity : BaseActivity() {
             if (country == null) getString(R.string.country_unknown)
             else getString(R.string.country_here, Locale("", country).displayCountry),
         )
+    }
+
+    private fun showRecordingRules() {
+        val modes = listOf(R.string.call_start_auto, R.string.call_start_ask)
+        val current = if (settings.askFirst) 1 else 0
+        options.action(R.string.call_start, getString(modes[current])) {
+            choose(R.string.call_start, modes.map(::getString), current) { settings.askFirst = it == 1 }
+        }
+        options.switch(R.string.skip_empty, R.string.skip_empty_help, settings.skipEmpty) {
+            settings.skipEmpty = it
+            true
+        }
     }
 
     private fun setNotice(on: Boolean) {

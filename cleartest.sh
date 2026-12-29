@@ -80,8 +80,14 @@ country BD; simcall bd
 outcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; adb shell "am start -n com.whatsapp/sim.CallActivity --es number '$2'" >/dev/null; sleep 48; F=$(adb shell ls -t /data/data/$PKG/files/recordings | head -1 | tr -d '\r'); adb exec-out cat /data/data/$PKG/files/recordings/$F > out-$1.aac
 ffmpeg -hide_banner -ss 20 -t 10 -i out-$1.aac -af volumedetect -f null - 2>&1 | grep -oE '(mean|max)_volume.*' | tr '\n' ' ' | sed "s/^/SMOKE [$API] files volume $1 /"; echo; adb logcat -d | grep -E " CallRecorder" | tail -6 | cut -c1-180 | sed "s/^/SMOKE [$API] $1 code /"; }
 adb shell "content insert --uri content://com.android.contacts/raw_contacts --bind account_type:s:x --bind account_name:s:x" ; adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Karim"; adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:+8801812345678"
-outcall unsaved "+880_1712-345678"; outcall saved "+880_1812-345678"; outcall named "Nusrat_Jahan"
-adb shell sqlite3 /data/data/$PKG/databases/recordings.db "'select id,source,number,name,duration from recordings order by id desc limit 4'" | sed "s/^/SMOKE [$API] files db /"
+outcall unsaved "+880_1712-345678"; outcall saved "+880_1812-345678"; outcall named "Nusrat_Jahan"; outcall nobody "Nobody"
+adb shell sqlite3 /data/data/$PKG/databases/recordings.db "'select id,source,number,name,duration from recordings order by id desc limit 5'" | sed "s/^/SMOKE [$API] files db /"
+adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot a1settings
+count(){ adb shell sqlite3 /data/data/$PKG/databases/recordings.db "'select count(*) from recordings where duration>0'" | tr -d '\r'; }
+adb shell am force-stop $PKG; adb shell "sed -i 's#</map>#<boolean name=\"ask_first\" value=\"true\" /></map>#' /data/data/$PKG/shared_prefs/settings.xml"; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 12
+askcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; N0=$(count); adb shell "am start -n com.whatsapp/sim.CallActivity --es number 'Nusrat_Jahan'" >/dev/null; sleep 12; shot a2$1; adb shell input tap $2 395; sleep 3; shot a3$1; sleep 32; say "files ask $1: before $N0 after $(count)"; }
+askcall record 800; askcall skip 280
+adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot a4settings
 playing(){ say "playing $1: $(adb shell dumpsys audio | grep -A40 'players:' | grep USAGE_MEDIA | grep -c state:started)"; }
 adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot l1list; find "Ayesha Rahman"; A=$XY; adb shell input tap $A; sleep 1; playing open; shot l2popup
 adb shell input tap 540 250; sleep 1; playing outside; shot l3closed; adb shell input tap $A; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; playing back

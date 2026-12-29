@@ -69,7 +69,7 @@
     <string name="saved">کاپی محفوظ ہو گئی</string>
     <string name="not_saved">کاپی محفوظ نہیں ہو سکی</string>
 
-    <string name="section_automatic">خودکار ریکارڈنگ</string>
+    <string name="section_automatic">کون سی کالز ریکارڈ ہوں</string>
     <string name="section_quality">آواز کا معیار</string>
     <string name="section_storage">اسٹوریج اور رازداری</string>
     <string name="section_app">ایپ</string>
@@ -270,6 +270,15 @@
     <string name="call_recording">کال ریکارڈنگ</string>
     <string name="call_recording_on">کالز خود بخود ریکارڈ ہوتی ہیں</string>
     <string name="call_recording_off">کوئی کال ریکارڈ نہیں ہوتی</string>
+    <string name="call_start">کال شروع ہونے پر</string>
+    <string name="call_start_auto">خود بخود ریکارڈ کریں</string>
+    <string name="call_start_ask">ہر بار مجھ سے پوچھیں</string>
+    <string name="call_recording_ask">CallShed ہر کال پر آپ سے پوچھتا ہے</string>
+    <string name="prompt_title">یہ کال ریکارڈ کریں؟</string>
+    <string name="prompt_skip">ابھی نہیں</string>
+    <string name="skip_empty">بغیر گفتگو والی کالز چھوڑیں</string>
+    <string name="skip_empty_help">اگر دوسرا شخص ایک بار بھی نہ بولے، مثلاً کوئی کال نہ اٹھائے، تو کال ختم ہونے پر ریکارڈنگ مٹا دی جاتی ہے۔</string>
+    <string name="skip_empty_done">محفوظ نہیں ہوئی۔ دوسرا شخص نہیں بولا۔</string>
     <string name="country_off">اس ملک میں دستیاب نہیں</string>
     <string name="call_notice">ریکارڈنگ کی اطلاع</string>
     <string name="call_notice_on">دوسرے شخص کو بتاتا ہے کہ کال ریکارڈ ہو رہی ہے</string>

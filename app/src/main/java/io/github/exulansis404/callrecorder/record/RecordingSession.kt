@@ -39,6 +39,12 @@ class RecordingSession(
     private var peak = 0
     private var count = 0L
 
+    private val detector = SpeechDetector()
+
+    /** Somebody has spoken into the microphone or out of the speaker. */
+    val spoken: Boolean
+        get() = detector.heard
+
     fun start() = Thread(::run, "recording").start()
 
     fun switchTo(newSource: PcmSource) {
@@ -98,7 +104,10 @@ class RecordingSession(
             when {
                 length > 0 -> {
                     measure(buffer, length)
-                    if (!source.isLeveled) leveler.process(buffer, length)
+                    if (!source.isLeveled) {
+                        detector.listen(buffer, length)
+                        leveler.process(buffer, length)
+                    }
                     mixExtra(buffer, length)
                     writer.write(buffer, length)
                 }

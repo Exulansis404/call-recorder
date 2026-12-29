@@ -1,5 +1,6 @@
 package io.github.exulansis404.callrecorder.adb
 
+import io.github.exulansis404.callrecorder.capture.CaptureMain
 import io.github.exulansis404.callrecorder.record.PcmSource
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -20,6 +21,11 @@ class AdbShellSource(private val input: InputStream, private val disconnect: () 
     var heardOtherSide = false
         private set
 
+    /** The other person has said something. */
+    @Volatile
+    var spoken = false
+        private set
+
     /** Receives the name or number of the other person, on the thread that reads. */
     @Volatile
     var onCaller: ((String) -> Unit)? = null
@@ -32,8 +38,11 @@ class AdbShellSource(private val input: InputStream, private val disconnect: () 
         while (true) {
             val length = readPart(4)?.int ?: return -1
             if (length < 0) {
-                val text = readPart(-length) ?: return -1
-                onCaller?.invoke(Charsets.UTF_8.decode(text).toString())
+                val text = Charsets.UTF_8.decode(readPart(-length) ?: return -1).toString()
+                when (text[0]) {
+                    CaptureMain.CALLER -> onCaller?.invoke(text.drop(1))
+                    CaptureMain.SPOKEN -> spoken = true
+                }
                 continue
             }
             if (length > buffer.size) return -1

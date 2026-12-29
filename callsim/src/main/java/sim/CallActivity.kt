@@ -9,7 +9,8 @@ import kotlin.math.*
 
 class CallActivity : Activity() {
     @Volatile private var on = true
-    private var loud = 8000
+    private var quiet = 1
+    private var ring = false
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val nm = getSystemService(NotificationManager::class.java)
@@ -21,7 +22,7 @@ class CallActivity : Activity() {
             .setContentTitle("Ayesha Rahman").setContentText("Incoming call").setCategory(Notification.CATEGORY_CALL)
             .setFullScreenIntent(pi, true).build())
         } else {
-            loud = 330
+            quiet = 12; ring = number == "Nobody"
             fun show(title: String, timer: Boolean) = nm.notify(1, Notification.Builder(this, "c").setSmallIcon(android.R.drawable.sym_call_outgoing)
                 .setContentTitle(title).setContentText("Voice call").setOnlyAlertOnce(true).setOngoing(true).setUsesChronometer(timer).build())
             show("WhatsApp", false)
@@ -34,13 +35,14 @@ class CallActivity : Activity() {
         am.mode = AudioManager.MODE_IN_COMMUNICATION
         Thread {
             val n = 1600
+            val raw = java.nio.ByteBuffer.wrap(resources.openRawResource(R.raw.speech).readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val speech = ShortArray(raw.remaining()).also { raw.get(it) }
             val t = AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).build())
                 .setAudioFormat(AudioFormat.Builder().setEncoding(2).setSampleRate(16000).setChannelMask(4).build()).setBufferSizeInBytes(n * 4).build()
             val r = AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, 16000, 16, 2, 16000)
             r.startRecording(); t.play()
             val out = ShortArray(n); val inp = ShortArray(n); var k = 0; var peak = 0; var block = 0
             while (on) {
-                for (i in 0 until n) out[i] = (loud * sin(2 * PI * 440 * k++ / 16000)).toInt().toShort()
+                for (i in 0 until n) { out[i] = if (ring) (if (k % 64000 < 16000) 3000 * sin(2 * PI * 440 * k / 16000) else 0.0).toInt().toShort() else (speech[k % speech.size] / quiet).toShort(); k++ }
                 t.write(out, 0, n); r.read(inp, 0, n); inp.forEach { peak = max(peak, abs(it.toInt())) }
                 var c = 0.0; var d = 0.0
                 for (i in 0 until n) { c += inp[i] * cos(2 * PI * 1000 * i / 16000); d += inp[i] * sin(2 * PI * 1000 * i / 16000) }

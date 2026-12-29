@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 18
-        versionName = "1.2.2"
+        versionName = "1.3"
 
         buildConfigField("String", "SERVER", "\"https://callshed.pages.dev\"")
         // The public half of the key the server signs with. It can only check signatures.

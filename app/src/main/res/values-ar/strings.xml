@@ -69,7 +69,7 @@
     <string name="saved">حُفظت النسخة</string>
     <string name="not_saved">تعذر حفظ النسخة</string>
 
-    <string name="section_automatic">التسجيل التلقائي</string>
+    <string name="section_automatic">المكالمات التي تُسجَّل</string>
     <string name="section_quality">جودة الصوت</string>
     <string name="section_storage">التخزين والخصوصية</string>
     <string name="section_app">التطبيق</string>
@@ -273,6 +273,15 @@
     <string name="call_recording">تسجيل المكالمات</string>
     <string name="call_recording_on">تُسجَّل المكالمات تلقائياً</string>
     <string name="call_recording_off">لا تُسجَّل أي مكالمات</string>
+    <string name="call_start">عند بدء مكالمة</string>
+    <string name="call_start_auto">التسجيل تلقائياً</string>
+    <string name="call_start_ask">اسألني كل مرة</string>
+    <string name="call_recording_ask">يسألك CallShed عند كل مكالمة</string>
+    <string name="prompt_title">هل تريد تسجيل هذه المكالمة؟</string>
+    <string name="prompt_skip">ليس الآن</string>
+    <string name="skip_empty">تجاهل المكالمات بلا محادثة</string>
+    <string name="skip_empty_help">إذا لم يتكلم الطرف الآخر أبداً، مثلاً لأن أحداً لم يرد، يُحذف التسجيل عند انتهاء المكالمة.</string>
+    <string name="skip_empty_done">لم يُحفظ. لم يتكلم الطرف الآخر.</string>
     <string name="country_off">غير متاح في هذا البلد</string>
     <string name="call_notice">إشعار التسجيل</string>
     <string name="call_notice_on">يخبر الطرف الآخر بأن المكالمة تُسجَّل</string>

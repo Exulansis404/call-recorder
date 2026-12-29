@@ -69,7 +69,7 @@
     <string name="saved">কপি সংরক্ষণ হয়েছে</string>
     <string name="not_saved">কপি সংরক্ষণ করা যায়নি</string>
 
-    <string name="section_automatic">নিজে থেকে রেকর্ড</string>
+    <string name="section_automatic">যেসব কল রেকর্ড হবে</string>
     <string name="section_quality">শব্দের মান</string>
     <string name="section_storage">স্টোরেজ ও গোপনীয়তা</string>
     <string name="section_app">অ্যাপ</string>
@@ -270,6 +270,15 @@
     <string name="call_recording">কল রেকর্ডিং</string>
     <string name="call_recording_on">কল নিজে থেকেই রেকর্ড হয়</string>
     <string name="call_recording_off">কোনো কল রেকর্ড হয় না</string>
+    <string name="call_start">কল শুরু হলে</string>
+    <string name="call_start_auto">নিজে থেকেই রেকর্ড হবে</string>
+    <string name="call_start_ask">প্রতিবার আমাকে জিজ্ঞেস করবে</string>
+    <string name="call_recording_ask">প্রতিটি কলে CallShed আপনাকে জিজ্ঞেস করে</string>
+    <string name="prompt_title">এই কলটি রেকর্ড করবেন?</string>
+    <string name="prompt_skip">এখন না</string>
+    <string name="skip_empty">কথা না হলে কল বাদ দিন</string>
+    <string name="skip_empty_help">অন্যজন একবারও কথা না বললে, যেমন কেউ কল না ধরলে, কল শেষে রেকর্ডিংটি মুছে যায়।</string>
+    <string name="skip_empty_done">সেভ হয়নি। অন্যজন কথা বলেননি।</string>
     <string name="country_off">এই দেশে পাওয়া যায় না</string>
     <string name="call_notice">রেকর্ডিংয়ের ঘোষণা</string>
     <string name="call_notice_on">কল রেকর্ড হচ্ছে, অপরজনকে তা জানায়</string>
