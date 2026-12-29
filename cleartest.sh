@@ -93,6 +93,18 @@ n=0; for a in PHONE MESSENGER INSTAGRAM TELEGRAM SIGNAL IMO VIBER OTHER; do n=$(
 adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 3
 adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot c1icons
 adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -f 0x10008000 -n $PKG/.ui.SettingsActivity >/dev/null; shot c2ar; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot c3ar; adb shell cmd locale set-app-locales $PKG --locales en; sleep 1
+
+# Phantom phone call: a "phone" recording that never reaches the call log must be deleted (issue #4).
+adb shell am force-stop $PKG; adb shell "sed -i 's#\"ask_first\" value=\"true\"#\"ask_first\" value=\"false\"#' /data/data/$PKG/shared_prefs/settings.xml" 2>/dev/null; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 10
+pcount(){ adb shell sqlite3 /data/data/$PKG/databases/recordings.db "'select count(*) from recordings where duration>0 and source=\"PHONE\"'" | tr -d '\r'; }
+P0=$(pcount)
+adb emu gsm call 5551999 >/dev/null; sleep 3; adb shell input keyevent KEYCODE_CALL; sleep 7; adb emu gsm cancel 5551999 >/dev/null
+for i in $(seq 1 11); do adb shell content delete --uri content://call_log/calls >/dev/null 2>&1; sleep 1; done
+P1=$(pcount); say "files phantom phone: before $P0 after $P1 (want equal)"
+P2=$(pcount)
+adb emu gsm call 5552888 >/dev/null; sleep 3; adb shell input keyevent KEYCODE_CALL; sleep 7; adb emu gsm cancel 5552888 >/dev/null; sleep 13
+P3=$(pcount); say "files real phone: before $P2 after $P3 (want +1)"
+adb logcat -d | grep " CallRecorder" | tail -4 | cut -c1-150 | sed "s/^/SMOKE [$API] phantom /"
 playing(){ say "playing $1: $(adb shell dumpsys audio | grep -A40 'players:' | grep USAGE_MEDIA | grep -c state:started)"; }
 adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot l1list; find "Ayesha Rahman"; A=$XY; adb shell input tap $A; sleep 1; playing open; shot l2popup
 adb shell input tap 540 250; sleep 1; playing outside; shot l3closed; adb shell input tap $A; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; playing back
