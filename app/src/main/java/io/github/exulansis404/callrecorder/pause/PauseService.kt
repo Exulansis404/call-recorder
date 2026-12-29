@@ -26,14 +26,15 @@ class PauseService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (started) return START_NOT_STICKY
-        started = true
-        goForeground()
-        restoreWireless = SecureSettings.isWirelessDebuggingOn(this)
-        SecureSettings.setWirelessDebugging(this, false)
-        SecureSettings.setAccessibility(this, false)
-        endBy = SystemClock.elapsedRealtime() + MAX_MS
-        handler.post(watch)
+        // CallShed is switched off by the accessibility service before this starts, so that a banking
+        // app sees it gone at once; this service only waits to switch it back on afterwards.
+        if (intent?.hasExtra(EXTRA_WIRELESS) == true) restoreWireless = intent.getBooleanExtra(EXTRA_WIRELESS, false)
+        if (!started) {
+            started = true
+            goForeground()
+            endBy = SystemClock.elapsedRealtime() + MAX_MS
+            handler.post(watch)
+        }
         return START_NOT_STICKY
     }
 
@@ -78,9 +79,12 @@ class PauseService : Service() {
 
         private const val INTERVAL_MS = 1_500L
         private const val MAX_MS = 30 * 60 * 1000L
+        private const val EXTRA_WIRELESS = "restore_wireless"
 
-        fun start(context: Context) {
-            if (!started) context.startForegroundService(Intent(context, PauseService::class.java))
+        fun start(context: Context, restoreWireless: Boolean) {
+            context.startForegroundService(
+                Intent(context, PauseService::class.java).putExtra(EXTRA_WIRELESS, restoreWireless),
+            )
         }
     }
 }
