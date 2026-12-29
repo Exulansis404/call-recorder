@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
+import io.github.exulansis404.callrecorder.adb.ClearSoundSetup
 import io.github.exulansis404.callrecorder.call.Call
 import io.github.exulansis404.callrecorder.call.CallMonitor
 import io.github.exulansis404.callrecorder.data.CallSource
@@ -25,6 +26,7 @@ import io.github.exulansis404.callrecorder.notice.NoticeVoice
 import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.record.SourceTest
+import io.github.exulansis404.callrecorder.ui.CodePad
 import io.github.exulansis404.callrecorder.ui.Languages
 import io.github.exulansis404.callrecorder.update.Updater
 
@@ -40,6 +42,9 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     private var monitor: CallMonitor? = null
     private var clearSoundKeeper: ClearSoundKeeper? = null
     private lateinit var voice: NoticeVoice
+
+    /** For the setup of Clear sound. */
+    val codePad by lazy { CodePad(this) { ClearSoundSetup.answer(this, it) } }
 
     /** The notice that is being spoken, or waits for the other person to answer. */
     private var speaker: NoticeSpeaker? = null
@@ -95,6 +100,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         monitor = null
         clearSoundKeeper?.stop()
         clearSoundKeeper = null
+        codePad.close()
         instance = null
         state.emit()
     }

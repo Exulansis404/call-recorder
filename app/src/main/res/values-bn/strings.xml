@@ -47,6 +47,14 @@
     <string name="save_copy">কপি সংরক্ষণ</string>
     <string name="delete">মুছুন</string>
     <string name="cancel">বাতিল</string>
+    <string name="close">বন্ধ করুন</string>
+    <string name="more">আরও</string>
+    <string name="select">রেকর্ডিং বাছাই করুন</string>
+    <string name="select_all">সব বাছাই করুন</string>
+    <string name="selected_count">%1$dটি বাছাই হয়েছে</string>
+    <string name="delete_many_question">%1$dটি রেকর্ডিং মুছবেন?</string>
+    <string name="delete_favourites">এর মধ্যে প্রিয়: %1$dটি।</string>
+    <string name="pad_help">“Pair device with pairing code” খুলুন, তারপর এর ৬টি সংখ্যা এখানে লিখুন।</string>
     <string name="delete_question">রেকর্ডিংটি মুছবেন?</string>
     <string name="delete_warning">এটি আর ফিরিয়ে আনা যাবে না।</string>
     <string name="never_record">এই নম্বর আর রেকর্ড নয়</string>
@@ -152,7 +160,7 @@
     <string name="clear_sound_step_wireless">২. ওয়্যারলেস ডিবাগিং চালু করুন</string>
     <string name="clear_sound_step_wireless_help">ওয়াই-ফাইতে যুক্ত হন। এখানে চাপুন, “Wireless debugging” খুঁজে সুইচটি চালু করুন। ফোন জিজ্ঞেস করলে “Always allow” টিক দিয়ে Allow চাপুন। তারপর ফিরে আসুন।</string>
     <string name="clear_sound_step_pair">৩. কোড দিয়ে পেয়ার করুন</string>
-    <string name="clear_sound_step_pair_help">এখানে চাপুন, তারপর সুইচে নয়, “Wireless debugging” লেখাটিতে চাপুন। “Pair device with pairing code” চেপে ৬ সংখ্যার কোডটি খোলা রাখুন। নোটিফিকেশন নামিয়ে CallShed-এর নোটিফিকেশন খুলুন, “কোড লিখুন” চেপে কোডটি দিন। এতে CallShed এই ফোনের সঙ্গেই যুক্ত হয়। অন্য কোনো ডিভাইস লাগে না।</string>
+    <string name="clear_sound_step_pair_help">এখানে চাপুন, তারপর সুইচে নয়, “Wireless debugging” লেখাটিতে চাপুন। এরপর “Pair device with pairing code” চাপুন। ওপরে CallShed-এর ছোট একটি কিপ্যাড ভাসবে: সেখানে ৬টি সংখ্যা লিখুন। এতে CallShed এই ফোনের সঙ্গেই যুক্ত হয়। অন্য কোনো ডিভাইস লাগে না।</string>
     <string name="clear_sound_code_title">পেয়ারিং কোড লিখুন</string>
     <string name="clear_sound_code_hint">৬ সংখ্যার কোড</string>
     <string name="clear_sound_failed">কাজ হয়নি: %1$s। Wireless debugging চালু আছে কিনা দেখে আবার চেষ্টা করুন।</string>

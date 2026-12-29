@@ -55,6 +55,7 @@
         </activity>
         <activity
             android:name=".ui.PlayerActivity"
+            android:theme="@style/Popup"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".ui.SettingsActivity" />
         <activity android:name=".ui.TermsActivity" />

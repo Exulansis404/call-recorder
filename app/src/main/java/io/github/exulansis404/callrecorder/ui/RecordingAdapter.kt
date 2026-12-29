@@ -20,6 +20,13 @@ class RecordingAdapter(private val onFavourite: (Recording) -> Unit) : BaseAdapt
             notifyDataSetChanged()
         }
 
+    /** The chosen recordings, or null when tapping a recording plays it. */
+    var selection: Set<Long>? = null
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
     override fun getCount() = items.size
 
     override fun getItem(position: Int) = items[position]
@@ -39,6 +46,7 @@ class RecordingAdapter(private val onFavourite: (Recording) -> Unit) : BaseAdapt
     }
 
     private inner class Row(private val view: View) {
+        private val row = view.findViewById<View>(R.id.row)
         private val day = view.findViewById<TextView>(R.id.day)
         private val icon = view.findViewById<ImageView>(R.id.icon)
         private val name = view.findViewById<TextView>(R.id.name)
@@ -49,13 +57,24 @@ class RecordingAdapter(private val onFavourite: (Recording) -> Unit) : BaseAdapt
         fun show(recording: Recording, dayTitle: String?) {
             day.text = dayTitle
             day.visibility = if (dayTitle == null) View.GONE else View.VISIBLE
-            icon.setImageResource(if (recording.source == CallSource.PHONE) R.drawable.ic_call else R.drawable.ic_chat)
+            val selected = selection?.contains(recording.id)
+            icon.setImageResource(
+                when {
+                    selected == true -> R.drawable.ic_done
+                    selected == false -> R.drawable.ic_circle
+                    recording.source == CallSource.PHONE -> R.drawable.ic_call
+                    else -> R.drawable.ic_chat
+                },
+            )
+            row.isSelected = selected == true
             name.text = Format.title(view.context, recording)
             details.text = Format.details(view.context, recording)
             duration.text = Format.duration(recording.durationMs)
             favourite.setImageResource(if (recording.favourite) R.drawable.ic_star else R.drawable.ic_star_outline)
             favourite.isSelected = recording.favourite
             favourite.setOnClickListener { onFavourite(recording) }
+            // While choosing, a tap on the star chooses the recording like the rest of the row.
+            favourite.isClickable = selected == null
         }
     }
 }

@@ -5,8 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.PopupMenu
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -15,13 +18,15 @@ import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Recording
 import io.github.exulansis404.callrecorder.data.RecordingProvider
 
-/** Plays a recording and shows everything that can be done with it. */
+/** A popup over the list that plays a recording right away, with everything that can be done with it. */
 class PlayerActivity : BaseActivity() {
     private lateinit var recording: Recording
     private lateinit var player: Player
     private lateinit var seek: SeekBar
     private lateinit var play: ImageButton
     private lateinit var note: EditText
+
+    override val themeOverlay = R.style.PopupOverlay
 
     private val actions = RecordingActions(this)
     private val updatePosition = Runnable { showPosition() }
@@ -36,12 +41,16 @@ class PlayerActivity : BaseActivity() {
         recording = app.store.find(intent.getLongExtra(EXTRA_ID, 0)) ?: return finish()
 
         title = Format.title(this, recording)
+        window.setDimAmount(DIM)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        onClick(R.id.outside, ::finish)
         findViewById<TextView>(R.id.details).text = listOfNotNull(
             recording.number.takeIf { recording.name != null },
             Format.day(this, recording.startedAt),
             Format.details(this, recording),
         ).joinToString("\n")
         if (savedInstanceState == null) note.setText(recording.note)
+        if (recording.note.isNotEmpty()) note.visibility = View.VISIBLE
 
         if (!player.open(app.store.file(recording.id))) {
             Toast.makeText(this, R.string.cannot_play, Toast.LENGTH_LONG).show()
@@ -50,9 +59,8 @@ class PlayerActivity : BaseActivity() {
         setUpPlayback()
         setUpActions()
         showPosition()
-        showBoost()
-        showSpeed()
         showFavourite()
+        if (savedInstanceState == null) player.play()
     }
 
     override fun onPause() {
@@ -86,16 +94,6 @@ class PlayerActivity : BaseActivity() {
         play.setOnClickListener { player.toggle() }
         onClick(R.id.rewind) { jump(-JUMP_MS) }
         onClick(R.id.forward) { jump(JUMP_MS) }
-        onClick(R.id.boost) {
-            val next = BOOSTS.keys.indexOf(app.settings.playbackBoost) + 1
-            app.settings.playbackBoost = BOOSTS.keys.elementAt(next % BOOSTS.size)
-            player.setBoost(app.settings.playbackBoost)
-            showBoost()
-        }
-        onClick(R.id.speed) {
-            player.speed = SPEEDS[(SPEEDS.indexOf(player.speed) + 1) % SPEEDS.size]
-            showSpeed()
-        }
     }
 
     private fun setUpActions() {
@@ -105,12 +103,41 @@ class PlayerActivity : BaseActivity() {
             showFavourite()
         }
         onClick(R.id.share) { actions.share(recording) }
-        onClick(R.id.save) { chooseSaveLocation() }
-        onClick(R.id.delete) { actions.delete(recording, ::finish) }
-        val number = recording.number
-        findViewById<View>(R.id.block).visibility = if (number == null) View.GONE else View.VISIBLE
-        if (number != null) onClick(R.id.block) { actions.neverRecord(number) }
+        onClick(R.id.delete) { actions.delete(listOf(recording), ::finish) }
+        onClick(R.id.edit_note, ::editNote)
+        onClick(R.id.more, ::showMore)
     }
+
+    private fun editNote() {
+        note.visibility = View.VISIBLE
+        note.requestFocus()
+        note.setSelection(note.length())
+        getSystemService(InputMethodManager::class.java).showSoftInput(note, InputMethodManager.SHOW_IMPLICIT)
+    }
+
+    private fun showMore() = PopupMenu(this, findViewById(R.id.more)).apply {
+        val speeds = menu.addSubMenu(getString(R.string.speed, name(player.speed)))
+        SPEEDS.forEachIndexed { index, speed ->
+            speeds.add(1, index, index, "${name(speed)}×").setChecked(speed == player.speed)
+                .setOnMenuItemClickListener { player.speed = speed; true }
+        }
+        speeds.setGroupCheckable(1, true, true)
+        val boosts = menu.addSubMenu(R.string.boost)
+        BOOSTS.entries.forEachIndexed { index, (gain, label) ->
+            boosts.add(1, index, index, label).setChecked(gain == app.settings.playbackBoost).setOnMenuItemClickListener {
+                app.settings.playbackBoost = gain
+                player.setBoost(gain)
+                true
+            }
+        }
+        boosts.setGroupCheckable(1, true, true)
+        menu.add(R.string.save_copy).setOnMenuItemClickListener { chooseSaveLocation(); true }
+        recording.number?.let { number ->
+            menu.add(R.string.never_record).setOnMenuItemClickListener { actions.neverRecord(number); true }
+        }
+    }.show()
+
+    private fun name(speed: Float) = speed.toString().removeSuffix(".0")
 
     private fun jump(milliseconds: Int) {
         player.seekTo(player.position + milliseconds)
@@ -125,14 +152,6 @@ class PlayerActivity : BaseActivity() {
         play.contentDescription = getString(if (playing) R.string.pause else R.string.play)
         play.removeCallbacks(updatePosition)
         if (playing) play.postDelayed(updatePosition, 250)
-    }
-
-    private fun showBoost() =
-        findViewById<TextView>(R.id.boost).setText(BOOSTS[app.settings.playbackBoost] ?: R.string.boost_off)
-
-    private fun showSpeed() {
-        val text = player.speed.toString().removeSuffix(".0")
-        findViewById<TextView>(R.id.speed).text = getString(R.string.speed, text)
     }
 
     private fun showFavourite() = findViewById<ImageButton>(R.id.favourite)
@@ -176,6 +195,7 @@ class PlayerActivity : BaseActivity() {
 
         private const val REQUEST_SAVE = 1
         private const val JUMP_MS = 10_000
+        private const val DIM = 0.6f
         private val SPEEDS = listOf(1f, 1.5f, 2f)
 
         /** Gain in millibels and its label. */

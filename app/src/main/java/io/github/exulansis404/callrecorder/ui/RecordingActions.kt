@@ -23,13 +23,21 @@ class RecordingActions(private val activity: Activity) {
         activity.startActivity(Intent.createChooser(intent, null))
     }
 
-    fun delete(recording: Recording, onDeleted: () -> Unit = {}) {
+    fun delete(recordings: List<Recording>, onDeleted: () -> Unit) {
+        val single = recordings.singleOrNull()
+        val favourites = recordings.count { it.favourite }
+        val warning = activity.getString(R.string.delete_warning)
         AlertDialog.Builder(activity)
-            .setTitle(R.string.delete_question)
-            .setMessage(R.string.delete_warning)
+            .setTitle(
+                if (single != null) activity.getString(R.string.delete_question)
+                else activity.getString(R.string.delete_many_question, recordings.size),
+            )
+            .setMessage(
+                if (favourites == 0) warning else activity.getString(R.string.delete_favourites, favourites) + "\n" + warning,
+            )
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
-                activity.app.store.delete(recording.id)
+                activity.app.store.delete(recordings.map { it.id })
                 onDeleted()
             }
             .show()

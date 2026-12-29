@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.EditText
 import android.widget.ListView
-import android.widget.PopupMenu
 import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.RecorderService
@@ -51,12 +50,16 @@ class MainActivity : BaseActivity() {
         findViewById<ListView>(R.id.list).apply {
             emptyView = this@MainActivity.findViewById(R.id.empty)
             adapter = this@MainActivity.adapter
-            setOnItemClickListener { _, _, position, _ -> play(this@MainActivity.adapter.getItem(position)) }
-            setOnItemLongClickListener { _, row, position, _ ->
-                showMenu(row, this@MainActivity.adapter.getItem(position))
+            setOnItemClickListener { _, _, position, _ ->
+                val recording = this@MainActivity.adapter.getItem(position)
+                if (this@MainActivity.adapter.selection == null) play(recording) else toggle(recording)
+            }
+            setOnItemLongClickListener { _, _, position, _ ->
+                toggle(this@MainActivity.adapter.getItem(position))
                 true
             }
         }
+        setUpSelection()
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) = Unit
@@ -107,6 +110,8 @@ class MainActivity : BaseActivity() {
     private fun showRecordings() {
         Filter.entries.forEachIndexed { index, value -> filters.getChildAt(index).isSelected = value == filter }
         adapter.items = app.store.search(search.text.toString(), filter)
+        // Nothing stays chosen that can no longer be seen.
+        adapter.selection?.let { chosen -> select(chosen intersect adapter.items.map { it.id }.toSet()) }
         val filtered = filter != Filter.ALL || search.text.isNotBlank()
         findViewById<TextView>(R.id.empty_title).setText(if (filtered) R.string.no_results else R.string.no_recordings)
         findViewById<TextView>(R.id.empty_text)
@@ -171,13 +176,36 @@ class MainActivity : BaseActivity() {
     private fun play(recording: Recording) =
         startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_ID, recording.id))
 
-    private fun showMenu(anchor: View, recording: Recording) = PopupMenu(this, anchor).apply {
-        menu.add(R.string.share).setOnMenuItemClickListener { actions.share(recording); true }
-        recording.number?.let { number ->
-            menu.add(R.string.never_record).setOnMenuItemClickListener { actions.neverRecord(number); true }
+    // Choosing several recordings
+
+    /** Starts choosing, or changes what is chosen. Null ends it. */
+    private fun select(ids: Set<Long>?) {
+        adapter.selection = ids
+        findViewById<View>(R.id.header).visibility = if (ids == null) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.selection).visibility = if (ids == null) View.GONE else View.VISIBLE
+        backAction = if (ids == null) null else ({ select(null) })
+        if (ids == null) return
+        findViewById<TextView>(R.id.selection_count).text = getString(R.string.selected_count, ids.size)
+        findViewById<View>(R.id.selection_delete).visibility = if (ids.isEmpty()) View.INVISIBLE else View.VISIBLE
+    }
+
+    private fun toggle(recording: Recording) {
+        val chosen = adapter.selection.orEmpty()
+        select(if (recording.id in chosen) chosen - recording.id else chosen + recording.id)
+    }
+
+    private fun setUpSelection() {
+        findViewById<View>(R.id.select).setOnClickListener { if (adapter.count > 0) select(emptySet()) }
+        findViewById<View>(R.id.selection_close).setOnClickListener { select(null) }
+        findViewById<View>(R.id.selection_all).setOnClickListener {
+            val all = adapter.items.map { it.id }.toSet()
+            select(if (adapter.selection == all) emptySet() else all)
         }
-        menu.add(R.string.delete).setOnMenuItemClickListener { actions.delete(recording); true }
-    }.show()
+        findViewById<View>(R.id.selection_delete).setOnClickListener {
+            val chosen = adapter.items.filter { it.id in adapter.selection.orEmpty() }
+            if (chosen.isNotEmpty()) actions.delete(chosen) { select(null) }
+        }
+    }
 
     private fun open(screen: Class<*>) = startActivity(Intent(this, screen))
 

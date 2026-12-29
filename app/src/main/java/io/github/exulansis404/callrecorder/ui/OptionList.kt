@@ -54,6 +54,18 @@ class OptionList(private val container: ViewGroup) {
         container.getChildAt(container.childCount - 1).findViewById<TextView>(R.id.option_title).text = title
     }
 
+    /** Shows what a row in Android's settings looks like and where to tap it. */
+    fun picture(title: String, withSwitch: Boolean = false, tapSwitch: Boolean = false, times: Int = 1) {
+        val view = inflater.inflate(R.layout.row_picture, container, false)
+        view.findViewById<TextView>(R.id.picture_title).text = title
+        if (withSwitch) view.findViewById<View>(R.id.picture_switch).visibility = View.VISIBLE
+        if (times > 1) view.findViewById<TextView>(R.id.picture_times).text = "×$times"
+        val target = view.findViewById<View>(if (tapSwitch) R.id.picture_switch else R.id.picture_title)
+        target.setBackgroundResource(R.drawable.bg_highlight)
+        view.findViewById<View>(if (tapSwitch) R.id.picture_switch_tap else R.id.picture_title_tap).visibility = View.VISIBLE
+        container.addView(view)
+    }
+
     private fun row(title: Int, text: String?): View {
         val view = inflater.inflate(R.layout.row_option, container, false)
         view.findViewById<TextView>(R.id.option_title).setText(title)

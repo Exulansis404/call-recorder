@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
@@ -13,6 +12,8 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Settings
@@ -24,22 +25,26 @@ abstract class BaseActivity : Activity() {
     private var shownMode = Settings.THEME_SYSTEM
     private var shownLanguage = ""
 
-    /** Forces light or dark when the user has overridden the system appearance. */
-    override fun attachBaseContext(systemContext: Context) {
-        val newBase = Languages.wrap(systemContext)
-        val mode = Settings.themeMode(newBase)
-        if (mode == Settings.THEME_SYSTEM) {
-            super.attachBaseContext(newBase)
-            return
+    /** Changes to the theme that only this screen has. */
+    protected open val themeOverlay: Int? = null
+
+    /** What the back gesture does instead of closing the screen, or null. */
+    protected var backAction: (() -> Unit)? = null
+        set(value) {
+            field = value
+            if (Build.VERSION.SDK_INT < 33) return
+            (backCallback as OnBackInvokedCallback?)?.let(onBackInvokedDispatcher::unregisterOnBackInvokedCallback)
+            backCallback = value?.let { action -> OnBackInvokedCallback { action() } }?.also {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, it)
+            }
         }
-        val night = if (mode == Settings.THEME_DARK) {
-            Configuration.UI_MODE_NIGHT_YES
-        } else {
-            Configuration.UI_MODE_NIGHT_NO
-        }
-        val override = Configuration(newBase.resources.configuration)
-        override.uiMode = (override.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
-        super.attachBaseContext(newBase.createConfigurationContext(override))
+    private var backCallback: Any? = null
+
+    override fun attachBaseContext(systemContext: Context) = super.attachBaseContext(Appearance.wrap(systemContext))
+
+    @Deprecated("Android versions before 16 still call it.")
+    override fun onBackPressed() {
+        backAction?.invoke() ?: super.onBackPressed()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +52,7 @@ abstract class BaseActivity : Activity() {
         shownMode = app.settings.themeMode
         shownLanguage = Languages.chosen(this)
         setTheme(shownPalette.style)
+        themeOverlay?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
     }
 

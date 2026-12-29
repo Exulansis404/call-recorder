@@ -25,15 +25,13 @@ class TermsActivity : BaseActivity() {
             setOnClickListener { agree() }
         }
         findViewById<View>(R.id.back).setOnClickListener { leave() }
+        backAction = ::leave
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_TICKED, ticked)
     }
-
-    @Deprecated("The replacement needs Android 13.")
-    override fun onBackPressed() = leave()
 
     /** Leaving without agreeing closes the app. */
     private fun leave() = if (app.settings.agreed) finish() else finishAffinity()

@@ -54,6 +54,14 @@
     <string name="save_copy">Save a copy</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="more">More</string>
+    <string name="select">Select recordings</string>
+    <string name="select_all">Select all</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="delete_many_question">Delete %1$d recordings?</string>
+    <string name="delete_favourites">Favourites among them: %1$d.</string>
+    <string name="pad_help">Open “Pair device with pairing code”, then type its 6 digits here.</string>
     <string name="delete_question">Delete this recording?</string>
     <string name="delete_warning">It cannot be restored.</string>
     <string name="never_record">Never record this number</string>
@@ -159,7 +167,7 @@
     <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">Connect to Wi-Fi. Tap here, find “Wireless debugging” and turn its switch on. If your phone asks, tick “Always allow” and tap Allow. Then come back.</string>
     <string name="clear_sound_step_pair">3. Pair with a code</string>
-    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and leave the 6-digit code open. Pull down your notifications, open the one from CallShed, tap “Type code” and enter it. This pairs CallShed with this same phone. You need no other device.</string>
+    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Then tap “Pair device with pairing code”. A small CallShed keypad floats on top: type the 6 digits there. This pairs CallShed with this same phone. You need no other device.</string>
     <string name="clear_sound_code_title">Type the pairing code</string>
     <string name="clear_sound_code_hint">6-digit code</string>
     <string name="clear_sound_failed">It did not work: %1$s. Check that Wireless debugging is on, then try again.</string>
