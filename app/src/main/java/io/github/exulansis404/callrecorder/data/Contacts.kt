@@ -21,8 +21,11 @@ object Contacts {
     class LoggedCall(val number: String?, val startedAt: Long, val answered: Boolean)
 
     /** The newest call in the call log that began after [since]. */
+    fun canReadCallLog(context: Context) =
+        context.checkSelfPermission(READ_CALL_LOG) == PERMISSION_GRANTED
+
     fun lastCallSince(context: Context, since: Long): LoggedCall? {
-        if (context.checkSelfPermission(READ_CALL_LOG) != PERMISSION_GRANTED) return null
+        if (!canReadCallLog(context)) return null
         return context.contentResolver.query(
             CallLog.Calls.CONTENT_URI,
             arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.DURATION),
