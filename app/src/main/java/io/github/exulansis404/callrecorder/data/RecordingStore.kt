@@ -89,8 +89,10 @@ class RecordingStore(context: Context) : SQLiteOpenHelper(context, "recordings.d
             .use { cursor -> List(cursor.count) { cursor.moveToPosition(it); cursor.toRecording() } }
     }
 
-    fun delete(id: Long) {
-        remove(id)
+    fun delete(id: Long) = delete(listOf(id))
+
+    fun delete(ids: List<Long>) {
+        ids.forEach(::remove)
         changes.emit()
     }
 

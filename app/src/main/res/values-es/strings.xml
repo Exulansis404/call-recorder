@@ -47,6 +47,14 @@
     <string name="save_copy">Guardar una copia</string>
     <string name="delete">Eliminar</string>
     <string name="cancel">Cancelar</string>
+    <string name="close">Cerrar</string>
+    <string name="more">Más</string>
+    <string name="select">Seleccionar grabaciones</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="selected_count">Seleccionadas: %1$d</string>
+    <string name="delete_many_question">¿Eliminar %1$d grabaciones?</string>
+    <string name="delete_favourites">Favoritas entre ellas: %1$d.</string>
+    <string name="pad_help">Abre “Pair device with pairing code” (Vincular con código) y escribe aquí sus 6 dígitos.</string>
     <string name="delete_question">¿Eliminar esta grabación?</string>
     <string name="delete_warning">No se puede recuperar.</string>
     <string name="never_record">No grabar nunca este número</string>
@@ -152,7 +160,7 @@
     <string name="clear_sound_step_wireless">2. Activar Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">Conéctate a una red wifi. Toca aquí, busca “Wireless debugging” (Depuración inalámbrica) y activa el interruptor. Si el teléfono pregunta, marca “Always allow” (Permitir siempre) y toca Allow (Permitir). Luego vuelve.</string>
     <string name="clear_sound_step_pair">3. Vincular con un código</string>
-    <string name="clear_sound_step_pair_help">Toca aquí y luego toca las palabras “Wireless debugging” (Depuración inalámbrica), no el interruptor. Toca “Pair device with pairing code” (Vincular con código) y deja abierto el código de 6 dígitos. Baja las notificaciones, abre la de CallShed, toca “Escribir código” e introdúcelo. Esto vincula CallShed con este mismo teléfono. No necesitas otro dispositivo.</string>
+    <string name="clear_sound_step_pair_help">Toca aquí y luego toca las palabras “Wireless debugging” (Depuración inalámbrica), no el interruptor. Después toca “Pair device with pairing code” (Vincular con código). Arriba aparece un pequeño teclado de CallShed: escribe ahí los 6 dígitos. Esto vincula CallShed con este mismo teléfono. No necesitas otro dispositivo.</string>
     <string name="clear_sound_code_title">Escribe el código de vinculación</string>
     <string name="clear_sound_code_hint">Código de 6 dígitos</string>
     <string name="clear_sound_failed">No funcionó: %1$s. Comprueba que Wireless debugging está activado e inténtalo de nuevo.</string>

@@ -47,6 +47,14 @@
     <string name="save_copy">حفظ نسخة</string>
     <string name="delete">حذف</string>
     <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="more">المزيد</string>
+    <string name="select">تحديد التسجيلات</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="selected_count">تم تحديد %1$d</string>
+    <string name="delete_many_question">حذف التسجيلات المحددة (%1$d)؟</string>
+    <string name="delete_favourites">المفضلة منها: %1$d.</string>
+    <string name="pad_help">افتح “Pair device with pairing code”، ثم اكتب أرقامه الستة هنا.</string>
     <string name="delete_question">حذف هذا التسجيل؟</string>
     <string name="delete_warning">لا يمكن استعادته.</string>
     <string name="never_record">عدم تسجيل هذا الرقم أبداً</string>
@@ -152,7 +160,7 @@
     <string name="clear_sound_step_wireless">2. تشغيل Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">اتصل بالواي فاي. اضغط هنا، وابحث عن “Wireless debugging” وشغّل مفتاحه. إذا سألك الهاتف، فحدد “Always allow” واضغط Allow. ثم ارجع.</string>
     <string name="clear_sound_step_pair">3. الاقتران برمز</string>
-    <string name="clear_sound_step_pair_help">اضغط هنا، ثم اضغط على كلمتي “Wireless debugging” وليس على المفتاح. اضغط “Pair device with pairing code” واترك الرمز المكون من 6 أرقام مفتوحاً. اسحب الإشعارات للأسفل، وافتح إشعار CallShed، واضغط “كتابة الرمز” وأدخله. هذا يقرن CallShed بهذا الهاتف نفسه. لا تحتاج إلى جهاز آخر.</string>
+    <string name="clear_sound_step_pair_help">اضغط هنا، ثم اضغط على كلمتي “Wireless debugging” وليس على المفتاح. ثم اضغط “Pair device with pairing code”. ستظهر في الأعلى لوحة أرقام صغيرة من CallShed: اكتب الأرقام الستة فيها. هذا يقرن CallShed بهذا الهاتف نفسه. لا تحتاج إلى جهاز آخر.</string>
     <string name="clear_sound_code_title">اكتب رمز الاقتران</string>
     <string name="clear_sound_code_hint">رمز من 6 أرقام</string>
     <string name="clear_sound_failed">لم ينجح: %1$s. تأكد من أن Wireless debugging مفعّل، ثم حاول مجدداً.</string>

@@ -47,6 +47,14 @@
     <string name="save_copy">کاپی محفوظ کریں</string>
     <string name="delete">حذف کریں</string>
     <string name="cancel">منسوخ کریں</string>
+    <string name="close">بند کریں</string>
+    <string name="more">مزید</string>
+    <string name="select">ریکارڈنگز منتخب کریں</string>
+    <string name="select_all">سب منتخب کریں</string>
+    <string name="selected_count">%1$d منتخب</string>
+    <string name="delete_many_question">%1$d ریکارڈنگز حذف کریں؟</string>
+    <string name="delete_favourites">ان میں پسندیدہ: %1$d۔</string>
+    <string name="pad_help">“Pair device with pairing code” کھولیں، پھر اس کے 6 ہندسے یہاں لکھیں۔</string>
     <string name="delete_question">یہ ریکارڈنگ حذف کریں؟</string>
     <string name="delete_warning">اسے واپس نہیں لایا جا سکتا۔</string>
     <string name="never_record">یہ نمبر کبھی ریکارڈ نہ کریں</string>
@@ -152,7 +160,7 @@
     <string name="clear_sound_step_wireless">2. Wireless debugging آن کریں</string>
     <string name="clear_sound_step_wireless_help">وائی فائی سے جڑیں۔ یہاں ٹیپ کریں، “Wireless debugging” تلاش کریں اور اس کا سوئچ آن کریں۔ اگر فون پوچھے تو “Always allow” پر نشان لگائیں اور Allow پر ٹیپ کریں۔ پھر واپس آئیں۔</string>
     <string name="clear_sound_step_pair">3. کوڈ سے پیئر کریں</string>
-    <string name="clear_sound_step_pair_help">یہاں ٹیپ کریں، پھر سوئچ پر نہیں بلکہ “Wireless debugging” کے الفاظ پر ٹیپ کریں۔ “Pair device with pairing code” پر ٹیپ کریں اور 6 ہندسوں کا کوڈ کھلا رکھیں۔ اطلاعات نیچے کھینچیں، CallShed کی اطلاع کھولیں، “کوڈ لکھیں” پر ٹیپ کریں اور کوڈ درج کریں۔ اس سے CallShed اسی فون سے جڑتا ہے۔ کسی اور ڈیوائس کی ضرورت نہیں۔</string>
+    <string name="clear_sound_step_pair_help">یہاں ٹیپ کریں، پھر سوئچ پر نہیں بلکہ “Wireless debugging” کے الفاظ پر ٹیپ کریں۔ پھر “Pair device with pairing code” پر ٹیپ کریں۔ اوپر CallShed کا چھوٹا کی پیڈ نظر آئے گا: 6 ہندسے وہیں لکھیں۔ اس سے CallShed اسی فون سے جڑتا ہے۔ کسی اور ڈیوائس کی ضرورت نہیں۔</string>
     <string name="clear_sound_code_title">پیئرنگ کوڈ لکھیں</string>
     <string name="clear_sound_code_hint">6 ہندسوں کا کوڈ</string>
     <string name="clear_sound_failed">کام نہیں ہوا: %1$s۔ دیکھیں کہ Wireless debugging آن ہے، پھر دوبارہ کوشش کریں۔</string>

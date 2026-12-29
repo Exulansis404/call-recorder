@@ -5,6 +5,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:gravity="center_vertical"
@@ -20,10 +21,53 @@
             android:text="@string/app_name" />
 
         <ImageButton
+            android:id="@+id/select"
+            style="@style/IconButton"
+            android:contentDescription="@string/select"
+            android:src="@drawable/ic_select" />
+
+        <ImageButton
             android:id="@+id/settings"
             style="@style/IconButton"
             android:contentDescription="@string/settings"
             android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/selection"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/selection_close"
+            style="@style/IconButton"
+            android:contentDescription="@string/cancel"
+            android:src="@drawable/ic_close" />
+
+        <TextView
+            android:id="@+id/selection_count"
+            style="@style/Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite" />
+
+        <ImageButton
+            android:id="@+id/selection_all"
+            style="@style/IconButton"
+            android:contentDescription="@string/select_all"
+            android:src="@drawable/ic_select_all" />
+
+        <ImageButton
+            android:id="@+id/selection_delete"
+            style="@style/IconButton"
+            android:contentDescription="@string/delete"
+            android:src="@drawable/ic_delete" />
     </LinearLayout>
 
     <LinearLayout

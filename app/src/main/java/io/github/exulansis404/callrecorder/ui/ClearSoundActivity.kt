@@ -70,10 +70,14 @@ class ClearSoundActivity : BaseActivity() {
         options.action(R.string.clear_sound_step_developer, getString(R.string.clear_sound_step_developer_help), R.drawable.ic_next) {
             open(Settings.ACTION_DEVICE_INFO_SETTINGS)
         }
+        options.picture("Build number", times = 7)
         options.action(R.string.clear_sound_step_wireless, getString(R.string.clear_sound_step_wireless_help), R.drawable.ic_next) {
             openWirelessDebugging()
         }
+        options.picture("Wireless debugging", withSwitch = true, tapSwitch = true)
         options.action(R.string.clear_sound_step_pair, getString(R.string.clear_sound_step_pair_help), R.drawable.ic_next, ::pair)
+        options.picture("Wireless debugging", withSwitch = true)
+        options.picture("Pair device with pairing code")
     }
 
     private fun showWifiWarning() {
@@ -99,7 +103,7 @@ class ClearSoundActivity : BaseActivity() {
     }
 
     private fun pair() {
-        if (!Notifications(this).canShowSetup()) {
+        if (!ClearSoundSetup.hasPad && !Notifications(this).canShowSetup()) {
             Toast.makeText(this, R.string.clear_sound_allow_notifications, Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             return
