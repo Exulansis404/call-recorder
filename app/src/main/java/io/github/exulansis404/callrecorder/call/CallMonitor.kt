@@ -104,8 +104,8 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     fun onAccessibilityEvent(event: AccessibilityEvent) {
         identifier.onEvent(event)
         val call = current ?: return
-        if (call.source == null && identifier.identify(call)) {
-            handler.removeCallbacks(identifyDeadline)
+        if (!call.isPhone && identifier.identify(call)) {
+            if (call.source != null) handler.removeCallbacks(identifyDeadline)
             listener.onCallChanged(call)
         }
     }
@@ -170,7 +170,10 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
     private fun begin(call: Call) {
         handler.removeCallbacks(startCheck)
         current = call
-        if (!call.isPhone && !identifier.identify(call)) handler.postDelayed(identifyDeadline, IDENTIFY_LIMIT_MS)
+        if (!call.isPhone) {
+            identifier.identify(call)
+            if (call.source == null) handler.postDelayed(identifyDeadline, IDENTIFY_LIMIT_MS)
+        }
         if (Build.VERSION.SDK_INT < 31) handler.postDelayed(poll, POLL_INTERVAL_MS)
         listener.onCallStarted(call)
     }
