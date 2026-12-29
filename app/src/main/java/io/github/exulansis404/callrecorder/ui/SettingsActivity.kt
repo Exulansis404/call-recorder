@@ -17,6 +17,8 @@ import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
 import io.github.exulansis404.callrecorder.notice.CountryRules
 import io.github.exulansis404.callrecorder.notice.Rule
+import io.github.exulansis404.callrecorder.pause.ForegroundApp
+import io.github.exulansis404.callrecorder.pause.SecureSettings
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.update.UpdatePrompt
 import io.github.exulansis404.callrecorder.update.Updater
@@ -241,6 +243,38 @@ class SettingsActivity : BaseActivity() {
             }
         }
         options.switch(R.string.app_lock, R.string.app_lock_help, settings.appLock, onChange = ::setAppLock)
+        showPause()
+    }
+
+    private fun showPause() {
+        options.card()
+        options.switch(R.string.pause_title, R.string.pause_help, settings.pauseForApps) {
+            settings.pauseForApps = it
+            showOptions()
+            true
+        }
+        if (!settings.pauseForApps) return
+        val chosen = settings.pauseApps.size
+        options.action(
+            R.string.pause_apps,
+            if (chosen == 0) getString(R.string.pause_apps_none) else getString(R.string.pause_apps_count, chosen),
+            R.drawable.ic_next,
+        ) { startActivity(Intent(this, SensitiveAppsActivity::class.java)) }
+        when {
+            !SecureSettings.canWrite(this) ->
+                options.action(R.string.pause_needs_pairing, getString(R.string.pause_needs_pairing_help), R.drawable.ic_next) {
+                    startActivity(Intent(this, ClearSoundActivity::class.java))
+                }
+            !ForegroundApp.hasAccess(this) ->
+                options.action(R.string.pause_usage, getString(R.string.pause_usage_help), R.drawable.ic_next, ::openUsageAccess)
+        }
+        options.text(R.string.pause_tile_help)
+    }
+
+    private fun openUsageAccess() = try {
+        startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
+    } catch (_: ActivityNotFoundException) {
+        startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
     }
 
     private fun setAppLock(enabled: Boolean): Boolean {

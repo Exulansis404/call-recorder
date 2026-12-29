@@ -42,7 +42,15 @@ class OptionList(private val container: ViewGroup) {
 
     /** [onChange] returns whether the new value was accepted. A locked switch is grey and does nothing. */
     fun switch(title: Int, text: Int?, checked: Boolean, locked: Boolean = false, onChange: (Boolean) -> Boolean) {
-        val view = row(title, text?.let(container.context::getString))
+        setSwitch(row(container.context.getString(title), text?.let(container.context::getString)), checked, locked, onChange)
+    }
+
+    /** A switch with a free-text title, for something named at run time such as an app. */
+    fun switch(title: String, text: String?, checked: Boolean, onChange: (Boolean) -> Boolean) {
+        setSwitch(row(title, text), checked, locked = false, onChange)
+    }
+
+    private fun setSwitch(view: View, checked: Boolean, locked: Boolean, onChange: (Boolean) -> Boolean) {
         if (locked) view.alpha = LOCKED_ALPHA
         val toggle = view.findViewById<Switch>(R.id.option_switch)
         toggle.visibility = View.VISIBLE
@@ -57,10 +65,11 @@ class OptionList(private val container: ViewGroup) {
     }
 
     /** Puts a picture in front of the newest row. */
-    fun lead(icon: Int) = target.getChildAt(target.childCount - 1).findViewById<ImageView>(R.id.option_lead).run {
-        setImageResource(icon)
-        visibility = View.VISIBLE
-    }
+    fun lead(icon: Int) = leadView().run { setImageResource(icon); visibility = View.VISIBLE }
+
+    fun lead(icon: android.graphics.drawable.Drawable) = leadView().run { setImageDrawable(icon); visibility = View.VISIBLE }
+
+    private fun leadView() = target.getChildAt(target.childCount - 1).findViewById<ImageView>(R.id.option_lead)
 
     fun action(title: Int, text: String?, icon: Int? = null, onClick: (() -> Unit)? = null) {
         val view = row(title, text)
@@ -90,9 +99,11 @@ class OptionList(private val container: ViewGroup) {
         target.addView(view)
     }
 
-    private fun row(title: Int, text: String?): View {
+    private fun row(title: Int, text: String?) = row(container.context.getString(title), text)
+
+    private fun row(title: CharSequence, text: String?): View {
         val view = inflater.inflate(R.layout.row_option, target, false)
-        view.findViewById<TextView>(R.id.option_title).setText(title)
+        view.findViewById<TextView>(R.id.option_title).text = title
         view.findViewById<TextView>(R.id.option_text).apply {
             this.text = text
             visibility = if (text == null) View.GONE else View.VISIBLE

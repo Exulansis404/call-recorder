@@ -52,6 +52,13 @@ class Notifications(private val context: Context) {
 
     fun withdrawOffer() = manager.cancel(ID_OFFER)
 
+    /** Shown while CallShed is switched off for a banking app. */
+    fun paused(): Notification = builder(CHANNEL_CALLS, R.drawable.ic_notify_record)
+        .setContentTitle(context.getString(R.string.pause_notification))
+        .setContentText(context.getString(R.string.pause_notification_help))
+        .setOngoing(true)
+        .build()
+
     fun alert(title: Int, text: Int) = manager.notify(
         ID_ALERT,
         builder(CHANNEL_ALERTS, R.drawable.ic_notify_call)
@@ -175,6 +182,7 @@ class Notifications(private val context: Context) {
 
     companion object {
         const val ID_RECORDING = 1
+        const val ID_PAUSED = 8
         private const val ID_OFFER = 2
         private const val ID_ALERT = 3
         private const val ID_SETUP = 4

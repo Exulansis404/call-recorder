@@ -105,6 +105,21 @@ P2=$(pcount)
 adb emu gsm call 5552888 >/dev/null; sleep 3; adb shell input keyevent KEYCODE_CALL; sleep 7; adb emu gsm cancel 5552888 >/dev/null; sleep 13
 P3=$(pcount); say "files real phone: before $P2 after $P3 (want +1)"
 adb logcat -d | grep " CallRecorder" | tail -4 | cut -c1-150 | sed "s/^/SMOKE [$API] phantom /"
+# Pause for banking apps: CallShed switches its own accessibility off while a chosen app is open (issue: banking).
+adb shell pm grant $PKG android.permission.WRITE_SECURE_SETTINGS 2>&1 | tail -1
+adb shell appops set $PKG android:get_usage_stats allow 2>&1 | tail -1
+adb shell am force-stop $PKG
+adb shell "sed -i 's#</map>#<boolean name=\"pause_for_apps\" value=\"true\" /><set name=\"pause_apps\"><string>com.whatsapp</string></set></map>#' /data/data/$PKG/shared_prefs/settings.xml" 2>&1 | tail -1
+adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; adb shell settings put secure accessibility_enabled 1; sleep 8
+acc(){ adb shell settings get secure enabled_accessibility_services | tr -d '\r'; }
+hasacc(){ acc | grep -qi callrecorder && echo yes || echo no; }
+say "pause before: callshed_on=$(hasacc) wifi=$(adb shell settings get global adb_wifi_enabled | tr -d '\r')"
+adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 10
+say "pause during bank: callshed_on=$(hasacc) wifi=$(adb shell settings get global adb_wifi_enabled | tr -d '\r') pausesvc=$(adb shell dumpsys activity services $PKG 2>/dev/null | grep -c PauseService)"
+adb shell am force-stop com.whatsapp; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; sleep 12
+say "pause after leaving: callshed_on=$(hasacc)"
+adb logcat -d | grep -iE " PauseService|SecureSettings" | tail -6 | cut -c1-160 | sed "s/^/SMOKE [$API] pause /"
+adb shell settings get global adb_wifi_enabled >/dev/null
 playing(){ say "playing $1: $(adb shell dumpsys audio | grep -A40 'players:' | grep USAGE_MEDIA | grep -c state:started)"; }
 adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot l1list; find "Ayesha Rahman"; A=$XY; adb shell input tap $A; sleep 1; playing open; shot l2popup
 adb shell input tap 540 250; sleep 1; playing outside; shot l3closed; adb shell input tap $A; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; playing back
