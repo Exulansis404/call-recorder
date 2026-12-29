@@ -66,14 +66,15 @@ class CodePad(private val service: AccessibilityService, private val onCode: (St
             minOf(service.resources.displayMetrics.widthPixels, (MAX_WIDTH_DP * density).toInt()) - (2 * MARGIN_DP * density).toInt(),
             LayoutParams.WRAP_CONTENT,
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            LayoutParams.FLAG_NOT_FOCUSABLE,
+            LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         )
         params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         params.y = (MARGIN_DP * density).toInt()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android does not always keep such a window below the status bar by itself.
+            // Measured from the very top, because Android is not consistent about the status bar.
             params.fitInsetsTypes = 0
+            params.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             params.y += windows.maximumWindowMetrics.windowInsets
                 .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
         }
