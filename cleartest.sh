@@ -1,4 +1,5 @@
 #!/bin/bash
+which tesseract >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq tesseract-ocr; } >/dev/null 2>&1; python3 -c 'import PIL' 2>/dev/null || pip install -q --break-system-packages pillow
 PKG=io.github.exulansis404.callrecorder; API=$1; mkdir -p shots; B=http://localhost:8787/api
 say(){ echo "SMOKE [$API] $*"; }
 shot(){ sleep 2; adb exec-out screencap -p > shots/$API-$1.png; }
@@ -50,8 +51,15 @@ dev; find "Wireless debugging"; [ -z "$XY" ] && { dev; adb shell input swipe 500
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; find "3. Pair with a code"; S=$XY; sleep 6; adb logcat -c
 adb shell input tap $S; sleep 5; shot p1pad; adb shell input tap $W; sleep 2; shot p2wireless; adb shell input tap $P; sleep 3; shot p3code
 type(){ read GX GY GW GH <<<$(adb logcat -d | grep -oE 'SMOKE pad [0-9 ]+' | tail -1 | cut -c11-); say "keys at $GX $GY $GW $GH"; for d in $(echo $1 | grep -o .); do n=$(echo "12345<67890" | grep -bo $d | cut -d: -f1); adb shell input tap $((GX+GW*(2*(n%6)+1)/12)) $((GY+GH*(2*(n/6)+1)/4)); done; }
-code(){ adb logcat -d | grep -oE 'updateUIPairCode: [0-9]{6}' | tail -1 | grep -oE '[0-9]{6}$'; }
-C0=$(code); adb shell input keyevent KEYCODE_BACK; sleep 3; shot p3closed; adb shell input tap $P; sleep 4; shot p3again; C1=$(code); say "code first $C0 reopened $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
+code(){ adb exec-out screencap -p >o.png; python3 - <<'P'
+import subprocess,re
+from PIL import Image
+im=Image.open('o.png').convert('L'); w,h=im.size
+t=subprocess.run(['tesseract','-','-','--psm','6'],input=(im.crop((0,int(h*.33),w,int(h*.75))).save('c.png'),open('c.png','rb').read())[1],capture_output=True).stdout.decode()
+m=re.search(r'\b(\d{3} ?\d{3})\b',t); print(m.group(1).replace(' ','') if m else '')
+P
+}
+C0=$(code); adb shell input keyevent KEYCODE_BACK; sleep 3; shot p3closed; adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input tap $P; sleep 4; shot p3again; C1=$(code); say "code first $C0 reopened $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
 C2=$(code); say "code after wrong $C2"; type $C2; shot p7again; sleep 14; shot p8done; sleep 14; shot p9back; adb logcat -d | grep -iE "pairing|adbwifi|AdbDebugging|WirelessDebug" | tail -40 | cut -c1-200 | sed "s/^/SMOKE [$API] pairlog /"; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] right /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 16; shot c9check
