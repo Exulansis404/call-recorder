@@ -3,11 +3,13 @@ package io.github.exulansis404.callrecorder.ui
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.graphics.PixelFormat
+import android.os.Build
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.widget.GridLayout
@@ -69,6 +71,12 @@ class CodePad(private val service: AccessibilityService, private val onCode: (St
         )
         params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         params.y = (MARGIN_DP * density).toInt()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Android does not always keep such a window below the status bar by itself.
+            params.fitInsetsTypes = 0
+            params.y += windows.maximumWindowMetrics.windowInsets
+                .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
+        }
         addKeys(pad.findViewById(R.id.pad_keys), (KEY_HEIGHT_DP * density).toInt(), (KEY_GAP_DP * density).toInt())
         pad.findViewById<View>(R.id.pad_close).setOnClickListener { close() }
         makeMovable(pad, params)
