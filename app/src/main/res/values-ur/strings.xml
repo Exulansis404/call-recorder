@@ -127,7 +127,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">صاف آواز کا سیٹ اپ</string>
     <string name="clear_sound_type_code">کوڈ لکھیں</string>
-    <string name="clear_sound_code_help">کوڈ کھلا رکھیں۔ اس اطلاع کو کھینچ کر کھولیں، “کوڈ لکھیں” پر ٹیپ کریں اور 6 ہندسے درج کریں۔</string>
+    <string name="clear_sound_code_help">1. “Pair device with pairing code” پر ٹیپ کریں۔\n2. 6 ہندسوں کا کوڈ کھلا رکھیں۔\n3. یہاں “کوڈ لکھیں” پر ٹیپ کر کے کوڈ درج کریں۔\nاس سے CallShed اسی فون سے جڑتا ہے۔ کسی اور ڈیوائس کی ضرورت نہیں۔</string>
     <string name="clear_sound_connecting">کنیکٹ ہو رہا ہے…</string>
     <string name="clear_sound_connecting_help">اس میں چند سیکنڈ لگتے ہیں۔</string>
     <string name="clear_sound_success_help">دونوں کی آواز صاف ریکارڈ ہوگی۔</string>
@@ -152,11 +152,9 @@
     <string name="clear_sound_step_wireless">2. Wireless debugging آن کریں</string>
     <string name="clear_sound_step_wireless_help">وائی فائی سے جڑیں۔ یہاں ٹیپ کریں، “Wireless debugging” تلاش کریں اور اس کا سوئچ آن کریں۔ اگر فون پوچھے تو “Always allow” پر نشان لگائیں اور Allow پر ٹیپ کریں۔ پھر واپس آئیں۔</string>
     <string name="clear_sound_step_pair">3. کوڈ سے پیئر کریں</string>
-    <string name="clear_sound_step_pair_help">یہاں ٹیپ کریں، پھر سوئچ پر نہیں بلکہ “Wireless debugging” کے الفاظ پر ٹیپ کریں۔ “Pair device with pairing code” پر ٹیپ کریں اور کوڈ کھلا رکھیں۔ اطلاعات نیچے کھینچیں، CallShed کی اطلاع چھوٹے تیر سے کھولیں، “کوڈ لکھیں” پر ٹیپ کریں اور کوڈ درج کریں۔</string>
-    <string name="clear_sound_pairing">کوڈ کا انتظار ہے۔ Wireless debugging پر واپس جانے کے لیے یہاں ٹیپ کریں۔</string>
+    <string name="clear_sound_step_pair_help">یہاں ٹیپ کریں، پھر سوئچ پر نہیں بلکہ “Wireless debugging” کے الفاظ پر ٹیپ کریں۔ “Pair device with pairing code” پر ٹیپ کریں اور 6 ہندسوں کا کوڈ کھلا رکھیں۔ اطلاعات نیچے کھینچیں، CallShed کی اطلاع کھولیں، “کوڈ لکھیں” پر ٹیپ کریں اور کوڈ درج کریں۔ اس سے CallShed اسی فون سے جڑتا ہے۔ کسی اور ڈیوائس کی ضرورت نہیں۔</string>
     <string name="clear_sound_code_title">پیئرنگ کوڈ لکھیں</string>
     <string name="clear_sound_code_hint">6 ہندسوں کا کوڈ</string>
-    <string name="clear_sound_no_dialog">پیئرنگ اسکرین نہیں ملی۔ دیکھیں کہ آپ وائی فائی پر ہیں، پھر مرحلہ 3 دوبارہ کریں۔</string>
     <string name="clear_sound_failed">کام نہیں ہوا: %1$s۔ دیکھیں کہ Wireless debugging آن ہے، پھر دوبارہ کوشش کریں۔</string>
     <string name="clear_sound_success">ہو گیا۔ صاف آواز آن ہے۔</string>
     <string name="clear_sound_done">صاف آواز سیٹ ہو گئی ہے۔ یہ Wireless debugging آن ہونے پر کام کرتی ہے، جس کے لیے وائی فائی چاہیے۔ فون ری اسٹارٹ کرنے یا وائی فائی چھوڑنے سے یہ بند ہو سکتی ہے۔ تب کالز مائیکروفون سے ریکارڈ ہوتی ہیں۔</string>

@@ -79,6 +79,6 @@ jobs:
             gh release upload "$TAG" CallShed.apk version.json --clobber
             echo "Refreshed release $TAG."
           else
-            gh release create "$TAG" CallShed.apk version.json --title "CallShed $VN" --generate-notes
+            gh release create "$TAG" CallShed.apk version.json --title "CallShed $VN" --generate-notes --latest
             echo "Created release $TAG."
           fi

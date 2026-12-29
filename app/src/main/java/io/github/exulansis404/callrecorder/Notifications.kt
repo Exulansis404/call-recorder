@@ -122,7 +122,7 @@ class Notifications(private val context: Context) {
      * Asks for the pairing code. Android closes the code as soon as its screen is left, so it has to
      * be typed right here.
      */
-    fun askForPairingCode() {
+    fun askForPairingCode(problem: String? = null) {
         // Next to older notifications this one would be folded, and its button hidden.
         manager.cancel(ID_ALERT)
         withdrawClearSoundOff()
@@ -134,7 +134,8 @@ class Notifications(private val context: Context) {
         )
         val action = Notification.Action.Builder(null, context.getString(R.string.clear_sound_type_code), answer)
             .addRemoteInput(input).build()
-        showSetup(R.string.clear_sound_code_title, context.getString(R.string.clear_sound_code_help)) { addAction(action) }
+        val help = listOfNotNull(problem, context.getString(R.string.clear_sound_code_help)).joinToString("\n\n")
+        showSetup(R.string.clear_sound_code_title, help) { addAction(action).setAutoCancel(false) }
     }
 
     fun showSetup(title: Int, text: String, extra: Notification.Builder.() -> Unit = {}) = manager.notify(

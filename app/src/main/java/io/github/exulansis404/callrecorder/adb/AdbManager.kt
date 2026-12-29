@@ -2,6 +2,7 @@ package io.github.exulansis404.callrecorder.adb
 
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import io.github.muntashirakon.adb.AdbStream
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
@@ -17,6 +18,8 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Date
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import javax.security.auth.x500.X500Principal
 
 /**
@@ -30,8 +33,13 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
     private val privateKey: PrivateKey
     private val certificate: X509Certificate
 
+    /** Stays the same until Wireless debugging is switched off. */
+    @Volatile
+    private var lastPort: Int? = null
+
     init {
         setApi(Build.VERSION.SDK_INT)
+        setTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         if (keyFile.exists() && certFile.exists()) {
             privateKey = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
             certificate = readCertificate(certFile.readBytes())
@@ -52,12 +60,42 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
 
     /** Connects to this phone's Wireless debugging. Fails if it is off or CallShed is not paired. */
     fun connectToThisPhone(context: Context) {
-        if (isConnected) return
-        val port = AdbDiscovery.findPort(context, AdbDiscovery.CONNECT, CONNECT_TIMEOUT_MS)
-            ?: throw IOException("Wireless debugging is off")
-        // The answer is false when another thread has connected in the meantime.
-        connect(LOOPBACK, port)
-        if (!isConnected) throw IOException("The phone did not accept the connection")
+        if (isConnected || tryPort(lastPort)) return
+        val announced = AdbDiscovery.findPort(context, AdbDiscovery.CONNECT, SEARCH_TIMEOUT_MS)
+        if (tryPort(announced) || OpenPorts.find().any(::tryPort)) return
+        throw IOException("Wireless debugging is off, or CallShed is not paired")
+    }
+
+    private fun tryPort(port: Int?): Boolean {
+        if (port == null) return false
+        // The answer of connect() is false when another thread has connected in the meantime.
+        val problem = runCatching { connect(LOOPBACK, port) }.exceptionOrNull()
+        if (isConnected) {
+            lastPort = port
+            return true
+        }
+        Log.i(TAG, "No Wireless debugging on port $port: $problem")
+        runCatching { disconnect() }
+        return false
+    }
+
+    /** Pairs with the code that the phone shows now. Returns whether the phone accepted it. */
+    fun pairWithThisPhone(context: Context, code: String): Boolean {
+        val announced = AdbDiscovery.findPort(context, AdbDiscovery.PAIRING, SEARCH_TIMEOUT_MS)
+        return tryPairing(announced, code) || OpenPorts.find().any { it != announced && tryPairing(it, code) }
+    }
+
+    private fun tryPairing(port: Int?, code: String): Boolean {
+        if (port == null) return false
+        // Anything else that listens on the phone may never answer.
+        val attempt = FutureTask { pair(LOOPBACK, port, code) }
+        Thread(attempt).start()
+        return try {
+            attempt.get(PAIRING_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        } catch (e: Exception) {
+            Log.i(TAG, "No pairing on port $port: $e")
+            false
+        }
     }
 
     /** Runs a command as Android's shell user. */
@@ -94,7 +132,10 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
 
     companion object {
         const val LOOPBACK = "127.0.0.1"
-        private const val CONNECT_TIMEOUT_MS = 10_000L
+        private const val TAG = "CallRecorder"
+        private const val SEARCH_TIMEOUT_MS = 4_000L
+        private const val CONNECT_TIMEOUT_MS = 5_000L
+        private const val PAIRING_TIMEOUT_MS = 5_000L
 
         @Volatile
         private var instance: AdbManager? = null

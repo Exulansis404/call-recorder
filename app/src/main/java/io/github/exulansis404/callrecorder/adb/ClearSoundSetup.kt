@@ -1,6 +1,5 @@
 package io.github.exulansis404.callrecorder.adb
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -14,59 +13,37 @@ import io.github.exulansis404.callrecorder.app
  * screen and answers a notification, so this has to go on without any of CallShed's screens.
  * Main thread only.
  */
-@SuppressLint("StaticFieldLeak") // Only ever holds the application.
 object ClearSoundSetup {
-    private const val SEARCH_TIMEOUT_MS = 5 * 60 * 1000L
-
     private val main = Handler(Looper.getMainLooper())
-    private var pairingPort: Int? = null
+    private var working = false
 
-    var running = false
-        private set
-
-    /** Fires when [running] changes. */
+    /** Fires when the setup has ended, well or not. */
     val changes = Signal()
 
-    /** Waits for the pairing screen to open, then asks for its code. */
-    fun start(context: Context) {
-        if (running) return
-        val app = context.app
-        update(true)
-        inBackground({ AdbDiscovery.findPort(app, AdbDiscovery.PAIRING, SEARCH_TIMEOUT_MS) }) { port ->
-            pairingPort = port
-            if (port != null) Notifications(app).askForPairingCode() else fail(app, app.getString(R.string.clear_sound_no_dialog))
-        }
-    }
+    /** The notification is there before the pairing screen is, and says how to get to it. */
+    fun start(context: Context) = Notifications(context.app).askForPairingCode()
 
     fun answer(context: Context, code: String) {
-        val port = pairingPort ?: return
+        if (working) return
+        working = true
         val app = context.app
-        pairingPort = null
         Notifications(app).showSetup(R.string.clear_sound_connecting, app.getString(R.string.clear_sound_connecting_help))
-        inBackground({ ClearSound.pair(app, port, code) ?: ClearSound.check(app) }) { problem ->
-            if (problem != null) {
-                fail(app, app.getString(R.string.clear_sound_failed, problem))
-            } else {
-                app.settings.clearSound = true
-                app.settings.clearSoundReady = true
-                Notifications(app).showSetup(R.string.clear_sound_success, app.getString(R.string.clear_sound_success_help))
-                update(false)
-            }
+        Thread {
+            val problem = ClearSound.pair(app, code) ?: ClearSound.check(app)
+            main.post { finish(app, problem) }
+        }.start()
+    }
+
+    private fun finish(context: Context, problem: String?) {
+        working = false
+        val notifications = Notifications(context)
+        if (problem == null) {
+            context.app.settings.clearSound = true
+            context.app.settings.clearSoundReady = true
+            notifications.showSetup(R.string.clear_sound_success, context.getString(R.string.clear_sound_success_help))
+        } else {
+            notifications.askForPairingCode(context.getString(R.string.clear_sound_failed, problem))
         }
-    }
-
-    private fun fail(context: Context, reason: String) {
-        Notifications(context).showSetup(R.string.clear_sound_problem, reason)
-        update(false)
-    }
-
-    private fun update(value: Boolean) {
-        running = value
         changes.emit()
     }
-
-    private fun <T> inBackground(work: () -> T, onDone: (T) -> Unit) = Thread {
-        val result = work()
-        main.post { onDone(result) }
-    }.start()
 }

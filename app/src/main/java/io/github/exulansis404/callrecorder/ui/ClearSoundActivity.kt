@@ -73,8 +73,7 @@ class ClearSoundActivity : BaseActivity() {
         options.action(R.string.clear_sound_step_wireless, getString(R.string.clear_sound_step_wireless_help), R.drawable.ic_next) {
             openWirelessDebugging()
         }
-        val help = if (ClearSoundSetup.running) R.string.clear_sound_pairing else R.string.clear_sound_step_pair_help
-        options.action(R.string.clear_sound_step_pair, getString(help), R.drawable.ic_next, ::pair)
+        options.action(R.string.clear_sound_step_pair, getString(R.string.clear_sound_step_pair_help), R.drawable.ic_next, ::pair)
     }
 
     private fun showWifiWarning() {
