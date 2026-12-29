@@ -94,12 +94,13 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
      */
     private fun tryPairing(ports: List<Int>, code: String): Boolean {
         val answers = LinkedBlockingQueue<Boolean>()
-        for (port in ports) {
+        // Prepared one by one, because the library shares its encryption setup between them.
+        val pairings = ports.map {
+            PairingConnectionCtx(LOOPBACK, it, code.toByteArray(), privateKey, certificate, deviceName)
+        }
+        for ((port, pairing) in ports.zip(pairings)) {
             thread(isDaemon = true) {
-                val answer = runCatching {
-                    PairingConnectionCtx(LOOPBACK, port, code.toByteArray(), privateKey, certificate, deviceName)
-                        .use { it.start() }
-                }
+                val answer = runCatching { pairing.use { it.start() } }
                 answer.onFailure { Log.i(TAG, "No pairing on port $port: $it") }
                 answers.put(answer.isSuccess)
             }
