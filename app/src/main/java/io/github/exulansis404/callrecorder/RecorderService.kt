@@ -88,7 +88,12 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         val packageName = event.packageName?.toString()
         if (!settings.pauseForApps || packageName == null || packageName !in settings.pauseApps) return false
         if (!SecureSettings.canWrite(this)) return false
-        PauseService.start(this)
+        val wirelessWasOn = SecureSettings.isWirelessDebuggingOn(this)
+        PauseService.start(this, wirelessWasOn)
+        // Switch off right here, in this event, so a banking app sees it gone the very first time it
+        // is opened, instead of only after the service has had time to start.
+        SecureSettings.setWirelessDebugging(this, false)
+        SecureSettings.setAccessibility(this, false)
         return true
     }
 

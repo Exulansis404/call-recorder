@@ -114,7 +114,7 @@ adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb 
 acc(){ adb shell settings get secure enabled_accessibility_services | tr -d '\r'; }
 hasacc(){ acc | grep -qi callrecorder && echo yes || echo no; }
 say "pause before: callshed_on=$(hasacc) wifi=$(adb shell settings get global adb_wifi_enabled | tr -d '\r')"
-adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; sleep 10
+adb shell input keyevent KEYCODE_HOME; sleep 1; adb logcat -c; adb shell am start -n com.whatsapp/sim.CallActivity >/dev/null; for i in $(seq 1 20); do [ "$(hasacc)" = no ] && { say "pause disabled after ~$((i*300))ms"; break; }; sleep 0.3; done; sleep 4
 say "pause during bank: callshed_on=$(hasacc) wifi=$(adb shell settings get global adb_wifi_enabled | tr -d '\r') pausesvc=$(adb shell dumpsys activity services $PKG 2>/dev/null | grep -c PauseService)"
 adb shell am force-stop com.whatsapp; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; sleep 12
 say "pause after leaving: callshed_on=$(hasacc)"
