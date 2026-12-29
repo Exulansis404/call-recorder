@@ -127,7 +127,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">Configuración de Sonido claro</string>
     <string name="clear_sound_type_code">Escribir código</string>
-    <string name="clear_sound_code_help">Deja el código abierto. Despliega esta notificación, toca “Escribir código” e introduce los 6 dígitos.</string>
+    <string name="clear_sound_code_help">1. Toca “Pair device with pairing code” (Vincular con código).\n2. Deja abierto el código de 6 dígitos.\n3. Toca “Escribir código” aquí e introdúcelo.\nEsto vincula CallShed con este mismo teléfono. No necesitas otro dispositivo.</string>
     <string name="clear_sound_connecting">Conectando…</string>
     <string name="clear_sound_connecting_help">Tarda unos segundos.</string>
     <string name="clear_sound_success_help">Las dos voces se grabarán con claridad.</string>
@@ -152,11 +152,9 @@
     <string name="clear_sound_step_wireless">2. Activar Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">Conéctate a una red wifi. Toca aquí, busca “Wireless debugging” (Depuración inalámbrica) y activa el interruptor. Si el teléfono pregunta, marca “Always allow” (Permitir siempre) y toca Allow (Permitir). Luego vuelve.</string>
     <string name="clear_sound_step_pair">3. Vincular con un código</string>
-    <string name="clear_sound_step_pair_help">Toca aquí y luego toca las palabras “Wireless debugging” (Depuración inalámbrica), no el interruptor. Toca “Pair device with pairing code” (Vincular con código) y deja el código abierto. Baja las notificaciones, abre la de CallShed con la flecha pequeña, toca “Escribir código” e introdúcelo.</string>
-    <string name="clear_sound_pairing">Esperando el código. Toca aquí para volver a Wireless debugging.</string>
+    <string name="clear_sound_step_pair_help">Toca aquí y luego toca las palabras “Wireless debugging” (Depuración inalámbrica), no el interruptor. Toca “Pair device with pairing code” (Vincular con código) y deja abierto el código de 6 dígitos. Baja las notificaciones, abre la de CallShed, toca “Escribir código” e introdúcelo. Esto vincula CallShed con este mismo teléfono. No necesitas otro dispositivo.</string>
     <string name="clear_sound_code_title">Escribe el código de vinculación</string>
     <string name="clear_sound_code_hint">Código de 6 dígitos</string>
-    <string name="clear_sound_no_dialog">No se encontró la pantalla de vinculación. Comprueba que tienes wifi y repite el paso 3.</string>
     <string name="clear_sound_failed">No funcionó: %1$s. Comprueba que Wireless debugging está activado e inténtalo de nuevo.</string>
     <string name="clear_sound_success">Listo. Sonido claro está activado.</string>
     <string name="clear_sound_done">Sonido claro está configurado. Funciona mientras Wireless debugging está activado, y eso necesita wifi. Puede desactivarse al reiniciar el teléfono o al salir de la red wifi. En ese caso, las llamadas se graban con el micrófono.</string>

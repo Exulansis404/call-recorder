@@ -127,7 +127,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">إعداد الصوت الواضح</string>
     <string name="clear_sound_type_code">كتابة الرمز</string>
-    <string name="clear_sound_code_help">اترك الرمز مفتوحاً. وسّع هذا الإشعار، واضغط “كتابة الرمز”، وأدخل الأرقام الستة.</string>
+    <string name="clear_sound_code_help">1. اضغط “Pair device with pairing code”.\n2. اترك الرمز المكون من 6 أرقام مفتوحاً.\n3. اضغط “كتابة الرمز” هنا وأدخله.\nهذا يقرن CallShed بهذا الهاتف نفسه. لا تحتاج إلى جهاز آخر.</string>
     <string name="clear_sound_connecting">جارٍ الاتصال…</string>
     <string name="clear_sound_connecting_help">يستغرق هذا بضع ثوانٍ.</string>
     <string name="clear_sound_success_help">سيُسجَّل الصوتان بوضوح.</string>
@@ -152,11 +152,9 @@
     <string name="clear_sound_step_wireless">2. تشغيل Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">اتصل بالواي فاي. اضغط هنا، وابحث عن “Wireless debugging” وشغّل مفتاحه. إذا سألك الهاتف، فحدد “Always allow” واضغط Allow. ثم ارجع.</string>
     <string name="clear_sound_step_pair">3. الاقتران برمز</string>
-    <string name="clear_sound_step_pair_help">اضغط هنا، ثم اضغط على كلمتي “Wireless debugging” وليس على المفتاح. اضغط “Pair device with pairing code” واترك الرمز مفتوحاً. اسحب الإشعارات للأسفل، وافتح إشعار CallShed بالسهم الصغير، واضغط “كتابة الرمز” وأدخله.</string>
-    <string name="clear_sound_pairing">في انتظار الرمز. اضغط هنا للرجوع إلى Wireless debugging.</string>
+    <string name="clear_sound_step_pair_help">اضغط هنا، ثم اضغط على كلمتي “Wireless debugging” وليس على المفتاح. اضغط “Pair device with pairing code” واترك الرمز المكون من 6 أرقام مفتوحاً. اسحب الإشعارات للأسفل، وافتح إشعار CallShed، واضغط “كتابة الرمز” وأدخله. هذا يقرن CallShed بهذا الهاتف نفسه. لا تحتاج إلى جهاز آخر.</string>
     <string name="clear_sound_code_title">اكتب رمز الاقتران</string>
     <string name="clear_sound_code_hint">رمز من 6 أرقام</string>
-    <string name="clear_sound_no_dialog">لم يُعثر على شاشة الاقتران. تأكد من اتصالك بالواي فاي، ثم أعد الخطوة 3.</string>
     <string name="clear_sound_failed">لم ينجح: %1$s. تأكد من أن Wireless debugging مفعّل، ثم حاول مجدداً.</string>
     <string name="clear_sound_success">تم. الصوت الواضح مفعّل.</string>
     <string name="clear_sound_done">تم إعداد الصوت الواضح. يعمل ما دام Wireless debugging مفعّلاً، وهذا يحتاج إلى الواي فاي. قد يتوقف عند إعادة تشغيل الهاتف أو مغادرة شبكة الواي فاي، وعندها تُسجَّل المكالمات بالميكروفون.</string>

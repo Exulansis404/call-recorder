@@ -134,7 +134,7 @@
     <!-- Clear sound -->
     <string name="channel_setup">Clear sound setup</string>
     <string name="clear_sound_type_code">Type code</string>
-    <string name="clear_sound_code_help">Keep the code open. Pull this notification open, tap Type code, and enter the 6 digits.</string>
+    <string name="clear_sound_code_help">1. Tap “Pair device with pairing code”.\n2. Leave the 6-digit code open.\n3. Tap “Type code” here and enter it.\nThis pairs CallShed with this same phone. You need no other device.</string>
     <string name="clear_sound_connecting">Connecting…</string>
     <string name="clear_sound_connecting_help">This takes a few seconds.</string>
     <string name="clear_sound_success_help">Both voices will be recorded clearly.</string>
@@ -159,11 +159,9 @@
     <string name="clear_sound_step_wireless">2. Turn on Wireless debugging</string>
     <string name="clear_sound_step_wireless_help">Connect to Wi-Fi. Tap here, find “Wireless debugging” and turn its switch on. If your phone asks, tick “Always allow” and tap Allow. Then come back.</string>
     <string name="clear_sound_step_pair">3. Pair with a code</string>
-    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and keep that code open. Pull down your notifications, open the one from CallShed with its small arrow, tap “Type code” and enter it.</string>
-    <string name="clear_sound_pairing">Waiting for the code. Tap here to go back to Wireless debugging.</string>
+    <string name="clear_sound_step_pair_help">Tap here, then tap the words “Wireless debugging”, not the switch. Tap “Pair device with pairing code” and leave the 6-digit code open. Pull down your notifications, open the one from CallShed, tap “Type code” and enter it. This pairs CallShed with this same phone. You need no other device.</string>
     <string name="clear_sound_code_title">Type the pairing code</string>
     <string name="clear_sound_code_hint">6-digit code</string>
-    <string name="clear_sound_no_dialog">The pairing screen was not found. Check that you are on Wi-Fi, then do step 3 again.</string>
     <string name="clear_sound_failed">It did not work: %1$s. Check that Wireless debugging is on, then try again.</string>
     <string name="clear_sound_success">Done. Clear sound is on.</string>
     <string name="clear_sound_done">Clear sound is set up. It works while Wireless debugging is on, which needs Wi-Fi. Restarting the phone or leaving Wi-Fi can turn it off. Calls are then recorded with the microphone.</string>

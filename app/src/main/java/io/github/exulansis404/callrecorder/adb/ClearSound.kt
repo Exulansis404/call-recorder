@@ -84,8 +84,8 @@ class ClearSound(context: Context) {
         }
 
         /** Pairs with the code the phone shows. Returns null on success, or what went wrong. */
-        fun pair(context: Context, port: Int, code: String): String? = try {
-            if (AdbManager.get(context).pair(AdbManager.LOOPBACK, port, code)) null else "the code was not accepted"
+        fun pair(context: Context, code: String): String? = try {
+            if (AdbManager.get(context).pairWithThisPhone(context, code)) null else "the code was not accepted"
         } catch (e: Exception) {
             e.message ?: e.toString()
         }
