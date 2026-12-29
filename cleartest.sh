@@ -88,6 +88,11 @@ adb shell am force-stop $PKG; adb shell "sed -i 's#</map>#<boolean name=\"ask_fi
 askcall(){ adb logcat -c; adb shell input keyevent KEYCODE_HOME; N0=$(count); adb shell "am start -n com.whatsapp/sim.CallActivity --es number 'Nusrat_Jahan'" >/dev/null; sleep 12; shot a2$1; adb shell input tap $2 395; sleep 3; shot a3$1; sleep 32; say "files ask $1: before $N0 after $(count)"; }
 askcall record 800; askcall skip 280
 adb shell am start -n $PKG/.ui.SettingsActivity >/dev/null; shot a4settings
+for p in WHEN CALLS SOUND STORAGE LOOK HELP; do adb root >/dev/null; adb shell am start -f 0x10008000 -n $PKG/.ui.SettingsActivity --es page $p >/dev/null; shot b$p; done
+n=0; for a in PHONE MESSENGER INSTAGRAM TELEGRAM SIGNAL IMO VIBER OTHER; do n=$((n+1)); adb shell "sqlite3 /data/data/$PKG/databases/recordings.db \"insert into recordings(started_at,duration,source,direction,name) values(strftime('%s','now')*1000-$n,65000,'$a',1,'Test $a')\""; done
+adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 3
+adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot c1icons
+adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -f 0x10008000 -n $PKG/.ui.SettingsActivity >/dev/null; shot c2ar; adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot c3ar; adb shell cmd locale set-app-locales $PKG --locales en; sleep 1
 playing(){ say "playing $1: $(adb shell dumpsys audio | grep -A40 'players:' | grep USAGE_MEDIA | grep -c state:started)"; }
 adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot l1list; find "Ayesha Rahman"; A=$XY; adb shell input tap $A; sleep 1; playing open; shot l2popup
 adb shell input tap 540 250; sleep 1; playing outside; shot l3closed; adb shell input tap $A; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; playing back

@@ -72,7 +72,11 @@
     <string name="section_automatic">कौन सी कॉल रिकॉर्ड हों</string>
     <string name="section_quality">आवाज़ की गुणवत्ता</string>
     <string name="section_storage">स्टोरेज और निजता</string>
-    <string name="section_app">ऐप</string>
+    <string name="settings_when">कब रिकॉर्ड हो</string>
+    <string name="settings_look">रूप और भाषा</string>
+    <string name="settings_help">मदद और जानकारी</string>
+    <string name="state_on">चालू</string>
+    <string name="state_off">बंद</string>
     <string name="color_theme">रंग थीम</string>
     <string name="palette_neon">नियॉन</string>
     <string name="palette_teal">टील</string>
@@ -266,7 +270,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">फ़ोन की भाषा</string>
-    <string name="section_recording">रिकॉर्डिंग</string>
     <string name="call_recording">कॉल रिकॉर्डिंग</string>
     <string name="call_recording_on">कॉल अपने आप रिकॉर्ड होती हैं</string>
     <string name="call_recording_off">कोई कॉल रिकॉर्ड नहीं होती</string>

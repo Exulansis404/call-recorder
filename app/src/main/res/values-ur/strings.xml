@@ -72,7 +72,11 @@
     <string name="section_automatic">کون سی کالز ریکارڈ ہوں</string>
     <string name="section_quality">آواز کا معیار</string>
     <string name="section_storage">اسٹوریج اور رازداری</string>
-    <string name="section_app">ایپ</string>
+    <string name="settings_when">کب ریکارڈ ہو</string>
+    <string name="settings_look">انداز اور زبان</string>
+    <string name="settings_help">مدد اور معلومات</string>
+    <string name="state_on">آن</string>
+    <string name="state_off">آف</string>
     <string name="color_theme">رنگ کی تھیم</string>
     <string name="palette_neon">نیون</string>
     <string name="palette_teal">ٹیل</string>
@@ -266,7 +270,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">فون کی زبان</string>
-    <string name="section_recording">ریکارڈنگ</string>
     <string name="call_recording">کال ریکارڈنگ</string>
     <string name="call_recording_on">کالز خود بخود ریکارڈ ہوتی ہیں</string>
     <string name="call_recording_off">کوئی کال ریکارڈ نہیں ہوتی</string>

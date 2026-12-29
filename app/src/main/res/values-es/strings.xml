@@ -72,7 +72,11 @@
     <string name="section_automatic">Llamadas que se graban</string>
     <string name="section_quality">Calidad del sonido</string>
     <string name="section_storage">Almacenamiento y privacidad</string>
-    <string name="section_app">App</string>
+    <string name="settings_when">Cuándo grabar</string>
+    <string name="settings_look">Aspecto e idioma</string>
+    <string name="settings_help">Ayuda e información</string>
+    <string name="state_on">activado</string>
+    <string name="state_off">desactivado</string>
     <string name="color_theme">Tema de color</string>
     <string name="palette_neon">Neón</string>
     <string name="palette_teal">Verde azulado</string>
@@ -266,7 +270,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">Igual que el teléfono</string>
-    <string name="section_recording">Grabación</string>
     <string name="call_recording">Grabación de llamadas</string>
     <string name="call_recording_on">Las llamadas se graban automáticamente</string>
     <string name="call_recording_off">No se graba ninguna llamada</string>

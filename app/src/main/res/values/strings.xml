@@ -76,10 +76,14 @@
     <string name="saved">Copy saved</string>
     <string name="not_saved">The copy could not be saved</string>
 
-    <string name="section_automatic">Calls to record</string>
-    <string name="section_quality">Sound quality</string>
+    <string name="section_automatic">Which calls</string>
+    <string name="section_quality">Sound</string>
     <string name="section_storage">Storage and privacy</string>
-    <string name="section_app">App</string>
+    <string name="settings_when">When to record</string>
+    <string name="settings_look">Look and language</string>
+    <string name="settings_help">Help and about</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
     <string name="color_theme">Colour theme</string>
     <string name="palette_neon">Neon</string>
     <string name="palette_teal">Teal</string>
@@ -273,7 +277,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">Same as the phone</string>
-    <string name="section_recording">Recording</string>
     <string name="call_recording">Call recording</string>
     <string name="call_recording_on">Calls are recorded automatically</string>
     <string name="call_recording_off">No calls are recorded</string>

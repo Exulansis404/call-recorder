@@ -72,7 +72,11 @@
     <string name="section_automatic">المكالمات التي تُسجَّل</string>
     <string name="section_quality">جودة الصوت</string>
     <string name="section_storage">التخزين والخصوصية</string>
-    <string name="section_app">التطبيق</string>
+    <string name="settings_when">متى يتم التسجيل</string>
+    <string name="settings_look">المظهر واللغة</string>
+    <string name="settings_help">المساعدة والمعلومات</string>
+    <string name="state_on">تشغيل</string>
+    <string name="state_off">إيقاف</string>
     <string name="color_theme">سمة الألوان</string>
     <string name="palette_neon">نيون</string>
     <string name="palette_teal">أزرق مخضر</string>
@@ -269,7 +273,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">لغة الهاتف</string>
-    <string name="section_recording">التسجيل</string>
     <string name="call_recording">تسجيل المكالمات</string>
     <string name="call_recording_on">تُسجَّل المكالمات تلقائياً</string>
     <string name="call_recording_off">لا تُسجَّل أي مكالمات</string>

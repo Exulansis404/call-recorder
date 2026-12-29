@@ -26,6 +26,18 @@
         android:required="false" />
 
     <queries>
+        <!-- To show the icons of the apps that calls were made in. -->
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.instagram.android" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.imo.android.imoim" />
+        <package android:name="com.imo.android.imoimhd" />
+        <package android:name="com.imo.android.imoimbeta" />
+        <package android:name="com.viber.voip" />
         <!-- To speak the recording notice. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
