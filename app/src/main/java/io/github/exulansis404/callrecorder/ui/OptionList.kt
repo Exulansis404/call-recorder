@@ -84,8 +84,8 @@ class OptionList(private val container: ViewGroup) {
         view.findViewById<TextView>(R.id.picture_title).text = title
         if (withSwitch) view.findViewById<View>(R.id.picture_switch).visibility = View.VISIBLE
         if (times > 1) view.findViewById<TextView>(R.id.picture_times).text = "×$times"
-        val target = view.findViewById<View>(if (tapSwitch) R.id.picture_switch else R.id.picture_title)
-        target.setBackgroundResource(R.drawable.bg_highlight)
+        val tapped = view.findViewById<View>(if (tapSwitch) R.id.picture_switch else R.id.picture_title)
+        tapped.setBackgroundResource(R.drawable.bg_highlight)
         view.findViewById<View>(if (tapSwitch) R.id.picture_switch_tap else R.id.picture_title_tap).visibility = View.VISIBLE
         target.addView(view)
     }
