@@ -2,9 +2,11 @@ package io.github.exulansis404.callrecorder.adb
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import io.github.muntashirakon.adb.AdbStream
+import io.github.muntashirakon.adb.PairingConnectionCtx
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.File
@@ -18,9 +20,10 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Date
-import java.util.concurrent.FutureTask
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import javax.security.auth.x500.X500Principal
+import kotlin.concurrent.thread
 
 /**
  * CallShed's own ADB identity, kept on the phone. The library handles the pairing and the
@@ -81,21 +84,32 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
 
     /** Pairs with the code that the phone shows now. Returns whether the phone accepted it. */
     fun pairWithThisPhone(context: Context, code: String): Boolean {
-        val announced = AdbDiscovery.findPort(context, AdbDiscovery.PAIRING, SEARCH_TIMEOUT_MS)
-        return tryPairing(announced, code) || OpenPorts.find().any { it != announced && tryPairing(it, code) }
+        val announced = listOfNotNull(AdbDiscovery.findPort(context, AdbDiscovery.PAIRING, SEARCH_TIMEOUT_MS))
+        return tryPairing(announced, code) || tryPairing(OpenPorts.find() - announced.toSet(), code)
     }
 
-    private fun tryPairing(port: Int?, code: String): Boolean {
-        if (port == null) return false
-        // Anything else that listens on the phone may never answer.
-        val attempt = FutureTask { pair(LOOPBACK, port, code) }
-        Thread(attempt).start()
-        return try {
-            attempt.get(PAIRING_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        } catch (e: Exception) {
-            Log.i(TAG, "No pairing on port $port: $e")
-            false
+    /**
+     * Tries all [ports] at once. Anything else that listens on the phone may never answer, and the
+     * library's own pair() would then block every later attempt too.
+     */
+    private fun tryPairing(ports: List<Int>, code: String): Boolean {
+        val answers = LinkedBlockingQueue<Boolean>()
+        for (port in ports) {
+            thread(isDaemon = true) {
+                val answer = runCatching {
+                    PairingConnectionCtx(LOOPBACK, port, code.toByteArray(), privateKey, certificate, deviceName)
+                        .use { it.start() }
+                }
+                answer.onFailure { Log.i(TAG, "No pairing on port $port: $it") }
+                answers.put(answer.isSuccess)
+            }
         }
+        val end = SystemClock.elapsedRealtime() + PAIRING_TIMEOUT_MS
+        repeat(ports.size) {
+            val accepted = answers.poll(end - SystemClock.elapsedRealtime(), TimeUnit.MILLISECONDS) ?: return false
+            if (accepted) return true
+        }
+        return false
     }
 
     /** Runs a command as Android's shell user. */
@@ -135,7 +149,7 @@ class AdbManager private constructor(context: Context) : AbsAdbConnectionManager
         private const val TAG = "CallRecorder"
         private const val SEARCH_TIMEOUT_MS = 4_000L
         private const val CONNECT_TIMEOUT_MS = 5_000L
-        private const val PAIRING_TIMEOUT_MS = 5_000L
+        private const val PAIRING_TIMEOUT_MS = 8_000L
 
         @Volatile
         private var instance: AdbManager? = null
