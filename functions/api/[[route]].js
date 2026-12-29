@@ -28,6 +28,8 @@ const routes = {
   "GET admin": forAdmin(overview),
   "POST admin": forAdmin(act),
   "POST admin/signout": forAdmin(auth.adminSignOut),
+  "POST admin/link": forAdmin(auth.makeLink),
+  "GET admin/link": auth.openLink,
 };
 
 export async function onRequest({ request, env, params }) {

@@ -10,6 +10,11 @@ const ADMIN_SESSION_DAYS = 7;
 const ADMIN = "admin";
 const CODE = /^[\w-]{43}$/;
 
+// A one-time code, shown as a QR, that signs a phone into the admin panel and keeps it signed in.
+const LINK = "admin-link";
+const LINK_MINUTES = 3;
+const LINK_SESSION_DAYS = 365;
+
 const callbackUrl = (request) => new URL("/api/auth/callback", request.url).href;
 
 /** The app sends the hash of a secret only it knows, so nobody else can finish its sign-in. */
@@ -140,6 +145,25 @@ export async function requireAdmin({ request, db }) {
 export async function adminSignOut({ request, db }) {
   await db.prepare(`DELETE FROM sessions WHERE token_hash = ?`).bind(await hash(cookie(request, ADMIN))).run();
   return json({ ok: true });
+}
+
+/** The signed-in admin asks for a one-time code; its QR lets a phone sign in to the same panel. */
+export async function makeLink({ request, db }) {
+  const token = randomToken();
+  await db.prepare(`DELETE FROM logins WHERE challenge = ? AND created < ?`).bind(LINK, Date.now() - LINK_MINUTES * 60_000).run();
+  await db.prepare(`INSERT INTO logins (id, challenge, created) VALUES (?, ?, ?)`).bind(await hash(token), LINK, Date.now()).run();
+  return json({ url: new URL(`/api/admin/link?t=${token}`, request.url).href, minutes: LINK_MINUTES });
+}
+
+/** The phone opens the scanned link. A valid, unused code signs it in and keeps it signed in. */
+export async function openLink({ request, db }) {
+  const token = new URL(request.url).searchParams.get("t") ?? "";
+  const login = token && await db.prepare(`DELETE FROM logins WHERE id = ? AND challenge = ? AND created > ? RETURNING id`)
+    .bind(await hash(token), LINK, Date.now() - LINK_MINUTES * 60_000).first();
+  if (!login) return page("Code expired", "Open the admin panel on your computer and show a new QR code.");
+  const session = randomToken();
+  await saveSession(db, session, 0, ADMIN, LINK_SESSION_DAYS);
+  return redirect("/admin/", [setCookie(ADMIN, session, LINK_SESSION_DAYS * 86_400), setCookie("login", "", 0)]);
 }
 
 /** A small page shown in the browser. [link] leads back into the app. All text here is our own. */

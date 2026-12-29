@@ -1,4 +1,6 @@
 /** The admin panel. Everything customers typed is shown as plain text, never as HTML. */
+import { qrMatrix } from "./qr.js";
+
 const $ = (id) => document.getElementById(id);
 const METHODS = { bkash: "bKash", bank: "Bank transfer", paypal: "PayPal", cash: "Cash" };
 const TABS = { customers: "Customers", payments: "Payments", reports: "Reports", history: "History", settings: "Settings" };
@@ -110,6 +112,42 @@ function customerCard(user) {
       button("Delete", () => askSure(`Delete ${user.name}'s account?`, "Their details, plan, payments and reports are removed. This cannot be undone.", "Delete for good", "remove", { user: user.id }, "Deleted"), "bad")));
 }
 
+/** Draws the sign-in link as a QR code, one black square per module, on a white quiet zone. */
+function drawQr(canvas, text) {
+  const matrix = qrMatrix(text);
+  const n = matrix.length;
+  const quiet = 4;
+  const scale = 8;
+  const dim = (n + quiet * 2) * scale;
+  canvas.width = canvas.height = dim;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (matrix[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    }
+  }
+}
+
+/** Shows a one-time QR code. Scanning it signs the phone in and keeps it signed in. */
+async function showPhoneLink() {
+  const dialog = $("dialog");
+  const canvas = h("canvas", { width: 100, height: 100, style: "width:240px;height:240px;max-width:100%;background:#fff;border-radius:12px" });
+  const note = h("p", { class: "muted" }, "Making a code…");
+  dialog.replaceChildren(h("div", { style: "display:grid;gap:14px;justify-items:center;text-align:center" },
+    h("h3", {}, "Open on your phone"), canvas, note, button("Done", () => dialog.close())));
+  dialog.showModal();
+  try {
+    const { url, minutes } = await request("admin/link", { method: "POST" });
+    drawQr(canvas, url);
+    note.textContent = `Point your phone's camera at this code within ${minutes} minutes. Your phone then stays signed in.`;
+  } catch (error) {
+    note.textContent = error.message;
+  }
+}
+
 const views = {
   customers() {
     const list = h("div");
@@ -171,7 +209,11 @@ const views = {
       send("payTo", Object.fromEntries(new FormData(details)), "Payment details saved");
     } }, h("p", { class: "muted" }, "Customers see these when they pay. A way to pay is hidden while its box is empty."),
     Object.entries(METHODS).map(([id, name]) => h("label", {}, name, h("textarea", { name: id, maxlength: 500 }, payTo[id] ?? ""))), h("button", { class: "main" }, "Save payment details"));
+    const phone = h("div", { class: "card" }, h("h3", {}, "Open on your phone"),
+      h("p", { class: "muted" }, "Show a QR code and scan it with your phone's camera. Your phone signs in and stays signed in."),
+      h("div", {}, button("Show QR code", showPhoneLink, "main")));
     return [
+      phone,
       h("div", { class: "card" }, h("h3", {}, open ? "Subscriptions are open" : "Testing mode"),
         h("p", { class: "muted" }, open ? "People can start the free trial and buy a plan." : "Only testers and people with a gift can record. The website shows the prices, but nobody can buy yet."),
         open

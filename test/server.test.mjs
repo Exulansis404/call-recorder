@@ -50,6 +50,22 @@ test("only the owner opens the admin panel", async () => {
   assert.equal((await admin({ action: "mode", mode: "open" }, { origin: "https://evil.example" })).status, 403);
 });
 
+test("a QR code signs a phone in once and keeps both devices signed in", async () => {
+  const made = await call("POST", "admin/link", { cookie: adminCookie, origin: HOST });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const token = new URL(made.body.url).searchParams.get("t");
+
+  const scan = await call("GET", `admin/link?t=${token}`);
+  const phoneCookie = scan.headers.getSetCookie().find((c) => c.startsWith("admin=")).split(";")[0];
+  assert.notEqual(phoneCookie, adminCookie);
+  assert.equal((await call("GET", "admin", { cookie: phoneCookie })).status, 200);
+  // The computer stays signed in, and the same code cannot be used a second time.
+  assert.equal((await call("GET", "admin", { cookie: adminCookie })).status, 200);
+  assert.match((await call("GET", `admin/link?t=${token}`)).body, /expired/i);
+  // Only a signed-in admin can make a code.
+  assert.equal((await call("POST", "admin/link", { origin: HOST })).status, 401);
+});
+
 test("a customer session cannot be used as an admin", async () => {
   const { token } = await signIn("sneaky");
   assert.equal((await call("GET", "admin", { cookie: `admin=${token}` })).status, 401);
