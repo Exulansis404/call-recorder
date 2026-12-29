@@ -316,17 +316,28 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     private fun tellNotSaved() = Toast.makeText(this, R.string.skip_empty_done, Toast.LENGTH_LONG).show()
 
-    private fun checkCallLog(call: Call, id: Long) {
-        val logged = Contacts.lastCallSince(this, call.startedAt - CALL_LOG_WINDOW_MS) ?: return
-        // An answered call can only be mistaken for an older one if both began together.
-        val isSame = abs(logged.startedAt - call.startedAt) < CALL_LOG_SAME_MS
-        if (app.settings.skipEmpty && isSame && !logged.answered && call.direction != Direction.INCOMING) {
+    private fun checkCallLog(call: Call, id: Long, retry: Boolean = true) {
+        val logged = Contacts.lastCallSince(this, call.startedAt - CALL_LOG_WINDOW_MS)
+        // A call only matches when both began at about the same time, not an older one nearby.
+        val match = logged?.takeIf { abs(it.startedAt - call.startedAt) < CALL_LOG_SAME_MS }
+        // Every real phone call is written to the call log. One that is missing never happened, so
+        // it is a phantom that some phones report when an app call ends. The log is given a moment.
+        if (match == null && Contacts.canReadCallLog(this) && !call.requestedByUser) {
+            if (retry) {
+                handler.postDelayed({ checkCallLog(call, id, retry = false) }, CALL_LOG_RETRY_MS)
+            } else if ((app.store.find(id)?.durationMs ?: 0L) <= PHANTOM_MAX_MS) {
+                app.store.delete(id)
+            }
+            return
+        }
+        if (match == null) return
+        if (app.settings.skipEmpty && !match.answered && call.direction != Direction.INCOMING) {
             app.store.delete(id)
             tellNotSaved()
             return
         }
         if (call.number != null) return
-        call.number = logged.number ?: return
+        call.number = match.number ?: return
         val unwanted = app.settings.isSkipped(call.number) && !call.requestedByUser
         if (unwanted || ruleFor(call) == Rule.OFF) app.store.delete(id) else saveDetails(call, id)
     }
@@ -380,6 +391,10 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         private const val CALL_LOG_DELAY_MS = 2_000L
         private const val CALL_LOG_WINDOW_MS = 90_000L
         private const val CALL_LOG_SAME_MS = 10_000L
+        private const val CALL_LOG_RETRY_MS = 5_000L
+
+        /** A phone call missing from the call log is deleted only up to this length, to be safe. */
+        private const val PHANTOM_MAX_MS = 20_000L
         private const val PROMPT_MS = 30_000L
         private const val CHECK_UPDATE_MS = 12 * 60 * 60 * 1000L
         private const val REFRESH_ACCOUNT_MS = 12 * 60 * 60 * 1000L
