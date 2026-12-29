@@ -122,11 +122,7 @@ class Notifications(private val context: Context) {
      * Asks for the pairing code. Android closes the code as soon as its screen is left, so it has to
      * be typed right here.
      */
-<<<<<<< HEAD
-    fun askForPairingCode() {
-=======
     fun askForPairingCode(problem: String? = null) {
->>>>>>> main
         // Next to older notifications this one would be folded, and its button hidden.
         manager.cancel(ID_ALERT)
         withdrawClearSoundOff()
