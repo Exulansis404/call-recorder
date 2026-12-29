@@ -134,7 +134,7 @@ function drawQr(canvas, text) {
 /** Shows a one-time QR code. Scanning it signs the phone in and keeps it signed in. */
 async function showPhoneLink() {
   const dialog = $("dialog");
-  const canvas = h("canvas", { width: 100, height: 100, style: "width:240px;height:240px;max-width:100%;background:#fff;border-radius:12px" });
+  const canvas = h("canvas", { width: 100, height: 100, role: "img", "aria-label": "QR code to sign in on your phone", style: "width:240px;height:240px;max-width:100%;background:#fff;border-radius:12px" });
   const note = h("p", { class: "muted" }, "Making a code…");
   dialog.replaceChildren(h("div", { style: "display:grid;gap:14px;justify-items:center;text-align:center" },
     h("h3", {}, "Open on your phone"), canvas, note, button("Done", () => dialog.close())));
