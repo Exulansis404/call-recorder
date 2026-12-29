@@ -27,6 +27,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("ask_first", false)
         set(value) = prefs.edit().putBoolean("ask_first", value).apply()
 
+    /** Turns CallShed off while one of the chosen apps (usually banking apps) is open. */
+    var pauseForApps: Boolean
+        get() = prefs.getBoolean("pause_for_apps", false)
+        set(value) = prefs.edit().putBoolean("pause_for_apps", value).apply()
+
+    /** The packages that CallShed pauses for. */
+    var pauseApps: Set<String>
+        get() = prefs.getStringSet("pause_apps", null).orEmpty()
+        set(value) = prefs.edit().putStringSet("pause_apps", value).apply()
+
     /** Deletes recordings in which the other person never speaks. */
     var skipEmpty: Boolean
         get() = prefs.getBoolean("skip_empty", true)

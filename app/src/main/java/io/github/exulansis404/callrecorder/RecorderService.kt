@@ -23,6 +23,8 @@ import io.github.exulansis404.callrecorder.data.Direction
 import io.github.exulansis404.callrecorder.notice.CountryRules
 import io.github.exulansis404.callrecorder.notice.NoticeSpeaker
 import io.github.exulansis404.callrecorder.notice.NoticeVoice
+import io.github.exulansis404.callrecorder.pause.PauseService
+import io.github.exulansis404.callrecorder.pause.SecureSettings
 import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.record.SourceTest
@@ -75,7 +77,19 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (pauseForAppInFront(event)) return
         monitor?.onAccessibilityEvent(event)
+    }
+
+    /** Switches CallShed off while a chosen app, usually a banking app, is in front. */
+    private fun pauseForAppInFront(event: AccessibilityEvent): Boolean {
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || PauseService.started) return false
+        val settings = app.settings
+        val packageName = event.packageName?.toString()
+        if (!settings.pauseForApps || packageName == null || packageName !in settings.pauseApps) return false
+        if (!SecureSettings.canWrite(this)) return false
+        PauseService.start(this)
+        return true
     }
 
     override fun onInterrupt() = Unit
