@@ -46,13 +46,13 @@ for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
 P
 ); }
 dev(){ adb shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS --es :settings:fragment_args_key toggle_adb_wireless >/dev/null; sleep 4; }
-dev; find "Wireless debugging"; [ -z "$XY" ] && { dev; adb shell input swipe 500 1700 500 700 400; sleep 1; find "Wireless debugging"; }; W=$XY; adb shell input tap $W; sleep 3; find "Pair device with pairing code"; P=$XY; adb shell input keyevent KEYCODE_HOME; adb shell am force-stop com.android.settings; sleep 1
+dev; find "Wireless debugging"; [ -z "$XY" ] && { dev; adb shell input swipe 500 1700 500 700 400; sleep 1; find "Wireless debugging"; }; W=${XY:-294 2208}; adb shell input tap $W; sleep 3; find "Pair device with pairing code"; P=${XY:-526 1509}; adb shell input keyevent KEYCODE_HOME; adb shell am force-stop com.android.settings; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; find "3. Pair with a code"; S=$XY; sleep 6; adb logcat -c
 adb shell input tap $S; sleep 5; shot p1pad; adb shell input tap $W; sleep 2; shot p2wireless; adb shell input tap $P; sleep 3; shot p3code
 type(){ read GX GY GW GH <<<$(adb logcat -d | grep -oE 'SMOKE pad [0-9 ]+' | tail -1 | cut -c11-); say "keys at $GX $GY $GW $GH"; for d in $(echo $1 | grep -o .); do n=$(echo "12345<67890" | grep -bo $d | cut -d: -f1); adb shell input tap $((GX+GW*(2*(n%6)+1)/12)) $((GY+GH*(2*(n/6)+1)/4)); done; }
 code(){ adb logcat -d | grep -oE 'updateUIPairCode: [0-9]{6}' | tail -1 | grep -oE '[0-9]{6}$'; }
-C1=$(code); say "code $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
-adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell input tap $P; sleep 4; C2=$(code); say "code $C2"; shot p7again; type $C2; sleep 14; shot p8done; sleep 14; shot p9back; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] right /"
+C0=$(code); adb shell input keyevent KEYCODE_BACK; sleep 3; shot p3closed; adb shell input tap $P; sleep 4; shot p3again; C1=$(code); say "code first $C0 reopened $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
+C2=$(code); say "code after wrong $C2"; type $C2; shot p7again; sleep 14; shot p8done; sleep 14; shot p9back; adb logcat -d | grep -iE "pairing|adbwifi|AdbDebugging|WirelessDebug" | tail -40 | cut -c1-200 | sed "s/^/SMOKE [$API] pairlog /"; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] right /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 16; shot c9check
 left(){ say "capture left running after $1: $(adb shell ps -A | grep -c callshed_capture)"; }; left check
