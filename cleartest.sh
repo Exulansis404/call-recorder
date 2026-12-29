@@ -37,21 +37,21 @@ say "wifi: $(adb shell dumpsys wifi | grep -m1 -oE 'mWifiInfo SSID: [^,]*')"
 adb shell settings put global adb_wifi_enabled 1; sleep 3; shot c1allow; case $API in 31) A=1435;C=1269;; 34) A=1497;C=1334;; *) A=1466;C=1300;; esac; adb shell input tap 147 $C; sleep 1; adb shell input tap 891 $A; sleep 3
 say "wireless debugging: $(adb shell settings get global adb_wifi_enabled) port $(adb shell getprop service.adb.tls.port)"
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; shot c2steps
-adb logcat -c; tap "3. Pair with a code"; sleep 4; shot c3wireless
-tap "Wireless debugging"; if [ -z "$XY" ]; then adb shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS --es :settings:fragment_args_key toggle_adb_wireless; sleep 4; for i in 1 2 3 4 5 6; do tap "Wireless debugging"; [ -n "$XY" ] && break; adb shell input swipe 500 1700 500 700 400; sleep 1; done; fi; sleep 3
-tap "Pair device with pairing code"; sleep 5; shot c4code; dumpui
-CODE=$(python3 -c "
-import re
-m=re.findall(r'text=\"(\d{6})\"',open('u.xml').read());print(m[0] if m else '')"); say "code: $CODE"
-adb shell cmd statusbar expand-notifications; sleep 3; dumpui; if ! grep -q 'text="Type code"' u.xml; then read X Y <<<$(python3 - <<'P'
-import re
-ns=[(re.search(r'text="([^"]*)"',n)[1],re.search(r'content-desc="([^"]*)"',n)[1],list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()))) for n in re.findall(r'<node [^>]*bounds[^>]*>',open('u.xml').read())]
-t=[b for x,_,b in ns if x=="Type the pairing code"]
-e=[b for _,d,b in ns if d.startswith("Expand")]
-if t and e:
-    b=min(e,key=lambda b:abs(b[1]-t[0][1]));print((b[0]+b[2])//2,(b[1]+b[3])//2)
+find(){ dumpui; XY=$(python3 - "$1" <<'P'
+import re,sys
+for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
+    if 'text="%s"'%sys.argv[1] in n:
+        a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
-); say "folded, arrow at $X $Y"; [ -n "$Y" ] && adb shell input tap $X $Y; sleep 1; fi; shot c5shade; tap "Type code"; [ -z "$XY" ] && [ $API = 31 ] && adb shell input tap 263 999; sleep 1; adb shell input text "$CODE"; sleep 1; shot c6typed; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot c7connecting; sleep 24; shot c8result; adb logcat -d | grep -E 'CallRecorder|adbd|AdbDebugging|System.err|libadb|muntashir' | tail -25 | cut -c1-230 | sed "s/^/SMOKE [$API] pairlog /"
+); say "find '$1' -> $XY"; }
+dev(){ adb shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS --es :settings:fragment_args_key toggle_adb_wireless >/dev/null; sleep 4; }
+dev; find "Wireless debugging"; W=$XY; adb shell input tap $W; sleep 3; find "Pair device with pairing code"; P=$XY; adb shell input keyevent KEYCODE_HOME; adb shell am force-stop com.android.settings; sleep 1
+adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; find "3. Pair with a code"; S=$XY; sleep 6; adb logcat -c
+adb shell input tap $S; sleep 5; shot p1pad; adb shell input tap $W; sleep 2; shot p2wireless; adb shell input tap $P; sleep 3; shot p3code
+type(){ read GX GY GW GH <<<$(adb logcat -d | grep -oE 'SMOKE pad [0-9 ]+' | tail -1 | cut -c11-); say "keys at $GX $GY $GW $GH"; for d in $(echo $1 | grep -o .); do n=$(echo "12345<67890" | grep -bo $d | cut -d: -f1); adb shell input tap $((GX+GW*(2*(n%6)+1)/12)) $((GY+GH*(2*(n/6)+1)/4)); done; }
+code(){ adb logcat -d | grep -oE 'updateUIPairCode: [0-9]{6}' | tail -1 | grep -oE '[0-9]{6}$'; }
+C1=$(code); say "code $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input tap $P; sleep 4; C2=$(code); say "code $C2"; shot p7again; type $C2; sleep 14; shot p8done; sleep 14; shot p9back; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] right /"
 adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Check that it works"; sleep 16; shot c9check
 left(){ say "capture left running after $1: $(adb shell ps -A | grep -c callshed_capture)"; }; left check
@@ -66,6 +66,28 @@ adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; tap "Keep
 say "voice: $(adb shell settings get secure tts_default_synth) engines $(adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -oE 'name=[a-zA-Z.]+' | sort -u | tr '\n' ' ')"
 country US; adb shell am force-stop $PKG; adb shell settings put secure enabled_accessibility_services '""'; sleep 1; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.RecorderService; sleep 15; files voice
 simcall us-notice
-adb logcat -d | grep " CallRecorder" | head -0
+country BD; simcall bd
+playing(){ say "playing $1: $(adb shell dumpsys audio | grep -A40 'players:' | grep USAGE_MEDIA | grep -c state:started)"; }
+adb shell am start -f 0x10008000 -n $PKG/.ui.MainActivity >/dev/null; shot l1list; find "Ayesha Rahman"; A=$XY; adb shell input tap $A; sleep 1; playing open; shot l2popup
+adb shell input tap 540 250; sleep 1; playing outside; shot l3closed; adb shell input tap $A; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; playing back
+adb shell input tap $A; sleep 3; dumpui; D=$(python3 - <<'P'
+import re
+s=open('u.xml').read()
+for d in ("More","Write a note"):
+    for n in re.findall(r'<node [^>]*>',s):
+        if 'content-desc="%s"'%d in n:
+            a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2);break
+P
+); M=$(echo "$D" | head -1); N=$(echo "$D" | tail -1); say "more $M note $N"; adb shell input tap $M; shot l4more; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input tap $N; sleep 1; adb shell input text "Ask_about_rent"; shot l5note; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; shot l6after
+adb shell input swipe $A $A 900; shot l7select; adb shell input keyevent KEYCODE_BACK; shot l8unselect; adb shell input swipe $A $A 900; sleep 1
+desc(){ dumpui; XY=$(python3 - "$1" <<'P'
+import re,sys
+for n in re.findall(r'<node [^>]*>',open('u.xml').read()):
+    if 'content-desc="%s"'%sys.argv[1] in n:
+        a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+); say "'$1' -> $XY"; adb shell input tap $XY; }
+desc "Select all"; shot l9all; desc "Delete"; shot l10ask; tap "DELETE"; [ -z "$XY" ] && tap "Delete"; shot l11gone; files deleted
+adb shell cmd locale set-app-locales $PKG --locales ar; sleep 1; adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 1; find "إعادة الإعداد"; adb shell input tap $XY; shot l12arsteps; adb shell input keyevent KEYCODE_BACK; adb shell cmd locale set-app-locales $PKG --locales en
 say "crashes: $(adb logcat -d -b crash | grep -c 'Process: '$PKG)"; adb logcat -d -b crash | grep -A8 $PKG | head -20 | sed "s/^/SMOKE [$API] crash /"
 say done
