@@ -21,7 +21,7 @@ import io.github.exulansis404.callrecorder.adb.ClearSound
  * with the microphone. If Clear sound is set up it takes over as soon as it is ready, and the
  * microphone comes back if Clear sound turns out not to work. Main thread only.
  */
-class CallRecorder(private val context: Context) {
+class CallRecorder(private val context: Context, private val onCaller: (Call, String) -> Unit) {
     private val settings = context.app.settings
     private val store = context.app.store
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -168,6 +168,7 @@ class CallRecorder(private val context: Context) {
                 recording.capture = opened
                 recording.captureIsInternet = internet
                 recording.secondsOnSource = 0
+                opened.onCaller = { caller -> handler.post { if (active === recording) onCaller(recording.call, caller) } }
                 recording.session.switchTo(opened)
             }
         }

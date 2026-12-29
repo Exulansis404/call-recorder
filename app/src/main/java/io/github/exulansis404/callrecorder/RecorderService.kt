@@ -56,7 +56,9 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     override fun onServiceConnected() {
         notifications = Notifications(this)
-        recorder = CallRecorder(this)
+        recorder = CallRecorder(this) { call, caller ->
+            if (call.setCaller(caller)) onCallChanged(call)
+        }
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "callrecorder:recording")
             .apply { setReferenceCounted(false) }

@@ -9,14 +9,24 @@ import kotlin.math.*
 
 class CallActivity : Activity() {
     @Volatile private var on = true
+    private var loud = 8000
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_HIGH))
+        val number = intent.getStringExtra("number")
+        if (number == null) {
         val pi = PendingIntent.getActivity(this, 0, Intent(this, CallActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(1, Notification.Builder(this, "c").setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle("Ayesha Rahman").setContentText("Incoming call").setCategory(Notification.CATEGORY_CALL)
             .setFullScreenIntent(pi, true).build())
+        } else {
+            loud = 330
+            fun show(title: String, timer: Boolean) = nm.notify(1, Notification.Builder(this, "c").setSmallIcon(android.R.drawable.sym_call_outgoing)
+                .setContentTitle(title).setContentText("Voice call").setOnlyAlertOnce(true).setOngoing(true).setUsesChronometer(timer).build())
+            show("WhatsApp", false)
+            Handler(Looper.getMainLooper()).postDelayed({ show("\u202A" + number.replace('_', '\u00A0') + "\u202C", true) }, 9000)
+        }
         Handler(Looper.getMainLooper()).postDelayed({ call() }, 2000)
     }
     private fun call() {
@@ -30,7 +40,7 @@ class CallActivity : Activity() {
             r.startRecording(); t.play()
             val out = ShortArray(n); val inp = ShortArray(n); var k = 0; var peak = 0; var block = 0
             while (on) {
-                for (i in 0 until n) out[i] = (8000 * sin(2 * PI * 440 * k++ / 16000)).toInt().toShort()
+                for (i in 0 until n) out[i] = (loud * sin(2 * PI * 440 * k++ / 16000)).toInt().toShort()
                 t.write(out, 0, n); r.read(inp, 0, n); inp.forEach { peak = max(peak, abs(it.toInt())) }
                 var c = 0.0; var d = 0.0
                 for (i in 0 until n) { c += inp[i] * cos(2 * PI * 1000 * i / 16000); d += inp[i] * sin(2 * PI * 1000 * i / 16000) }

@@ -7,6 +7,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder.AudioSource
 import android.os.Looper
+import io.github.exulansis404.callrecorder.record.Leveler
 import io.github.exulansis404.callrecorder.record.SAMPLE_RATE
 import java.io.FileDescriptor
 import java.io.FileOutputStream
@@ -22,8 +23,9 @@ import kotlin.system.exitProcess
  * this records both sides of the call and writes the raw sound to its standard output, which the
  * ADB connection carries back to CallShed. It stores nothing and sends nothing anywhere.
  *
- * Output: the four bytes "EAR1", then little-endian int32 sample rate and int32 channel count,
- * then interleaved signed 16-bit little-endian samples until the connection closes.
+ * Output: the four bytes "EAR1", then parts until the connection closes. Each part begins with a
+ * little-endian int32. A positive one is the number of 16-bit samples that follow, a negative one
+ * the number of bytes of text that follow: the name or number of the other person.
  */
 object CaptureMain {
     private val MAGIC = byteArrayOf('E'.code.toByte(), 'A'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
@@ -54,7 +56,8 @@ object CaptureMain {
             inputs.interrupt()
         }.apply { isDaemon = true }.start()
         try {
-            output.write(header())
+            output.write(MAGIC)
+            if (inputs.microphone != null) sendCaller(output)
             pump(inputs, output)
         } catch (_: Exception) {
             // The connection was closed.
@@ -64,8 +67,16 @@ object CaptureMain {
         }
     }
 
-    private fun header(): ByteArray = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
-        .put(MAGIC).putInt(SAMPLE_RATE).putInt(1).array()
+    private fun sendCaller(output: OutputStream) = Thread {
+        val caller = CallerFinder.waitForCaller()?.toByteArray() ?: return@Thread
+        val part = ByteBuffer.allocate(4 + caller.size).order(ByteOrder.LITTLE_ENDIAN).putInt(-caller.size).put(caller)
+        runCatching { output.send(part) }
+    }.apply { isDaemon = true }.start()
+
+    private fun OutputStream.send(part: ByteBuffer) = synchronized(this) {
+        write(part.array(), 0, part.position())
+        flush()
+    }
 
     private fun openPhone(context: Context) = Inputs(voice = record(context, AudioSource.VOICE_CALL))
 
@@ -110,21 +121,28 @@ object CaptureMain {
     private fun pump(inputs: Inputs, output: OutputStream) {
         val voice = ShortArray(SAMPLE_RATE / 50)
         val microphone = ShortArray(voice.size)
-        val bytes = ByteBuffer.allocate(voice.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+        val voiceLeveler = Leveler()
+        val microphoneLeveler = Leveler()
+        val part = ByteBuffer.allocate(4 + voice.size * 2).order(ByteOrder.LITTLE_ENDIAN)
         while (true) {
             val length = inputs.voice.read(voice, 0, voice.size)
             if (length <= 0) break
-            inputs.microphone?.let { mix(voice, microphone, it.read(microphone, 0, length)) }
-            bytes.clear()
-            for (i in 0 until length) bytes.putShort(voice[i])
-            output.write(bytes.array(), 0, bytes.position())
-            output.flush()
+            voiceLeveler.process(voice, length)
+            inputs.microphone?.let {
+                val count = it.read(microphone, 0, length)
+                microphoneLeveler.process(microphone, count)
+                mix(voice, microphone, count)
+            }
+            part.clear()
+            part.putInt(length)
+            for (i in 0 until length) part.putShort(voice[i])
+            output.send(part)
         }
     }
 
     private fun mix(target: ShortArray, other: ShortArray, length: Int) {
         for (i in 0 until length) {
-            target[i] = (target[i] + other[i]).coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            target[i] = Leveler.soften((target[i] + other[i]).toDouble())
         }
     }
 

@@ -26,7 +26,7 @@ class InternetCallIdentifier {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
                 val source = CallSource.ofPackage(packageName) ?: return
                 val posted = event.parcelableData as? Notification ?: return
-                if (posted.category != Notification.CATEGORY_CALL) return
+                if (!isCall(posted)) return
                 notification = CallNotification(
                     source = source,
                     caller = posted.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.ifBlank { null },
@@ -37,17 +37,21 @@ class InternetCallIdentifier {
         }
     }
 
-    /** Fills in the details of [call]. Returns false if the app is still unknown. */
+    /** An ongoing call is not always marked as a call, but then it counts the time. */
+    private fun isCall(posted: Notification) = posted.category == Notification.CATEGORY_CALL ||
+        posted.extras.containsKey(CALL_TYPE) || posted.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
+
+    /** Fills in the details of [call] that are still missing. Returns whether there was anything new. */
     fun identify(call: Call): Boolean {
         val recent = notification?.takeIf { SystemClock.elapsedRealtime() - it.time < NOTIFICATION_LIFETIME_MS }
-        if (recent != null) {
-            call.source = recent.source
-            call.name = recent.caller
-            if (recent.incoming) call.direction = Direction.INCOMING
-        } else {
-            call.source = visibleApp
-        }
-        return call.source != null
+        val source = recent?.source ?: visibleApp ?: return false
+        val isNew = call.source == null || recent != null && call.source == CallSource.OTHER
+        if (isNew) call.source = source
+        if (recent == null || call.source != recent.source) return isNew
+        val isIncoming = recent.incoming && call.direction != Direction.INCOMING
+        if (isIncoming) call.direction = Direction.INCOMING
+        val hasCaller = recent.caller != null && call.setCaller(recent.caller)
+        return isNew || isIncoming || hasCaller
     }
 
     fun reset() {
@@ -55,6 +59,8 @@ class InternetCallIdentifier {
     }
 
     private companion object {
+        /** Notification.EXTRA_CALL_TYPE, which needs Android 12. */
+        const val CALL_TYPE = "android.callType"
         const val SYSTEM_UI = "com.android.systemui"
         const val NOTIFICATION_LIFETIME_MS = 90_000L
     }

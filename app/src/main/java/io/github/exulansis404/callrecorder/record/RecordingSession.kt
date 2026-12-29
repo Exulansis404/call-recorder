@@ -85,6 +85,7 @@ class RecordingSession(
 
     private fun record(writer: AacFileWriter) {
         val buffer = ShortArray(SAMPLE_RATE / 50)
+        val leveler = Leveler()
         var lost = false
         while (running) {
             next.getAndSet(null)?.let {
@@ -97,6 +98,7 @@ class RecordingSession(
             when {
                 length > 0 -> {
                     measure(buffer, length)
+                    if (!source.isLeveled) leveler.process(buffer, length)
                     mixExtra(buffer, length)
                     writer.write(buffer, length)
                 }
@@ -113,8 +115,7 @@ class RecordingSession(
         val sound = extra ?: return
         val count = minOf(length, sound.size - extraPosition)
         for (i in 0 until count) {
-            val sum = buffer[i] + sound[extraPosition + i]
-            buffer[i] = sum.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            buffer[i] = Leveler.soften((buffer[i] + sound[extraPosition + i]).toDouble())
         }
         extraPosition += maxOf(count, 0)
     }
