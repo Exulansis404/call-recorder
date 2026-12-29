@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        style="@style/RowTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/prompt_title" />
+
+    <TextView
+        android:id="@+id/prompt_call"
+        style="@style/RowText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/prompt_skip"
+            style="@style/Button.Soft"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/prompt_skip" />
+
+        <Button
+            android:id="@+id/prompt_record"
+            style="@style/Button"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/record_now" />
+    </LinearLayout>
+</LinearLayout>

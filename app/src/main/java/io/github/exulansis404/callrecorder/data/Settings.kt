@@ -22,6 +22,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("call_recording", true)
         set(value) = prefs.edit().putBoolean("call_recording", value).apply()
 
+    /** Asks at every call instead of recording it right away. */
+    var askFirst: Boolean
+        get() = prefs.getBoolean("ask_first", false)
+        set(value) = prefs.edit().putBoolean("ask_first", value).apply()
+
+    /** Deletes recordings in which the other person never speaks. */
+    var skipEmpty: Boolean
+        get() = prefs.getBoolean("skip_empty", true)
+        set(value) = prefs.edit().putBoolean("skip_empty", value).apply()
+
     /** Tells the other person about the recording, where the law leaves this to the user. */
     var callNotice: Boolean
         get() = prefs.getBoolean("call_notice", true)

@@ -69,7 +69,7 @@
     <string name="saved">Copia guardada</string>
     <string name="not_saved">No se pudo guardar la copia</string>
 
-    <string name="section_automatic">Grabar automáticamente</string>
+    <string name="section_automatic">Llamadas que se graban</string>
     <string name="section_quality">Calidad del sonido</string>
     <string name="section_storage">Almacenamiento y privacidad</string>
     <string name="section_app">App</string>
@@ -270,6 +270,15 @@
     <string name="call_recording">Grabación de llamadas</string>
     <string name="call_recording_on">Las llamadas se graban automáticamente</string>
     <string name="call_recording_off">No se graba ninguna llamada</string>
+    <string name="call_start">Cuando empieza una llamada</string>
+    <string name="call_start_auto">Grabarla automáticamente</string>
+    <string name="call_start_ask">Preguntarme cada vez</string>
+    <string name="call_recording_ask">CallShed te pregunta en cada llamada</string>
+    <string name="prompt_title">¿Grabar esta llamada?</string>
+    <string name="prompt_skip">Ahora no</string>
+    <string name="skip_empty">Omitir llamadas sin conversación</string>
+    <string name="skip_empty_help">Si la otra persona nunca habla, por ejemplo porque nadie contesta, la grabación se borra al terminar la llamada.</string>
+    <string name="skip_empty_done">No se guardó. La otra persona no habló.</string>
     <string name="country_off">No disponible en este país</string>
     <string name="call_notice">Aviso de grabación</string>
     <string name="call_notice_on">Avisa a la otra persona de que la llamada se está grabando</string>

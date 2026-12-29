@@ -76,7 +76,7 @@
     <string name="saved">Copy saved</string>
     <string name="not_saved">The copy could not be saved</string>
 
-    <string name="section_automatic">Record automatically</string>
+    <string name="section_automatic">Calls to record</string>
     <string name="section_quality">Sound quality</string>
     <string name="section_storage">Storage and privacy</string>
     <string name="section_app">App</string>
@@ -277,6 +277,15 @@
     <string name="call_recording">Call recording</string>
     <string name="call_recording_on">Calls are recorded automatically</string>
     <string name="call_recording_off">No calls are recorded</string>
+    <string name="call_start">When a call starts</string>
+    <string name="call_start_auto">Record it automatically</string>
+    <string name="call_start_ask">Ask me every time</string>
+    <string name="call_recording_ask">CallShed asks you at every call</string>
+    <string name="prompt_title">Record this call?</string>
+    <string name="prompt_skip">Not now</string>
+    <string name="skip_empty">Skip calls without a conversation</string>
+    <string name="skip_empty_help">If the other person never speaks, for example because nobody answers, the recording is deleted when the call ends.</string>
+    <string name="skip_empty_done">Not saved. The other person did not speak.</string>
     <string name="country_off">Not available in this country</string>
     <string name="call_notice">Recording notice</string>
     <string name="call_notice_on">Tells the other person that the call is being recorded</string>

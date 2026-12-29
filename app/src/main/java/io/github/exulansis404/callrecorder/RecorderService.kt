@@ -28,7 +28,9 @@ import io.github.exulansis404.callrecorder.record.CallRecorder
 import io.github.exulansis404.callrecorder.record.SourceTest
 import io.github.exulansis404.callrecorder.ui.CodePad
 import io.github.exulansis404.callrecorder.ui.Languages
+import io.github.exulansis404.callrecorder.ui.RecordPrompt
 import io.github.exulansis404.callrecorder.update.Updater
+import kotlin.math.abs
 
 /**
  * Waits for calls and records them. It has to be an accessibility service, because since Android 10
@@ -45,6 +47,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
     /** For the setup of Clear sound. */
     val codePad by lazy { CodePad(this) { ClearSoundSetup.answer(this, it) } }
+
+    private val prompt by lazy { RecordPrompt(this, ::onPromptAnswered) }
 
     /** The notice that is being spoken, or waits for the other person to answer. */
     private var speaker: NoticeSpeaker? = null
@@ -103,6 +107,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         clearSoundKeeper?.stop()
         clearSoundKeeper = null
         codePad.close()
+        closePrompt()
         instance = null
         state.emit()
     }
@@ -116,8 +121,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
             !settings.callRecording || CountryRules.here(this) == Rule.OFF -> Unit
             settings.isSkipped(call.number) -> Unit
             // Until the app is known, record rather than miss the beginning of the call.
-            source == null -> if (CallSource.messagingApps.any(settings::autoRecord)) record(call)
-            settings.autoRecord(source) -> record(call)
+            source == null -> if (CallSource.messagingApps.any(settings::autoRecord)) begin(call)
+            settings.autoRecord(source) -> begin(call)
             else -> notifications.offerRecording()
         }
         state.emit()
@@ -128,8 +133,10 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         when {
             unwanted && !call.requestedByUser -> {
                 stopTelling()
+                closePrompt()
                 if (recorder.isRecording) recorder.stop(keep = false)
             }
+            prompt.isOpen -> prompt.ask(describe(call))
             // The number of the other person has just shown which country they are in.
             recorder.isRecording && toldCall !== call && ruleFor(call) != Rule.FREE -> {
                 recorder.stop(keep = false)
@@ -140,13 +147,37 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     }
 
     override fun onCallEnded(call: Call) {
-        notifications.withdrawOffer()
+        closePrompt()
         stopTelling()
         toldCall = null
         recorder.stop()
         keepUpToDate()
         state.emit()
     }
+
+    private fun begin(call: Call) {
+        if (!app.settings.askFirst) return record(call)
+        prompt.ask(describe(call))
+        // Stays available after the prompt is gone.
+        notifications.offerRecording()
+        handler.postDelayed(hidePrompt, PROMPT_MS)
+    }
+
+    private val hidePrompt = Runnable { prompt.close() }
+
+    private fun closePrompt() {
+        handler.removeCallbacks(hidePrompt)
+        prompt.close()
+        notifications.withdrawOffer()
+    }
+
+    private fun onPromptAnswered(record: Boolean) = if (record) recordCurrentCall() else closePrompt()
+
+    /** Who the call is with, as far as it is known. */
+    private fun describe(call: Call) = listOfNotNull(
+        call.name ?: Contacts.nameOf(this, call.number) ?: call.number,
+        call.source?.let { getString(it.label) },
+    ).joinToString(" · ")
 
     // Recording
 
@@ -162,7 +193,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
     fun recordCurrentCall() {
         val call = monitor?.current ?: return
         call.requestedByUser = true
-        notifications.withdrawOffer()
+        closePrompt()
         record(call)
         state.emit()
     }
@@ -210,7 +241,7 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         if (recorder.isRecording) return
         currentStart = System.currentTimeMillis()
         enterForeground()
-        val started = recorder.start(call) { id, saved, silent -> onRecordingFinished(call, id, saved, silent) }
+        val started = recorder.start(call) { id, result, silent -> onRecordingFinished(call, id, result, silent) }
         if (!started) {
             leaveForeground()
             notifications.alert(R.string.call_not_recorded, R.string.microphone_unavailable)
@@ -270,20 +301,32 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
         notifications.withdrawNotice()
     }
 
-    private fun onRecordingFinished(call: Call, id: Long, saved: Boolean, silent: Boolean) {
+    private fun onRecordingFinished(call: Call, id: Long, result: CallRecorder.Result, silent: Boolean) {
         if (!recorder.isRecording) leaveForeground()
-        if (saved) {
+        if (result == CallRecorder.Result.EMPTY) tellNotSaved()
+        if (result == CallRecorder.Result.SAVED) {
             saveDetails(call, id)
             // The call log is written shortly after the call has ended.
-            if (call.isPhone && call.number == null) handler.postDelayed({ findNumber(call, id) }, CALL_LOG_DELAY_MS)
+            if (call.isPhone) handler.postDelayed({ checkCallLog(call, id) }, CALL_LOG_DELAY_MS)
             if (silent) notifications.alert(R.string.recording_silent, R.string.recording_silent_help)
             app.store.deleteOlderThan(app.settings.autoDeleteDays)
         }
         state.emit()
     }
 
-    private fun findNumber(call: Call, id: Long) {
-        call.number = Contacts.lastNumberSince(this, call.startedAt - CALL_LOG_WINDOW_MS) ?: return
+    private fun tellNotSaved() = Toast.makeText(this, R.string.skip_empty_done, Toast.LENGTH_LONG).show()
+
+    private fun checkCallLog(call: Call, id: Long) {
+        val logged = Contacts.lastCallSince(this, call.startedAt - CALL_LOG_WINDOW_MS) ?: return
+        // An answered call can only be mistaken for an older one if both began together.
+        val isSame = abs(logged.startedAt - call.startedAt) < CALL_LOG_SAME_MS
+        if (app.settings.skipEmpty && isSame && !logged.answered && call.direction != Direction.INCOMING) {
+            app.store.delete(id)
+            tellNotSaved()
+            return
+        }
+        if (call.number != null) return
+        call.number = logged.number ?: return
         val unwanted = app.settings.isSkipped(call.number) && !call.requestedByUser
         if (unwanted || ruleFor(call) == Rule.OFF) app.store.delete(id) else saveDetails(call, id)
     }
@@ -336,6 +379,8 @@ class RecorderService : AccessibilityService(), CallMonitor.Listener {
 
         private const val CALL_LOG_DELAY_MS = 2_000L
         private const val CALL_LOG_WINDOW_MS = 90_000L
+        private const val CALL_LOG_SAME_MS = 10_000L
+        private const val PROMPT_MS = 30_000L
         private const val CHECK_UPDATE_MS = 12 * 60 * 60 * 1000L
         private const val REFRESH_ACCOUNT_MS = 12 * 60 * 60 * 1000L
         private const val MAX_CALL_MS = 6 * 60 * 60 * 1000L

@@ -9,6 +9,7 @@ import android.media.MediaRecorder.AudioSource
 import android.os.Looper
 import io.github.exulansis404.callrecorder.record.Leveler
 import io.github.exulansis404.callrecorder.record.SAMPLE_RATE
+import io.github.exulansis404.callrecorder.record.SpeechDetector
 import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.OutputStream
@@ -25,9 +26,13 @@ import kotlin.system.exitProcess
  *
  * Output: the four bytes "EAR1", then parts until the connection closes. Each part begins with a
  * little-endian int32. A positive one is the number of 16-bit samples that follow, a negative one
- * the number of bytes of text that follow: the name or number of the other person.
+ * the number of bytes of text that follow: [CALLER] and the name or number of the other person, or
+ * [SPOKEN] once the other person has said something.
  */
 object CaptureMain {
+    const val CALLER = 'C'
+    const val SPOKEN = 'S'
+
     private val MAGIC = byteArrayOf('E'.code.toByte(), 'A'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
 
     /**
@@ -68,10 +73,14 @@ object CaptureMain {
     }
 
     private fun sendCaller(output: OutputStream) = Thread {
-        val caller = CallerFinder.waitForCaller()?.toByteArray() ?: return@Thread
-        val part = ByteBuffer.allocate(4 + caller.size).order(ByteOrder.LITTLE_ENDIAN).putInt(-caller.size).put(caller)
-        runCatching { output.send(part) }
+        val caller = CallerFinder.waitForCaller() ?: return@Thread
+        runCatching { output.send(CALLER + caller) }
     }.apply { isDaemon = true }.start()
+
+    private fun OutputStream.send(text: String) {
+        val bytes = text.toByteArray()
+        send(ByteBuffer.allocate(4 + bytes.size).order(ByteOrder.LITTLE_ENDIAN).putInt(-bytes.size).put(bytes))
+    }
 
     private fun OutputStream.send(part: ByteBuffer) = synchronized(this) {
         write(part.array(), 0, part.position())
@@ -121,12 +130,17 @@ object CaptureMain {
     private fun pump(inputs: Inputs, output: OutputStream) {
         val voice = ShortArray(SAMPLE_RATE / 50)
         val microphone = ShortArray(voice.size)
+        val detector = SpeechDetector()
         val voiceLeveler = Leveler()
         val microphoneLeveler = Leveler()
         val part = ByteBuffer.allocate(4 + voice.size * 2).order(ByteOrder.LITTLE_ENDIAN)
         while (true) {
             val length = inputs.voice.read(voice, 0, voice.size)
             if (length <= 0) break
+            if (!detector.heard) {
+                detector.listen(voice, length)
+                if (detector.heard) output.send(SPOKEN.toString())
+            }
             voiceLeveler.process(voice, length)
             inputs.microphone?.let {
                 val count = it.read(microphone, 0, length)

@@ -33,6 +33,14 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
     val isRecording: Boolean
         get() = active != null
 
+    enum class Result {
+        SAVED,
+
+        /** The other person never spoke. */
+        EMPTY,
+        DISCARDED,
+    }
+
     private class Active(val id: Long, val call: Call, val sources: List<Int>, var sourceIndex: Int) {
         lateinit var session: RecordingSession
         var capture: AdbShellSource? = null
@@ -45,7 +53,7 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
     }
 
     /** Returns false when the phone does not let the app use the microphone. */
-    fun start(call: Call, onFinished: (id: Long, saved: Boolean, silent: Boolean) -> Unit): Boolean {
+    fun start(call: Call, onFinished: (id: Long, result: Result, silent: Boolean) -> Unit): Boolean {
         if (active != null) return true
         val sources = sourcesFor(call)
         val (index, source) = openFirst(sources, 0) ?: return false
@@ -57,9 +65,13 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
             source = source,
             onSourceLost = { handler.postDelayed({ reopenMicrophone(recording) }, REOPEN_DELAY_MS) },
             onFinished = { duration ->
-                val saved = recording.keep && duration >= MIN_DURATION_MS
-                if (saved) store.finish(id, duration) else store.delete(id)
-                onFinished(id, saved, !recording.heardSound)
+                val result = when {
+                    !recording.keep || duration < MIN_DURATION_MS -> Result.DISCARDED
+                    settings.skipEmpty && duration < MAX_EMPTY_MS && isEmpty(recording) -> Result.EMPTY
+                    else -> Result.SAVED
+                }
+                if (result == Result.SAVED) store.finish(id, duration) else store.delete(id)
+                onFinished(id, result, !recording.heardSound)
             },
         )
         active = recording
@@ -71,6 +83,13 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
         }
         return true
     }
+
+    /**
+     * True when nobody has spoken in an app call. For phone calls the call log knows better, and
+     * without any sound at all something is wrong that the user should hear about.
+     */
+    private fun isEmpty(recording: Active) = !recording.call.isPhone && recording.heardSound &&
+        !(recording.capture?.spoken ?: recording.session.spoken)
 
     fun stop(keep: Boolean = true) {
         val recording = active ?: return
@@ -212,6 +231,9 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
     companion object {
         private const val TAG = "CallRecorder"
         private const val MIN_DURATION_MS = 1_000L
+
+        /** Nothing rings for longer than this. A longer recording is kept to be on the safe side. */
+        private const val MAX_EMPTY_MS = 120_000L
         private const val WATCH_INTERVAL_MS = 1_000L
         private const val REOPEN_DELAY_MS = 300L
         private const val SILENCE_LIMIT_S = 5
