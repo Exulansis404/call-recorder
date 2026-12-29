@@ -51,12 +51,13 @@ dev; find "Wireless debugging"; [ -z "$XY" ] && { dev; adb shell input swipe 500
 adb shell am start -n $PKG/.ui.ClearSoundActivity >/dev/null; sleep 2; find "3. Pair with a code"; S=$XY; sleep 6; adb logcat -c
 adb shell input tap $S; sleep 5; shot p1pad; adb shell input tap $W; sleep 2; shot p2wireless; adb shell input tap $P; sleep 3; shot p3code
 type(){ read GX GY GW GH <<<$(adb logcat -d | grep -oE 'SMOKE pad [0-9 ]+' | tail -1 | cut -c11-); say "keys at $GX $GY $GW $GH"; for d in $(echo $1 | grep -o .); do n=$(echo "12345<67890" | grep -bo $d | cut -d: -f1); adb shell input tap $((GX+GW*(2*(n%6)+1)/12)) $((GY+GH*(2*(n/6)+1)/4)); done; }
-code(){ L=$(adb logcat -d | grep -oE 'updateUIPairCode: [0-9]{6}' | tail -1 | grep -oE '[0-9]{6}$'); [ -n "$L" ] && { echo $L; return; }; adb exec-out screencap -p >o.png; python3 - <<'P'
-import subprocess,re
+code(){ L=$(adb logcat -d | grep -oE 'updateUIPairCode: [0-9]{6}' | tail -1 | grep -oE '[0-9]{6}$'); [ -n "$L" ] && { echo $L; return; }; adb exec-out screencap -p >o.png; python3 - o.png <<'P'
+import subprocess,sys
 from PIL import Image
-im=Image.open('o.png').convert('L'); w,h=im.size
-t=subprocess.run(['tesseract','-','-','--psm','6'],input=(im.crop((0,int(h*.33),w,int(h*.75))).save('c.png'),open('c.png','rb').read())[1],capture_output=True).stdout.decode()
-m=re.search(r'\b(\d{3} ?\d{3})\b',t); print(m.group(1).replace(' ','') if m else '')
+im=Image.open(sys.argv[1]).convert('L');w,h=im.size
+c=im.crop((int(w*.08),int(h*.47),int(w*.5),int(h*.51)));c.resize((c.width*2,c.height*2)).save('c.png')
+t=subprocess.run(['tesseract','c.png','-','--psm','7','-c','tessedit_char_whitelist=0123456789'],capture_output=True,text=True).stdout
+print(t.strip().replace(' ',''))
 P
 }
 for q in 33001 47001 60001; do adb shell "nohup nc -s 127.0.0.1 -p $q -L sleep 900 >/dev/null 2>&1 &"; done; adb shell 'cat /proc/net/tcp' | grep -ciE ':(80E9|B799|EA61) ' | sed "s/^/SMOKE [$API] code silent ports /"; C0=$(code); adb shell input keyevent KEYCODE_BACK; sleep 3; shot p3closed; adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input tap $P; sleep 4; shot p3again; C1=$(code); say "code first $C0 reopened $C1"; type 1234; shot p4typing; type 56; sleep 3; shot p5connecting; sleep 45; shot p6wrong; adb logcat -d | grep " CallRecorder" | tail -8 | cut -c1-200 | sed "s/^/SMOKE [$API] wrong /"
