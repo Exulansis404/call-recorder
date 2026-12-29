@@ -12,20 +12,32 @@ import io.github.exulansis404.callrecorder.R
 class OptionList(private val container: ViewGroup) {
     private val inflater = LayoutInflater.from(container.context)
 
-    fun clear() = container.removeAllViews()
+    /** Where new rows go: the screen itself or the newest card. */
+    private var target = container
+
+    fun clear() {
+        container.removeAllViews()
+        target = container
+    }
+
+    /** Puts the following rows on a card of their own. */
+    fun card() {
+        target = inflater.inflate(R.layout.view_card, container, false) as ViewGroup
+        container.addView(target)
+    }
 
     fun section(title: Int) {
-        val view = inflater.inflate(R.layout.row_section, container, false) as TextView
+        val view = inflater.inflate(R.layout.row_section, target, false) as TextView
         view.setText(title)
-        container.addView(view)
+        target.addView(view)
     }
 
     fun text(text: Int) = text(container.context.getString(text))
 
     fun text(text: String) {
-        val view = inflater.inflate(R.layout.row_text, container, false) as TextView
+        val view = inflater.inflate(R.layout.row_text, target, false) as TextView
         view.text = text
-        container.addView(view)
+        target.addView(view)
     }
 
     /** [onChange] returns whether the new value was accepted. A locked switch is grey and does nothing. */
@@ -36,6 +48,18 @@ class OptionList(private val container: ViewGroup) {
         toggle.visibility = View.VISIBLE
         toggle.isChecked = checked
         if (!locked) view.setOnClickListener { if (onChange(!toggle.isChecked)) toggle.toggle() }
+    }
+
+    /** Opens another screen. [lead] is a picture in front of the title. */
+    fun link(title: Int, text: String?, lead: Int, onClick: () -> Unit) {
+        action(title, text, R.drawable.ic_next, onClick)
+        lead(lead)
+    }
+
+    /** Puts a picture in front of the newest row. */
+    fun lead(icon: Int) = target.getChildAt(target.childCount - 1).findViewById<ImageView>(R.id.option_lead).run {
+        setImageResource(icon)
+        visibility = View.VISIBLE
     }
 
     fun action(title: Int, text: String?, icon: Int? = null, onClick: (() -> Unit)? = null) {
@@ -51,29 +75,29 @@ class OptionList(private val container: ViewGroup) {
 
     fun action(title: String, text: String?, icon: Int?, onClick: () -> Unit) {
         action(R.string.app_name, text, icon, onClick)
-        container.getChildAt(container.childCount - 1).findViewById<TextView>(R.id.option_title).text = title
+        target.getChildAt(target.childCount - 1).findViewById<TextView>(R.id.option_title).text = title
     }
 
     /** Shows what a row in Android's settings looks like and where to tap it. */
     fun picture(title: String, withSwitch: Boolean = false, tapSwitch: Boolean = false, times: Int = 1) {
-        val view = inflater.inflate(R.layout.row_picture, container, false)
+        val view = inflater.inflate(R.layout.row_picture, target, false)
         view.findViewById<TextView>(R.id.picture_title).text = title
         if (withSwitch) view.findViewById<View>(R.id.picture_switch).visibility = View.VISIBLE
         if (times > 1) view.findViewById<TextView>(R.id.picture_times).text = "×$times"
-        val target = view.findViewById<View>(if (tapSwitch) R.id.picture_switch else R.id.picture_title)
-        target.setBackgroundResource(R.drawable.bg_highlight)
+        val tapped = view.findViewById<View>(if (tapSwitch) R.id.picture_switch else R.id.picture_title)
+        tapped.setBackgroundResource(R.drawable.bg_highlight)
         view.findViewById<View>(if (tapSwitch) R.id.picture_switch_tap else R.id.picture_title_tap).visibility = View.VISIBLE
-        container.addView(view)
+        target.addView(view)
     }
 
     private fun row(title: Int, text: String?): View {
-        val view = inflater.inflate(R.layout.row_option, container, false)
+        val view = inflater.inflate(R.layout.row_option, target, false)
         view.findViewById<TextView>(R.id.option_title).setText(title)
         view.findViewById<TextView>(R.id.option_text).apply {
             this.text = text
             visibility = if (text == null) View.GONE else View.VISIBLE
         }
-        container.addView(view)
+        target.addView(view)
         return view
     }
 

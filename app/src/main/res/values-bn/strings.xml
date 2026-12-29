@@ -72,7 +72,11 @@
     <string name="section_automatic">যেসব কল রেকর্ড হবে</string>
     <string name="section_quality">শব্দের মান</string>
     <string name="section_storage">স্টোরেজ ও গোপনীয়তা</string>
-    <string name="section_app">অ্যাপ</string>
+    <string name="settings_when">কখন রেকর্ড হবে</string>
+    <string name="settings_look">চেহারা ও ভাষা</string>
+    <string name="settings_help">সাহায্য ও তথ্য</string>
+    <string name="state_on">চালু</string>
+    <string name="state_off">বন্ধ</string>
     <string name="color_theme">রঙের থিম</string>
     <string name="palette_neon">নিয়ন</string>
     <string name="palette_teal">টিল</string>
@@ -266,7 +270,6 @@
 
     <!-- Recording rules, the notice to the other person, and responsible use -->
     <string name="language_system">ফোনের ভাষা</string>
-    <string name="section_recording">রেকর্ডিং</string>
     <string name="call_recording">কল রেকর্ডিং</string>
     <string name="call_recording_on">কল নিজে থেকেই রেকর্ড হয়</string>
     <string name="call_recording_off">কোনো কল রেকর্ড হয় না</string>

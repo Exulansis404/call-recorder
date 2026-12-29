@@ -27,18 +27,34 @@
         android:paddingStart="20dp"
         android:paddingEnd="8dp">
 
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_avatar"
-            android:importantForAccessibility="no"
-            android:scaleType="center" />
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:importantForAccessibility="no"
+                android:scaleType="center" />
+
+            <ImageView
+                android:id="@+id/icon_badge"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_badge"
+                android:importantForAccessibility="no"
+                android:padding="5dp"
+                android:src="@drawable/ic_call"
+                android:tint="?attr/canvas" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 

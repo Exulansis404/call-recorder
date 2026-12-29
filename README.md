@@ -19,9 +19,9 @@ A call recorder for Android 8 and newer. No root, no ads. Recordings stay on the
 
 Android does not let apps read call audio directly, so CallShed records through the microphone. **Turn on the speaker** to hear both people clearly. With earphones the other person is almost missing.
 
-For clear sound without the speaker, set up **Settings → Clear sound** (Android 11 and newer). It is optional, and CallShed goes back to the microphone when it is not available.
+For clear sound without the speaker, set up **Settings → Sound → Clear sound** (Android 11 and newer). It is optional, and CallShed goes back to the microphone when it is not available.
 
-Phones differ. **Settings → Test my phone** finds the best audio source during a call.
+Phones differ. **Settings → Sound → Test my phone** finds the best audio source during a call.
 
 ## Please tell people
 
