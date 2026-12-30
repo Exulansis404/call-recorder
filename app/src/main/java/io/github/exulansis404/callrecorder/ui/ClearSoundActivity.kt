@@ -84,9 +84,14 @@ class ClearSoundActivity : BaseActivity() {
 
     private fun showShizukuNudge() {
         options.card()
-        options.action(R.string.shizuku_nudge, getString(R.string.shizuku_nudge_help), R.drawable.ic_next) {
-            app.settings.clearMode = "shizuku"
-            show()
+        if (Privileged.shizukuRunning()) {
+            // Running, just not allowed yet: offer the grant right here.
+            options.action(R.string.shizuku_allow, getString(R.string.shizuku_allow_help), R.drawable.ic_next) { askShizuku() }
+        } else {
+            options.action(R.string.shizuku_nudge, getString(R.string.shizuku_nudge_help), R.drawable.ic_next) {
+                app.settings.clearMode = "shizuku"
+                show()
+            }
         }
     }
 
@@ -124,6 +129,8 @@ class ClearSoundActivity : BaseActivity() {
             getString(R.string.clear_sound_method_adb)
         )
         val current = values.indexOf(app.settings.clearMode).coerceAtLeast(0)
+        // Note: an AlertDialog can show a message OR a choice list, not both — a message hides the
+        // list. So the options go in the list and the "Automatic" hint is in its label instead.
         AlertDialog.Builder(this)
             .setTitle(R.string.clear_sound_method)
             .setSingleChoiceItems(labels, current) { dialog, which ->
@@ -133,7 +140,6 @@ class ClearSoundActivity : BaseActivity() {
                 checked = null
                 show()
             }
-            .setMessage(R.string.clear_sound_method_auto_help)
             .show()
     }
 
