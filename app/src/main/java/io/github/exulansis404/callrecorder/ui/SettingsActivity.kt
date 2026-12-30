@@ -320,6 +320,9 @@ class SettingsActivity : BaseActivity() {
         options.action(R.string.setup, getString(R.string.setup_help), R.drawable.ic_next) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
+        options.action(R.string.battery_title, getString(R.string.battery_help), R.drawable.ic_next) {
+            startActivity(Intent(this, BatteryActivity::class.java))
+        }
         if (app.account.signedIn) {
             options.action(R.string.report, getString(R.string.report_help), R.drawable.ic_next) { ReportDialog.show(this) }
         }

@@ -90,6 +90,8 @@
         <activity android:name=".ui.SensitiveAppsActivity" />
         <activity android:name=".ui.PhoneTestActivity" />
         <activity android:name=".ui.ClearSoundActivity" />
+        <activity android:name=".ui.GuideActivity" />
+        <activity android:name=".ui.BatteryActivity" />
         <activity android:name=".ui.AboutActivity" />
         <activity
             android:name=".ui.AccountActivity"

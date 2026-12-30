@@ -206,6 +206,57 @@
     <string name="clear_sound_redo">Set it up again</string>
     <string name="clear_sound_redo_help">Do this if you changed phones or it stopped working</string>
 
+    <!-- Clear sound: method (root / Shizuku / Wireless debugging) -->
+    <string name="clear_sound_method">Recording method</string>
+    <string name="clear_sound_method_auto">Automatic (recommended)</string>
+    <string name="clear_sound_method_root">Root</string>
+    <string name="clear_sound_method_shizuku">Shizuku</string>
+    <string name="clear_sound_method_adb">Wireless debugging</string>
+    <string name="clear_sound_method_choose">Change method</string>
+    <string name="clear_sound_method_auto_help">CallShed uses root if your phone has it, then Shizuku, then Wireless debugging.</string>
+    <string name="clear_sound_using_root">Using root. Clear sound works on Wi-Fi and mobile data, and after a restart.</string>
+    <string name="clear_sound_using_shizuku">Using Shizuku. Clear sound works on Wi-Fi and mobile data. Start Shizuku again after a restart.</string>
+    <string name="clear_sound_using_adb">Using Wireless debugging. It is tied to Wi-Fi, so it can turn off on mobile data or after a restart.</string>
+    <string name="clear_sound_method_now">Now: %1$s</string>
+
+    <!-- Root -->
+    <string name="clear_sound_root_found">Root found on this phone</string>
+    <string name="clear_sound_root_found_help">Tap to grant CallShed root and test it. Your phone will ask you to allow it.</string>
+    <string name="clear_sound_root_ok">Root is granted. Clear sound is ready.</string>
+    <string name="clear_sound_root_denied">Root was not granted: %1$s</string>
+    <string name="clear_sound_root_none">No root on this phone</string>
+    <string name="clear_sound_root_none_help">You can still use Shizuku or Wireless debugging. If you plan to root, read the guide below first.</string>
+    <string name="how_to_root">How to get root</string>
+    <string name="how_to_root_body">Root gives apps full control of the phone. With root, CallShed records both sides of every call with no setup and no Wi-Fi needed.\n\nRooting is different on every phone, so there are no one-size steps. The usual path is:\n\n1. Back up everything. Rooting can erase your phone.\n2. On the maker\u2019s site, unlock your phone\u2019s bootloader (not all phones allow this).\n3. Install a custom recovery or patch the boot image with Magisk (the most common root tool).\n4. Flash it, then install the Magisk app to manage root.\n\nSearch for a guide written for your exact phone model and Android version, and follow that one. The XDA Forums are a good place to look.\n\nImportant: rooting can void your warranty, weaken your phone\u2019s security, stop some banking apps from working, and if done wrong can leave the phone unable to start. Do it only if you understand the risks.</string>
+
+    <!-- Shizuku -->
+    <string name="shizuku_install">Install Shizuku</string>
+    <string name="shizuku_install_help">Shizuku is a separate free app. Tap to get it, then come back.</string>
+    <string name="shizuku_start">Open Shizuku and start it</string>
+    <string name="shizuku_start_help">Shizuku is installed but not running. Open it and start the service, then come back.</string>
+    <string name="shizuku_allow">Allow CallShed in Shizuku</string>
+    <string name="shizuku_allow_help">Shizuku is running. Tap to let CallShed use it.</string>
+    <string name="shizuku_ready">Shizuku is ready. Clear sound works on Wi-Fi and mobile data.</string>
+    <string name="shizuku_denied">Shizuku did not allow CallShed. Tap to ask again.</string>
+    <string name="how_to_shizuku">How to set up Shizuku</string>
+    <string name="how_to_shizuku_body">Shizuku lets apps use some phone powers without root. With it, CallShed records both sides of every call, on Wi-Fi or mobile data, with no re-pairing. You set it up once.\n\n1. Install the Shizuku app (the button above).\n2. Open Shizuku. It starts in one of two ways:\n\n\u2022 Wireless debugging (no computer): on Android 11 or newer, turn on Developer options and Wireless debugging, then use the \u201cPair\u201d and \u201cStart\u201d buttons inside Shizuku. Shizuku has its own on-screen guide.\n\u2022 From a computer: connect the phone by USB with USB debugging on, and run the one command Shizuku shows.\n\n3. Once Shizuku says it is running, come back here and tap \u201cAllow CallShed in Shizuku\u201d.\n\nNote: started over Wireless debugging, Shizuku stops when the phone restarts \u2014 open it and start it again. Started from a computer it is the same. This is normal for Shizuku.</string>
+
+    <!-- At your own risk -->
+    <string name="clear_sound_risk">Use at your own risk</string>
+    <string name="clear_sound_risk_body">CallShed is provided as is, with no warranty. You use it at your own risk.\n\nTurning on Wireless debugging, rooting your phone or using Shizuku are changes you make to your own device, and they carry risks \u2014 rooting in particular can void your warranty, weaken your phone\u2019s security, or, if done wrong, stop it from starting. Rashed, the maker of CallShed, is not responsible for any damage, data loss, bricked device, security issue, account ban or other harm that may result.\n\nRecording calls: the law differs by country, and some require everyone on the call to agree. You are responsible for following the law where you are and for how you use your recordings.</string>
+
+    <!-- Keep CallShed running (battery) -->
+    <string name="battery_title">Keep CallShed running</string>
+    <string name="battery_help">Stop Android from closing CallShed in the background</string>
+    <string name="battery_intro">To record every call, CallShed must keep running in the background. Many phones close background apps to save battery. These steps stop that. They matter most if Clear sound keeps dropping, or calls are missed.</string>
+    <string name="battery_unrestrict">Allow background use</string>
+    <string name="battery_unrestrict_help">Tap to open CallShed\u2019s battery setting, then choose \u201cUnrestricted\u201d (or turn off \u201cOptimize\u201d / \u201cAdaptive battery\u201d for CallShed).</string>
+    <string name="battery_lock">Lock CallShed in Recents</string>
+    <string name="battery_lock_help">Open the Recent apps screen, find CallShed, and lock it so the phone does not clear it. On many phones you tap and hold its card, or tap its icon, then \u201cLock\u201d.</string>
+    <string name="battery_autostart">Allow auto-start</string>
+    <string name="battery_autostart_help">Some phones (Xiaomi, Oppo, Vivo, Realme, Samsung) have an \u201cAuto-start\u201d or \u201cAutostart\u201d setting per app. Turn it on for CallShed so it can start itself after a restart.</string>
+    <string name="battery_brands">Per brand: Samsung \u2014 Settings \u203a Battery \u203a Background usage limits, keep CallShed out of \u201cSleeping apps\u201d. Xiaomi/Redmi \u2014 Settings \u203a Apps \u203a CallShed \u203a Autostart on, and Battery saver \u203a No restrictions. Oppo/Realme/OnePlus \u2014 Settings \u203a Battery \u203a App battery management \u203a allow background. Vivo \u2014 Settings \u203a Battery \u203a high background power. Motorola/Pixel/stock \u2014 Settings \u203a Apps \u203a CallShed \u203a App battery usage \u203a Unrestricted.</string>
+
     <!-- Updates -->
     <string name="update_check">Check for updates</string>
     <string name="update_current">You have version %1$s</string>
