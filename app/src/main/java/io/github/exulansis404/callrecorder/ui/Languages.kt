@@ -13,7 +13,7 @@ import java.util.Locale
 /** The languages of the app. Since Android 13 the system remembers the choice, before that the app does. */
 object Languages {
     /** Keep in step with res/xml/locales.xml. */
-    private val tags = listOf("en", "bn", "hi", "ur", "ar", "es")
+    private val tags = listOf("en", "bn", "hi", "ur", "ar", "es", "fr", "pt", "de", "ru", "in", "tr", "zh")
 
     fun name(context: Context): String = nameOf(context.resources.configuration.locales[0].language)
 
