@@ -1,33 +1,56 @@
 package io.github.exulansis404.callrecorder.ui
 
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import io.github.exulansis404.callrecorder.Notifications
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.adb.ClearMode
 import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.adb.ClearSoundSetup
+import io.github.exulansis404.callrecorder.adb.Privileged
 import io.github.exulansis404.callrecorder.app
+import rikka.shizuku.Shizuku
 
 /**
- * Sets up the optional Clear sound mode in plain steps. Nothing here is hidden: the phone has to
- * approve CallShed through its own Wireless debugging, and this screen only guides the user to it.
+ * Sets up the optional Clear sound mode. It can run three ways — root, Shizuku, or this phone's own
+ * Wireless debugging — and this screen guides the user through whichever one they use. Nothing is
+ * hidden: every privileged step is one the user turns on themselves.
  */
 class ClearSoundActivity : BaseActivity() {
     private lateinit var options: OptionList
     private var checking = false
     private var checked: String? = null
     private var switching = false
+    private var rootTesting = false
+    private var rootResult: String? = null
     private val refresh = { show() }
+
+    private val shizukuResult = Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { show() } }
+    private val shizukuBinder = Shizuku.OnBinderReceivedListener { runOnUiThread { show() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_options)
         setTitle(R.string.clear_sound)
         options = OptionList(findViewById(R.id.options))
+        runCatching {
+            Shizuku.addRequestPermissionResultListener(shizukuResult)
+            Shizuku.addBinderReceivedListenerSticky(shizukuBinder)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        runCatching {
+            Shizuku.removeRequestPermissionResultListener(shizukuResult)
+            Shizuku.removeBinderReceivedListener(shizukuBinder)
+        }
     }
 
     override fun onStart() {
@@ -43,8 +66,145 @@ class ClearSoundActivity : BaseActivity() {
 
     private fun show() {
         options.clear()
-        if (app.settings.clearSoundReady) showReady() else showSteps()
+        showMethod()
+        when (Privileged.chosen(this)) {
+            ClearMode.ROOT -> showRoot()
+            ClearMode.SHIZUKU -> showShizuku()
+            ClearMode.ADB -> if (app.settings.clearSoundReady) showReady() else showSteps()
+        }
+        showRisk()
     }
+
+    // ---- method chooser ------------------------------------------------------
+
+    private fun showMethod() {
+        val mode = Privileged.chosen(this)
+        options.card()
+        options.text(
+            when (mode) {
+                ClearMode.ROOT -> R.string.clear_sound_using_root
+                ClearMode.SHIZUKU -> R.string.clear_sound_using_shizuku
+                ClearMode.ADB -> R.string.clear_sound_using_adb
+            }
+        )
+        options.action(R.string.clear_sound_method_choose, getString(R.string.clear_sound_method_now, methodLabel(mode)), R.drawable.ic_next) {
+            chooseMethod()
+        }
+    }
+
+    private fun methodLabel(mode: ClearMode) = getString(
+        when (mode) {
+            ClearMode.ROOT -> R.string.clear_sound_method_root
+            ClearMode.SHIZUKU -> R.string.clear_sound_method_shizuku
+            ClearMode.ADB -> R.string.clear_sound_method_adb
+        }
+    )
+
+    private fun chooseMethod() {
+        val values = arrayOf("auto", "root", "shizuku", "adb")
+        val labels = arrayOf(
+            getString(R.string.clear_sound_method_auto),
+            getString(R.string.clear_sound_method_root),
+            getString(R.string.clear_sound_method_shizuku),
+            getString(R.string.clear_sound_method_adb)
+        )
+        val current = values.indexOf(app.settings.clearMode).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.clear_sound_method)
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                app.settings.clearMode = values[which]
+                dialog.dismiss()
+                rootResult = null
+                checked = null
+                show()
+            }
+            .setMessage(R.string.clear_sound_method_auto_help)
+            .show()
+    }
+
+    // ---- root ----------------------------------------------------------------
+
+    private fun showRoot() {
+        options.card()
+        if (Privileged.rootInstalled()) {
+            val result = if (rootTesting) getString(R.string.please_wait)
+                else rootResult ?: getString(R.string.clear_sound_root_found_help)
+            options.action(R.string.clear_sound_root_found, result, R.drawable.ic_next, ::testRoot)
+        } else {
+            options.section(R.string.clear_sound_root_none)
+            options.text(R.string.clear_sound_root_none_help)
+        }
+        options.link(R.string.how_to_root, null, R.drawable.ic_next) {
+            GuideActivity.open(this, R.string.how_to_root, R.string.how_to_root_body)
+        }
+    }
+
+    private fun testRoot() {
+        if (rootTesting) return
+        rootTesting = true
+        show()
+        Thread {
+            val ok = Privileged.rootWorks()
+            runOnUiThread {
+                rootTesting = false
+                rootResult = getString(if (ok) R.string.clear_sound_root_ok else R.string.clear_sound_root_denied, "su")
+                if (ok) Notifications(this).withdrawClearSoundOff()
+                show()
+            }
+        }.start()
+    }
+
+    // ---- Shizuku -------------------------------------------------------------
+
+    private fun showShizuku() {
+        options.card()
+        when {
+            !Privileged.shizukuInstalled(this) ->
+                options.action(R.string.shizuku_install, getString(R.string.shizuku_install_help), R.drawable.ic_next) { installShizuku() }
+            !Privileged.shizukuRunning() ->
+                options.action(R.string.shizuku_start, getString(R.string.shizuku_start_help), R.drawable.ic_next) { openShizuku() }
+            !Privileged.shizukuGranted() ->
+                options.action(R.string.shizuku_allow, getString(R.string.shizuku_allow_help), R.drawable.ic_next) { askShizuku() }
+            else ->
+                options.text(R.string.shizuku_ready)
+        }
+        options.link(R.string.how_to_shizuku, null, R.drawable.ic_next) {
+            GuideActivity.open(this, R.string.how_to_shizuku, R.string.how_to_shizuku_body)
+        }
+    }
+
+    private fun askShizuku() = runCatching {
+        if (Shizuku.shouldShowRequestPermissionRationale()) {
+            Toast.makeText(this, R.string.shizuku_denied, Toast.LENGTH_LONG).show()
+        } else {
+            Shizuku.requestPermission(SHIZUKU_REQUEST)
+        }
+    }.onFailure { show() }
+
+    private fun installShizuku() {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${Privileged.SHIZUKU_PACKAGE}"))
+        try {
+            startActivity(market)
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/")))
+        }
+    }
+
+    private fun openShizuku() {
+        val intent = packageManager.getLaunchIntentForPackage(Privileged.SHIZUKU_PACKAGE)
+        if (intent != null) startActivity(intent)
+        else installShizuku()
+    }
+
+    // ---- at your own risk ----------------------------------------------------
+
+    private fun showRisk() {
+        options.card()
+        options.section(R.string.clear_sound_risk)
+        options.text(R.string.clear_sound_risk_body)
+    }
+
+    // ---- Wireless debugging (ADB) --------------------------------------------
 
     private fun showReady() {
         val keep = app.settings.keepClearSound
@@ -144,5 +304,9 @@ class ClearSoundActivity : BaseActivity() {
         startActivity(Intent(action))
     } catch (_: ActivityNotFoundException) {
         startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
+
+    private companion object {
+        const val SHIZUKU_REQUEST = 4231
     }
 }
