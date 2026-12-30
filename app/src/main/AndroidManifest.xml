@@ -25,6 +25,8 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- For Clear sound through Shizuku, when the user has set it up. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <uses-feature
         android:name="android.hardware.telephony"
@@ -43,6 +45,8 @@
         <package android:name="com.imo.android.imoimhd" />
         <package android:name="com.imo.android.imoimbeta" />
         <package android:name="com.viber.voip" />
+        <!-- To detect whether Shizuku is installed. -->
+        <package android:name="moe.shizuku.privileged.api" />
         <!-- To speak the recording notice. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -149,5 +153,13 @@
             android:authorities="${applicationId}.recordings"
             android:exported="false"
             android:grantUriPermissions="true" />
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

@@ -21,9 +21,15 @@ class ClearSound(context: Context) {
 
     private var source: AdbShellSource? = null
 
-    /** The user turned the mode on and has paired the phone at least once before. */
-    fun looksReady(): Boolean =
-        supported && appContext.app.settings.clearSound && appContext.app.settings.clearSoundReady
+    /** The user turned the mode on and the chosen way to reach the shell is ready. */
+    fun looksReady(): Boolean {
+        if (!supported || !appContext.app.settings.clearSound) return false
+        return when (Privileged.chosen(appContext)) {
+            ClearMode.ROOT -> Privileged.rootInstalled()
+            ClearMode.SHIZUKU -> Privileged.shizukuGranted()
+            ClearMode.ADB -> appContext.app.settings.clearSoundReady
+        }
+    }
 
     /** Opens the call audio off the main thread and returns the source on the main thread, or null. */
     fun open(internet: Boolean, onResult: (AdbShellSource?) -> Unit) {
@@ -57,11 +63,20 @@ class ClearSound(context: Context) {
 
         /** Starts CaptureMain in one of its modes, or throws. Blocks. */
         fun openShell(context: Context, mode: String): ShellStream {
+            val command = captureCommand(context.applicationInfo.sourceDir, mode)
+            return when (Privileged.chosen(context)) {
+                ClearMode.ROOT -> Privileged.runRoot(command)
+                ClearMode.SHIZUKU -> Privileged.runShizuku(command)
+                ClearMode.ADB -> openViaAdb(context, mode, command)
+            }
+        }
+
+        /** The phone's own Wireless debugging: a kept-alive helper if set up, else a fresh shell. */
+        private fun openViaAdb(context: Context, mode: String, command: String): ShellStream {
             if (context.app.settings.keepClearSound) {
                 val helper = ClearSoundHelper(context)
                 if (helper.isRunning()) return helper.open(mode)
             }
-            val command = captureCommand(context.applicationInfo.sourceDir, mode)
             val stream = AdbManager.get(context).openShell(context, "exec:$command")
             return ShellStream(stream.openInputStream(), stream.openOutputStream(), stream::close)
         }
