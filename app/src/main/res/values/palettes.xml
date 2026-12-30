@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ready-made colour themes. Neon is the default and lives in AppTheme itself. -->
 <resources>
+    <style name="AppTheme.Aurora">
+        <item name="canvas">@color/aurora_canvas</item>
+        <item name="surface">@color/aurora_surface</item>
+        <item name="ink">@color/aurora_ink</item>
+        <item name="ink_soft">@color/aurora_ink_soft</item>
+        <item name="accent">@color/aurora_accent</item>
+        <item name="accent_soft">@color/aurora_accent_soft</item>
+        <item name="fill_start">@color/aurora_fill_start</item>
+        <item name="fill_end">@color/aurora_fill_end</item>
+        <item name="ripple">@color/aurora_ripple</item>
+    </style>
+
     <style name="AppTheme.Teal">
         <item name="canvas">@color/teal_canvas</item>
         <item name="surface">@color/teal_surface</item>

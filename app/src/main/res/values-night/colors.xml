@@ -3,6 +3,17 @@
     <color name="record">#FF6470</color>
     <color name="star">#F2BE4B</color>
 
+    <!-- Aurora (dark) -->
+    <color name="aurora_canvas">#070B10</color>
+    <color name="aurora_surface">#121A24</color>
+    <color name="aurora_ink">#EAF1F8</color>
+    <color name="aurora_ink_soft">#8294A6</color>
+    <color name="aurora_accent">#34E0B0</color>
+    <color name="aurora_accent_soft">#12303F</color>
+    <color name="aurora_fill_start">#34E0B0</color>
+    <color name="aurora_fill_end">#19B8E6</color>
+    <color name="aurora_ripple">#3334E0B0</color>
+
     <!-- Neon -->
     <color name="neon_canvas">#050818</color>
     <color name="neon_surface">#10163A</color>

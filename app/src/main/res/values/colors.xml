@@ -5,6 +5,17 @@
     <color name="on_accent">#FFFFFF</color>
     <color name="ic_launcher_bg">#050818</color>
 
+    <!-- Aurora (light) -->
+    <color name="aurora_canvas">#EEF4F2</color>
+    <color name="aurora_surface">#FFFFFF</color>
+    <color name="aurora_ink">#0B1A22</color>
+    <color name="aurora_ink_soft">#5A6B74</color>
+    <color name="aurora_accent">#0E9E86</color>
+    <color name="aurora_accent_soft">#D5F1EA</color>
+    <color name="aurora_fill_start">#12B394</color>
+    <color name="aurora_fill_end">#15A6C8</color>
+    <color name="aurora_ripple">#330E9E86</color>
+
     <!-- Neon -->
     <color name="neon_canvas">#F3F5FF</color>
     <color name="neon_surface">#FFFFFF</color>
