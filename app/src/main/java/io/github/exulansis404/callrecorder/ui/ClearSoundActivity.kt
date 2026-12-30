@@ -67,12 +67,27 @@ class ClearSoundActivity : BaseActivity() {
     private fun show() {
         options.clear()
         showMethod()
-        when (Privileged.chosen(this)) {
+        val mode = Privileged.chosen(this)
+        // On Automatic, if Shizuku is installed but not started, nudge instead of quietly using ADB.
+        if (mode == ClearMode.ADB && app.settings.clearMode == "auto" &&
+            Privileged.shizukuInstalled(this) && !Privileged.shizukuGranted()
+        ) {
+            showShizukuNudge()
+        }
+        when (mode) {
             ClearMode.ROOT -> showRoot()
             ClearMode.SHIZUKU -> showShizuku()
             ClearMode.ADB -> if (app.settings.clearSoundReady) showReady() else showSteps()
         }
         showRisk()
+    }
+
+    private fun showShizukuNudge() {
+        options.card()
+        options.action(R.string.shizuku_nudge, getString(R.string.shizuku_nudge_help), R.drawable.ic_next) {
+            app.settings.clearMode = "shizuku"
+            show()
+        }
     }
 
     // ---- method chooser ------------------------------------------------------

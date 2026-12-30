@@ -237,6 +237,8 @@
     <string name="shizuku_allow">Allow CallShed in Shizuku</string>
     <string name="shizuku_allow_help">Shizuku is running. Tap to let CallShed use it.</string>
     <string name="shizuku_ready">Shizuku is ready. Clear sound works on Wi-Fi and mobile data.</string>
+    <string name="shizuku_nudge">Shizuku is installed but not started</string>
+    <string name="shizuku_nudge_help">Start it for Clear sound on mobile data — tap to set it up.</string>
     <string name="shizuku_denied">Shizuku did not allow CallShed. Tap to ask again.</string>
     <string name="how_to_shizuku">How to set up Shizuku</string>
     <string name="how_to_shizuku_body">Shizuku lets apps use some phone powers without root. With it, CallShed records both sides of every call, on Wi-Fi or mobile data, with no re-pairing. You set it up once.\n\n1. Install the Shizuku app (the button above).\n2. Open Shizuku. It starts in one of two ways:\n\n\u2022 Wireless debugging (no computer): on Android 11 or newer, turn on Developer options and Wireless debugging, then use the \u201cPair\u201d and \u201cStart\u201d buttons inside Shizuku. Shizuku has its own on-screen guide.\n\u2022 From a computer: connect the phone by USB with USB debugging on, and run the one command Shizuku shows.\n\n3. Once Shizuku says it is running, come back here and tap \u201cAllow CallShed in Shizuku\u201d.\n\nNote: started over Wireless debugging, Shizuku stops when the phone restarts \u2014 open it and start it again. Started from a computer it is the same. This is normal for Shizuku.</string>
