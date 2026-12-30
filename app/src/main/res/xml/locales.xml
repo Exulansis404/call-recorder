@@ -6,4 +6,11 @@
     <locale android:name="ur" />
     <locale android:name="ar" />
     <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="pt" />
+    <locale android:name="de" />
+    <locale android:name="ru" />
+    <locale android:name="in" />
+    <locale android:name="tr" />
+    <locale android:name="zh" />
 </locale-config>
