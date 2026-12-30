@@ -389,4 +389,14 @@
     <string name="battery_autostart">ऑटो-स्टार्ट की अनुमति दें</string>
     <string name="battery_autostart_help">कुछ फ़ोन (Xiaomi, Oppo, Vivo, Realme, Samsung) में हर ऐप के लिए “ऑटो-स्टार्ट” सेटिंग होती है। CallShed के लिए इसे चालू करें ताकि रीस्टार्ट के बाद यह खुद चालू हो सके।</string>
     <string name="battery_brands">ब्रांड अनुसार: Samsung — Settings › Battery › Background usage limits, CallShed को “Sleeping apps” से बाहर रखें। Xiaomi/Redmi — Settings › Apps › CallShed › Autostart चालू, और Battery saver › No restrictions। Oppo/Realme/OnePlus — Settings › Battery › App battery management › बैकग्राउंड की अनुमति दें। Vivo — Settings › Battery › high background power। Motorola/Pixel/stock — Settings › Apps › CallShed › App battery usage › Unrestricted।</string>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">सभी कॉल रिकॉर्ड हो रही हैं</string>
+    <string name="dash_off">कॉल रिकॉर्डिंग बंद है</string>
+    <string name="dash_count">%1$d रिकॉर्डिंग</string>
+    <string name="dash_week">इस सप्ताह %1$s</string>
+    <string name="clear_sound_off_shizuku">फ़ोन रीस्टार्ट होने पर Shizuku रुक गया। Shizuku खोलें और फिर से चालू करें। सेट करने के लिए यहाँ टैप करें। तब तक कॉल माइक्रोफ़ोन से रिकॉर्ड होती हैं।</string>
+    <string name="clear_sound_root_test">रूट एक्सेस जाँचें</string>
+    <string name="shizuku_nudge">Shizuku इंस्टॉल है पर चालू नहीं है</string>
+    <string name="shizuku_nudge_help">मोबाइल डेटा पर साफ़ आवाज़ के लिए इसे चालू करें — सेट करने के लिए टैप करें।</string>
+    <string name="whats_new">%1$s में नया क्या है</string>
 </resources>

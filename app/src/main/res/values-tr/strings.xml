@@ -372,4 +372,14 @@
         <item quantity="one">%d ay</item>
         <item quantity="other">%d ay</item>
     </plurals>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">Tüm aramalar kaydediliyor</string>
+    <string name="dash_off">Arama kaydı kapalı</string>
+    <string name="dash_count">%1$d kayıt</string>
+    <string name="dash_week">bu hafta %1$s</string>
+    <string name="clear_sound_off_shizuku">Telefon yeniden başlayınca Shizuku durdu. Shizuku’yu açın ve yeniden başlatın. Kurmak için buraya dokunun. O zamana kadar aramalar mikrofonla kaydedilir.</string>
+    <string name="clear_sound_root_test">Root erişimini test et</string>
+    <string name="shizuku_nudge">Shizuku kurulu ama başlatılmadı</string>
+    <string name="shizuku_nudge_help">Mobil veride Net ses için başlatın — kurmak için dokunun.</string>
+    <string name="whats_new">%1$s sürümünde yenilikler</string>
 </resources>

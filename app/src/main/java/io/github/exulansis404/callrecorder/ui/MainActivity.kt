@@ -20,6 +20,7 @@ import io.github.exulansis404.callrecorder.notice.CountryRules
 import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.update.UpdatePrompt
 import io.github.exulansis404.callrecorder.update.Updater
+import io.github.exulansis404.callrecorder.update.WhatsNew
 import java.util.Locale
 
 /** The list of recordings. */
@@ -91,6 +92,7 @@ class MainActivity : BaseActivity() {
         showRecordings()
         showStatus()
         showHero()
+        if (app.settings.agreed) WhatsNew.showIfUpdated(this)
     }
 
     override fun onStop() {
@@ -126,8 +128,7 @@ class MainActivity : BaseActivity() {
         findViewById<TextView>(R.id.hero_state).setText(if (on) R.string.dash_recording else R.string.dash_off)
         findViewById<View>(R.id.hero_dot).alpha = if (on) 1f else 0.4f
         findViewById<WaveformView>(R.id.hero_wave).energy = if (on) 1f else 0.18f
-        val total = app.store.search("", Filter.ALL).size
-        findViewById<TextView>(R.id.hero_stats).text = getString(R.string.dash_count, total)
+        findViewById<TextView>(R.id.hero_stats).text = getString(R.string.dash_count, app.store.count())
     }
 
     private fun showStatus() {

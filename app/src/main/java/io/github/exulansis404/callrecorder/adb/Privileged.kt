@@ -66,9 +66,12 @@ object Privileged {
 
     // ---- Which mode ----------------------------------------------------------
 
+    /** Root is present, or was tested and worked before (Magisk can hide the su file). */
+    fun rootAvailable(context: Context): Boolean = rootInstalled() || context.app.settings.rootReady
+
     /** The best mode that is ready right now. */
-    fun best(): ClearMode = when {
-        rootInstalled() -> ClearMode.ROOT
+    fun best(context: Context): ClearMode = when {
+        rootAvailable(context) -> ClearMode.ROOT
         shizukuGranted() -> ClearMode.SHIZUKU
         else -> ClearMode.ADB
     }
@@ -78,7 +81,7 @@ object Privileged {
         "root" -> ClearMode.ROOT
         "shizuku" -> ClearMode.SHIZUKU
         "adb" -> ClearMode.ADB
-        else -> best()
+        else -> best(context)
     }
 
     // ---- Running a command ---------------------------------------------------

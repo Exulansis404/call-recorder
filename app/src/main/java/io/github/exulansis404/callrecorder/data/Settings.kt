@@ -87,6 +87,25 @@ class Settings(context: Context) {
         get() = prefs.getString("clear_mode", "auto") ?: "auto"
         set(value) = prefs.edit().putString("clear_mode", value).apply()
 
+    /** Root was tested and worked, even if the su file could not be seen (Magisk hides it). */
+    var rootReady: Boolean
+        get() = prefs.getBoolean("root_ready", false)
+        set(value) = prefs.edit().putBoolean("root_ready", value).apply()
+
+    /** The newest version whose "what's new" notes have been shown. 0 means a fresh install. */
+    var lastNotesVersion: Int
+        get() = prefs.getInt("last_notes_version", 0)
+        set(value) = prefs.edit().putInt("last_notes_version", value).apply()
+
+    /** Notes saved while updating, to show on the first run of that version. */
+    var pendingNotes: String
+        get() = prefs.getString("pending_notes", "").orEmpty()
+        set(value) = prefs.edit().putString("pending_notes", value).apply()
+
+    var pendingNotesVersion: Int
+        get() = prefs.getInt("pending_notes_version", 0)
+        set(value) = prefs.edit().putInt("pending_notes_version", value).apply()
+
     /** 0 keeps recordings forever. */
     var autoDeleteDays: Int
         get() = prefs.getInt("auto_delete_days", 0)

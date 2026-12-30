@@ -372,4 +372,14 @@
         <item quantity="one">%d bulan</item>
         <item quantity="other">%d bulan</item>
     </plurals>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">Merekam semua panggilan</string>
+    <string name="dash_off">Perekaman panggilan mati</string>
+    <string name="dash_count">%1$d rekaman</string>
+    <string name="dash_week">%1$s minggu ini</string>
+    <string name="clear_sound_off_shizuku">Shizuku berhenti saat ponsel dimulai ulang. Buka Shizuku dan jalankan lagi. Ketuk di sini untuk menyiapkan. Sampai itu, panggilan direkam dengan mikrofon.</string>
+    <string name="clear_sound_root_test">Uji akses root</string>
+    <string name="shizuku_nudge">Shizuku terpasang tapi belum dijalankan</string>
+    <string name="shizuku_nudge_help">Jalankan untuk Suara jernih di data seluler — ketuk untuk menyiapkan.</string>
+    <string name="whats_new">Yang baru di %1$s</string>
 </resources>

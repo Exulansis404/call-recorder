@@ -67,12 +67,32 @@ class ClearSoundActivity : BaseActivity() {
     private fun show() {
         options.clear()
         showMethod()
-        when (Privileged.chosen(this)) {
+        val mode = Privileged.chosen(this)
+        // On Automatic, if Shizuku is installed but not started, nudge instead of quietly using ADB.
+        if (mode == ClearMode.ADB && app.settings.clearMode == "auto" &&
+            Privileged.shizukuInstalled(this) && !Privileged.shizukuGranted()
+        ) {
+            showShizukuNudge()
+        }
+        when (mode) {
             ClearMode.ROOT -> showRoot()
             ClearMode.SHIZUKU -> showShizuku()
             ClearMode.ADB -> if (app.settings.clearSoundReady) showReady() else showSteps()
         }
         showRisk()
+    }
+
+    private fun showShizukuNudge() {
+        options.card()
+        if (Privileged.shizukuRunning()) {
+            // Running, just not allowed yet: offer the grant right here.
+            options.action(R.string.shizuku_allow, getString(R.string.shizuku_allow_help), R.drawable.ic_next) { askShizuku() }
+        } else {
+            options.action(R.string.shizuku_nudge, getString(R.string.shizuku_nudge_help), R.drawable.ic_next) {
+                app.settings.clearMode = "shizuku"
+                show()
+            }
+        }
     }
 
     // ---- method chooser ------------------------------------------------------
@@ -109,6 +129,8 @@ class ClearSoundActivity : BaseActivity() {
             getString(R.string.clear_sound_method_adb)
         )
         val current = values.indexOf(app.settings.clearMode).coerceAtLeast(0)
+        // Note: an AlertDialog can show a message OR a choice list, not both — a message hides the
+        // list. So the options go in the list and the "Automatic" hint is in its label instead.
         AlertDialog.Builder(this)
             .setTitle(R.string.clear_sound_method)
             .setSingleChoiceItems(labels, current) { dialog, which ->
@@ -118,7 +140,6 @@ class ClearSoundActivity : BaseActivity() {
                 checked = null
                 show()
             }
-            .setMessage(R.string.clear_sound_method_auto_help)
             .show()
     }
 
@@ -126,14 +147,13 @@ class ClearSoundActivity : BaseActivity() {
 
     private fun showRoot() {
         options.card()
-        if (Privileged.rootInstalled()) {
-            val result = if (rootTesting) getString(R.string.please_wait)
-                else rootResult ?: getString(R.string.clear_sound_root_found_help)
-            options.action(R.string.clear_sound_root_found, result, R.drawable.ic_next, ::testRoot)
-        } else {
-            options.section(R.string.clear_sound_root_none)
-            options.text(R.string.clear_sound_root_none_help)
-        }
+        // Always offer the test: Magisk often hides the su file, so file-detection can miss real root.
+        val detected = Privileged.rootInstalled() || app.settings.rootReady
+        val title = if (detected) R.string.clear_sound_root_found else R.string.clear_sound_root_test
+        val result = if (rootTesting) getString(R.string.please_wait)
+            else rootResult ?: getString(R.string.clear_sound_root_found_help)
+        options.action(title, result, R.drawable.ic_next, ::testRoot)
+        if (!detected) options.text(R.string.clear_sound_root_none_help)
         options.link(R.string.how_to_root, null, R.drawable.ic_next) {
             GuideActivity.open(this, R.string.how_to_root, R.string.how_to_root_body)
         }
@@ -147,6 +167,7 @@ class ClearSoundActivity : BaseActivity() {
             val ok = Privileged.rootWorks()
             runOnUiThread {
                 rootTesting = false
+                app.settings.rootReady = ok
                 rootResult = getString(if (ok) R.string.clear_sound_root_ok else R.string.clear_sound_root_denied, "su")
                 if (ok) Notifications(this).withdrawClearSoundOff()
                 show()

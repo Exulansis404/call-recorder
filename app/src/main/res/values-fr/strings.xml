@@ -372,4 +372,14 @@
         <item quantity="one">%d mois</item>
         <item quantity="other">%d mois</item>
     </plurals>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">Enregistrement de tous les appels</string>
+    <string name="dash_off">L’enregistrement des appels est désactivé</string>
+    <string name="dash_count">%1$d enregistrements</string>
+    <string name="dash_week">%1$s cette semaine</string>
+    <string name="clear_sound_off_shizuku">Shizuku s’est arrêté au redémarrage du téléphone. Ouvrez Shizuku et relancez-le. Touchez ici pour le configurer. En attendant, les appels sont enregistrés avec le microphone.</string>
+    <string name="clear_sound_root_test">Tester l’accès root</string>
+    <string name="shizuku_nudge">Shizuku est installé mais pas démarré</string>
+    <string name="shizuku_nudge_help">Démarrez-le pour le Son clair en données mobiles — touchez pour le configurer.</string>
+    <string name="whats_new">Nouveautés de %1$s</string>
 </resources>

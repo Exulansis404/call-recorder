@@ -389,4 +389,14 @@
     <string name="battery_autostart">Permitir inicio automático</string>
     <string name="battery_autostart_help">Algunos teléfonos (Xiaomi, Oppo, Vivo, Realme, Samsung) tienen un ajuste de “Inicio automático” por app. Actívalo para CallShed para que pueda iniciarse solo tras reiniciar.</string>
     <string name="battery_brands">Por marca: Samsung — Ajustes › Batería › Límites de uso en segundo plano, mantén CallShed fuera de “Apps en reposo”. Xiaomi/Redmi — Ajustes › Aplicaciones › CallShed › Inicio automático activado, y Ahorro de batería › Sin restricciones. Oppo/Realme/OnePlus — Ajustes › Batería › Gestión de batería de apps › permitir segundo plano. Vivo — Ajustes › Batería › alto consumo en segundo plano. Motorola/Pixel/stock — Ajustes › Aplicaciones › CallShed › Uso de batería › Sin restricciones.</string>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">Grabando todas las llamadas</string>
+    <string name="dash_off">La grabación de llamadas está desactivada</string>
+    <string name="dash_count">%1$d grabaciones</string>
+    <string name="dash_week">%1$s esta semana</string>
+    <string name="clear_sound_off_shizuku">Shizuku se detuvo al reiniciar el teléfono. Abre Shizuku e inícialo de nuevo. Toca aquí para configurarlo. Hasta entonces, las llamadas se graban con el micrófono.</string>
+    <string name="clear_sound_root_test">Probar acceso root</string>
+    <string name="shizuku_nudge">Shizuku está instalado pero no iniciado</string>
+    <string name="shizuku_nudge_help">Inícialo para el sonido claro con datos móviles — toca para configurarlo.</string>
+    <string name="whats_new">Novedades en %1$s</string>
 </resources>
