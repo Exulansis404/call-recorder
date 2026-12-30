@@ -221,6 +221,7 @@
 
     <!-- Root -->
     <string name="clear_sound_root_found">Root found on this phone</string>
+    <string name="clear_sound_root_test">Test root access</string>
     <string name="clear_sound_root_found_help">Tap to grant CallShed root and test it. Your phone will ask you to allow it.</string>
     <string name="clear_sound_root_ok">Root is granted. Clear sound is ready.</string>
     <string name="clear_sound_root_denied">Root was not granted: %1$s</string>

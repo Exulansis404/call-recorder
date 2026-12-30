@@ -25,7 +25,7 @@ class ClearSound(context: Context) {
     fun looksReady(): Boolean {
         if (!supported || !appContext.app.settings.clearSound) return false
         return when (Privileged.chosen(appContext)) {
-            ClearMode.ROOT -> Privileged.rootInstalled()
+            ClearMode.ROOT -> Privileged.rootAvailable(appContext)
             ClearMode.SHIZUKU -> Privileged.shizukuGranted()
             ClearMode.ADB -> appContext.app.settings.clearSoundReady
         }

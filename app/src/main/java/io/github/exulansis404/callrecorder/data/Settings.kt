@@ -87,6 +87,11 @@ class Settings(context: Context) {
         get() = prefs.getString("clear_mode", "auto") ?: "auto"
         set(value) = prefs.edit().putString("clear_mode", value).apply()
 
+    /** Root was tested and worked, even if the su file could not be seen (Magisk hides it). */
+    var rootReady: Boolean
+        get() = prefs.getBoolean("root_ready", false)
+        set(value) = prefs.edit().putBoolean("root_ready", value).apply()
+
     /** 0 keeps recordings forever. */
     var autoDeleteDays: Int
         get() = prefs.getInt("auto_delete_days", 0)

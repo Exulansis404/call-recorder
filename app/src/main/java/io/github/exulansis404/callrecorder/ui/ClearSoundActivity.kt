@@ -147,14 +147,13 @@ class ClearSoundActivity : BaseActivity() {
 
     private fun showRoot() {
         options.card()
-        if (Privileged.rootInstalled()) {
-            val result = if (rootTesting) getString(R.string.please_wait)
-                else rootResult ?: getString(R.string.clear_sound_root_found_help)
-            options.action(R.string.clear_sound_root_found, result, R.drawable.ic_next, ::testRoot)
-        } else {
-            options.section(R.string.clear_sound_root_none)
-            options.text(R.string.clear_sound_root_none_help)
-        }
+        // Always offer the test: Magisk often hides the su file, so file-detection can miss real root.
+        val detected = Privileged.rootInstalled() || app.settings.rootReady
+        val title = if (detected) R.string.clear_sound_root_found else R.string.clear_sound_root_test
+        val result = if (rootTesting) getString(R.string.please_wait)
+            else rootResult ?: getString(R.string.clear_sound_root_found_help)
+        options.action(title, result, R.drawable.ic_next, ::testRoot)
+        if (!detected) options.text(R.string.clear_sound_root_none_help)
         options.link(R.string.how_to_root, null, R.drawable.ic_next) {
             GuideActivity.open(this, R.string.how_to_root, R.string.how_to_root_body)
         }
@@ -168,6 +167,7 @@ class ClearSoundActivity : BaseActivity() {
             val ok = Privileged.rootWorks()
             runOnUiThread {
                 rootTesting = false
+                app.settings.rootReady = ok
                 rootResult = getString(if (ok) R.string.clear_sound_root_ok else R.string.clear_sound_root_denied, "su")
                 if (ok) Notifications(this).withdrawClearSoundOff()
                 show()
