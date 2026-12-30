@@ -4,6 +4,7 @@ import io.github.exulansis404.callrecorder.R
 
 /** The ready-made colour themes. [id] is what gets stored, so it must not change. */
 enum class Palette(val id: String, val label: Int, val style: Int) {
+    AURORA("aurora", R.string.palette_aurora, R.style.AppTheme_Aurora),
     NEON("neon", R.string.palette_neon, R.style.AppTheme),
     TEAL("teal", R.string.palette_teal, R.style.AppTheme_Teal),
     SUNSET("sunset", R.string.palette_sunset, R.style.AppTheme_Sunset),
@@ -13,6 +14,6 @@ enum class Palette(val id: String, val label: Int, val style: Int) {
     ;
 
     companion object {
-        fun of(id: String) = entries.firstOrNull { it.id == id } ?: NEON
+        fun of(id: String) = entries.firstOrNull { it.id == id } ?: AURORA
     }
 }

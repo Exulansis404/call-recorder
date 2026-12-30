@@ -90,6 +90,7 @@ class MainActivity : BaseActivity() {
         window.decorView.postDelayed(checkForUpdate, UPDATE_DELAY_MS)
         showRecordings()
         showStatus()
+        showHero()
     }
 
     override fun onStop() {
@@ -116,6 +117,17 @@ class MainActivity : BaseActivity() {
         findViewById<TextView>(R.id.empty_title).setText(if (filtered) R.string.no_results else R.string.no_recordings)
         findViewById<TextView>(R.id.empty_text)
             .setText(if (filtered) R.string.no_results_help else R.string.no_recordings_help)
+        showHero()
+    }
+
+    /** The dashboard tile: recording state, a live waveform, and a count. */
+    private fun showHero() {
+        val on = app.settings.callRecording
+        findViewById<TextView>(R.id.hero_state).setText(if (on) R.string.dash_recording else R.string.dash_off)
+        findViewById<View>(R.id.hero_dot).alpha = if (on) 1f else 0.4f
+        findViewById<WaveformView>(R.id.hero_wave).energy = if (on) 1f else 0.18f
+        val total = app.store.search("", Filter.ALL).size
+        findViewById<TextView>(R.id.hero_stats).text = getString(R.string.dash_count, total)
     }
 
     private fun showStatus() {
@@ -183,6 +195,7 @@ class MainActivity : BaseActivity() {
         adapter.selection = ids
         findViewById<View>(R.id.header).visibility = if (ids == null) View.VISIBLE else View.GONE
         findViewById<View>(R.id.selection).visibility = if (ids == null) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.hero).visibility = if (ids == null) View.VISIBLE else View.GONE
         backAction = if (ids == null) null else ({ select(null) })
         if (ids == null) return
         findViewById<TextView>(R.id.selection_count).text = getString(R.string.selected_count, ids.size)
