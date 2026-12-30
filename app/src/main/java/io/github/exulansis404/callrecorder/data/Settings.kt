@@ -79,6 +79,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("keep_clear_sound", false)
         set(value) = prefs.edit().putBoolean("keep_clear_sound", value).apply()
 
+    /**
+     * How Clear sound reaches the shell: "auto" (pick the best available), "root", "shizuku" or
+     * "adb" (the phone's own Wireless debugging). Root and Shizuku also work on mobile data.
+     */
+    var clearMode: String
+        get() = prefs.getString("clear_mode", "auto") ?: "auto"
+        set(value) = prefs.edit().putString("clear_mode", value).apply()
+
     /** 0 keeps recordings forever. */
     var autoDeleteDays: Int
         get() = prefs.getInt("auto_delete_days", 0)
