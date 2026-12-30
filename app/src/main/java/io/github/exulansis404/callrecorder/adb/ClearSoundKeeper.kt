@@ -46,13 +46,31 @@ class ClearSoundKeeper(context: Context) {
 
     private fun check() = worker.execute {
         val settings = app.settings
-        if (!ClearSound.supported || !settings.clearSound || !settings.clearSoundReady) return@execute
-        val working = if (settings.keepClearSound) restore() else isWirelessDebuggingOn(app)
         val notifications = Notifications(app)
-        when {
-            working -> notifications.withdrawClearSoundOff()
-            settings.keepClearSound && !isOnWifi(app) -> notifications.clearSoundOff(R.string.clear_sound_off_waiting)
-            else -> notifications.clearSoundOff(R.string.clear_sound_off_help)
+        if (!ClearSound.supported || !settings.clearSound) {
+            notifications.withdrawClearSoundOff()
+            return@execute
+        }
+        when (Privileged.chosen(app)) {
+            // Root keeps working across restarts, so there is nothing to put right or warn about.
+            ClearMode.ROOT -> notifications.withdrawClearSoundOff()
+            // Shizuku does not use Wireless debugging; after a restart it must be started again.
+            ClearMode.SHIZUKU ->
+                if (Privileged.shizukuGranted()) notifications.withdrawClearSoundOff()
+                else notifications.clearSoundOff(R.string.clear_sound_off_shizuku)
+            // Wireless debugging: turn it back on if we can, else tell the user how.
+            ClearMode.ADB -> {
+                if (!settings.clearSoundReady) {
+                    notifications.withdrawClearSoundOff()
+                    return@execute
+                }
+                val working = if (settings.keepClearSound) restore() else isWirelessDebuggingOn(app)
+                when {
+                    working -> notifications.withdrawClearSoundOff()
+                    settings.keepClearSound && !isOnWifi(app) -> notifications.clearSoundOff(R.string.clear_sound_off_waiting)
+                    else -> notifications.clearSoundOff(R.string.clear_sound_off_help)
+                }
+            }
         }
     }
 
