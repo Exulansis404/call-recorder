@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.app
 import java.io.File
 
 /** The "Update available" dialog and the download that follows. */
@@ -47,6 +48,9 @@ object UpdatePrompt {
     }
 
     private fun start(activity: Activity, info: Updater.UpdateInfo) {
+        // Keep the notes so the first run of the new version can show what changed.
+        activity.app.settings.pendingNotes = info.notes
+        activity.app.settings.pendingNotesVersion = info.code
         if (!activity.packageManager.canRequestPackageInstalls()) {
             Toast.makeText(activity, R.string.update_allow_install, Toast.LENGTH_LONG).show()
             activity.startActivity(

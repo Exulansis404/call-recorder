@@ -20,6 +20,7 @@ import io.github.exulansis404.callrecorder.notice.CountryRules
 import io.github.exulansis404.callrecorder.notice.Rule
 import io.github.exulansis404.callrecorder.update.UpdatePrompt
 import io.github.exulansis404.callrecorder.update.Updater
+import io.github.exulansis404.callrecorder.update.WhatsNew
 import java.util.Locale
 
 /** The list of recordings. */
@@ -90,6 +91,7 @@ class MainActivity : BaseActivity() {
         window.decorView.postDelayed(checkForUpdate, UPDATE_DELAY_MS)
         showRecordings()
         showStatus()
+        if (app.settings.agreed) WhatsNew.showIfUpdated(this)
     }
 
     override fun onStop() {
