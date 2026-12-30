@@ -89,6 +89,11 @@ class RecordingStore(context: Context) : SQLiteOpenHelper(context, "recordings.d
             .use { cursor -> List(cursor.count) { cursor.moveToPosition(it); cursor.toRecording() } }
     }
 
+    /** How many finished recordings there are, without loading them. */
+    fun count(): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM recordings WHERE duration > 0", null)
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
     fun delete(id: Long) = delete(listOf(id))
 
     fun delete(ids: List<Long>) {

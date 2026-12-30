@@ -372,4 +372,14 @@
         <item quantity="one">%d месяц</item>
         <item quantity="other">%d мес.</item>
     </plurals>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">Записываются все звонки</string>
+    <string name="dash_off">Запись звонков выключена</string>
+    <string name="dash_count">Записей: %1$d</string>
+    <string name="dash_week">%1$s на этой неделе</string>
+    <string name="clear_sound_off_shizuku">Shizuku остановился при перезагрузке телефона. Откройте Shizuku и запустите снова. Нажмите здесь для настройки. А пока звонки записываются микрофоном.</string>
+    <string name="clear_sound_root_test">Проверить доступ root</string>
+    <string name="shizuku_nudge">Shizuku установлен, но не запущен</string>
+    <string name="shizuku_nudge_help">Запустите его для Чистого звука на мобильных данных — нажмите для настройки.</string>
+    <string name="whats_new">Что нового в %1$s</string>
 </resources>

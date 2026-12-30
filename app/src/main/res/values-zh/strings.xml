@@ -372,4 +372,14 @@
         <item quantity="one">%d 个月</item>
         <item quantity="other">%d 个月</item>
     </plurals>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">正在录制所有通话</string>
+    <string name="dash_off">通话录音已关闭</string>
+    <string name="dash_count">%1$d 条录音</string>
+    <string name="dash_week">本周 %1$s</string>
+    <string name="clear_sound_off_shizuku">手机重启后 Shizuku 停止了。打开 Shizuku 并重新启动。点此设置。在此之前，通话用麦克风录制。</string>
+    <string name="clear_sound_root_test">测试 root 权限</string>
+    <string name="shizuku_nudge">Shizuku 已安装但未启动</string>
+    <string name="shizuku_nudge_help">在移动数据下启用清晰声音请启动它 — 点此设置。</string>
+    <string name="whats_new">%1$s 的新功能</string>
 </resources>

@@ -392,4 +392,14 @@
     <string name="battery_autostart">اسمح بالتشغيل التلقائي</string>
     <string name="battery_autostart_help">بعض الهواتف (Xiaomi, Oppo, Vivo, Realme, Samsung) فيها إعداد “تشغيل تلقائي” لكل تطبيق. فعّله لـ CallShed كي يبدأ بنفسه بعد إعادة التشغيل.</string>
     <string name="battery_brands">حسب العلامة: Samsung — الإعدادات › البطارية › حدود استخدام الخلفية، أبقِ CallShed خارج “التطبيقات النائمة”. Xiaomi/Redmi — الإعدادات › التطبيقات › CallShed › التشغيل التلقائي مفعّل، وموفّر البطارية › بلا قيود. Oppo/Realme/OnePlus — الإعدادات › البطارية › إدارة بطارية التطبيقات › اسمح بالخلفية. Vivo — الإعدادات › البطارية › استهلاك خلفية عالٍ. Motorola/Pixel/stock — الإعدادات › التطبيقات › CallShed › استخدام البطارية › بلا قيود.</string>
+    <string name="palette_aurora">Aurora</string>
+    <string name="dash_recording">يجري تسجيل كل المكالمات</string>
+    <string name="dash_off">تسجيل المكالمات متوقف</string>
+    <string name="dash_count">%1$d تسجيلات</string>
+    <string name="dash_week">%1$s هذا الأسبوع</string>
+    <string name="clear_sound_off_shizuku">توقف Shizuku عند إعادة تشغيل الهاتف. افتح Shizuku وشغّله من جديد. انقر هنا للإعداد. حتى ذلك الحين تُسجَّل المكالمات بالميكروفون.</string>
+    <string name="clear_sound_root_test">اختبار صلاحية الروت</string>
+    <string name="shizuku_nudge">Shizuku مثبّت لكنه غير مشغّل</string>
+    <string name="shizuku_nudge_help">شغّله للصوت الواضح على بيانات الجوال — انقر للإعداد.</string>
+    <string name="whats_new">ما الجديد في %1$s</string>
 </resources>
