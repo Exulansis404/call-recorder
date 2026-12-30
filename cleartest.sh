@@ -105,6 +105,12 @@ P2=$(pcount)
 adb emu gsm call 5552888 >/dev/null; sleep 3; adb shell input keyevent KEYCODE_CALL; sleep 7; adb emu gsm cancel 5552888 >/dev/null; sleep 13
 P3=$(pcount); say "files real phone: before $P2 after $P3 (want +1)"
 adb logcat -d | grep " CallRecorder" | tail -4 | cut -c1-150 | sed "s/^/SMOKE [$API] phantom /"
+# Keep Clear sound on: the helper must still start and answer after the new, harder-to-kill launch.
+PINGPORT=$(adb shell "run-as $PKG cat /data/data/$PKG/shared_prefs/clear_sound_helper.xml 2>/dev/null" | grep -oE 'name="port" value="[0-9]+"' | grep -oE '[0-9]+')
+say "helper port=$PINGPORT running=$(adb shell "echo ping | nc -w1 127.0.0.1 ${PINGPORT:-0} 2>/dev/null" | tr -d '\r')"
+NCLINE=$(adb shell "ps -A -o PID,ARGS 2>/dev/null | grep '[n]c -s 127.0.0.1'" | head -1)
+NCPID=$(echo "$NCLINE" | awk '{print $1}')
+say "helper nc pid=$NCPID cgroup=$(adb shell "cat /proc/$NCPID/cgroup 2>/dev/null" | tr '\n' ',' | cut -c1-120)"
 # Pause for banking apps: CallShed switches its own accessibility off while a chosen app is open (issue: banking).
 adb shell pm grant $PKG android.permission.WRITE_SECURE_SETTINGS 2>&1 | tail -1
 adb shell appops set $PKG android:get_usage_stats allow 2>&1 | tail -1

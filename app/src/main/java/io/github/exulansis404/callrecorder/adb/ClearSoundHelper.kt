@@ -69,10 +69,13 @@ class ClearSoundHelper(private val context: Context) {
             "ping) echo ok;; " +
             "stop) kill \$PPID;; " +
             "internet|phone|notice|notice-now) ${ClearSound.captureCommand("\"\$apk\"", "\"\$what\"")};; esac"
-        // Leaving ADB's process group keeps the helper alive when Android stops ADB.
-        return "shell:{ for group in /sys/fs/cgroup /acct /dev/cg2_bpf; do echo \$\$ > \$group/cgroup.procs; done; } 2>/dev/null; " +
-            "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS; " +
-            "setsid nc -s ${AdbManager.LOOPBACK} -p $port -L sh -c '$answer' </dev/null >/dev/null 2>&1 & sleep 1"
+        // Moving a process out of ADB's groups keeps it alive when Android stops ADB on leaving Wi-Fi.
+        val groups = "/sys/fs/cgroup /sys/fs/cgroup/uid_2000 /acct /dev/cg2_bpf /dev/stune/top-app"
+        val leave = "for d in $groups; do echo \$1 > \$d/cgroup.procs; done 2>/dev/null"
+        // nohup and setsid cut the last ties to ADB; both the shell and nc are moved out.
+        return "shell:leave(){ $leave; }; pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; " +
+            "leave \$\$; nohup setsid nc -s ${AdbManager.LOOPBACK} -p $port -L sh -c '$answer' </dev/null >/dev/null 2>&1 & " +
+            "leave \$!; sleep 1"
     }
 
     private fun java.io.InputStream.readUntilEnd() {
@@ -90,8 +93,8 @@ class ClearSoundHelper(private val context: Context) {
     }
 
     private companion object {
-        /** Goes up whenever the requests it understands change. */
-        const val VERSION = 2
+        /** Goes up whenever the requests it understands, or the way it is started, change. */
+        const val VERSION = 3
         const val FIRST_PORT = 20_000
         const val PORT_COUNT = 10_000
         const val CONNECT_TIMEOUT_MS = 2_000
