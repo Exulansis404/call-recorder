@@ -122,6 +122,31 @@ class ClearSoundKeeper(context: Context) {
             }
         }
 
+        /**
+         * Shows or clears the "Clear sound is off" notice from the current state, from anywhere —
+         * when the app opens, when a recording falls back to the microphone, or during a call. This
+         * is how the user finds out Shizuku has stopped (after a reboot, or after Wireless/USB
+         * debugging was toggled) instead of silently recording on the microphone.
+         */
+        fun refreshNotice(context: Context) {
+            val app = context.app
+            val notifications = Notifications(app)
+            if (!ClearSound.supported || !app.settings.clearSound) {
+                notifications.withdrawClearSoundOff()
+                return
+            }
+            when (Privileged.chosen(app)) {
+                // Root stays working across reboots, so there is nothing to warn about.
+                ClearMode.ROOT -> notifications.withdrawClearSoundOff()
+                ClearMode.SHIZUKU ->
+                    if (Privileged.shizukuGranted()) notifications.withdrawClearSoundOff()
+                    else notifications.clearSoundOff(R.string.clear_sound_off_shizuku)
+                ClearMode.ADB ->
+                    if (!app.settings.clearSoundReady || isWirelessDebuggingOn(app)) notifications.withdrawClearSoundOff()
+                    else notifications.clearSoundOff(R.string.clear_sound_off_help)
+            }
+        }
+
         /** Android allows Wireless debugging only while the phone is on Wi-Fi. */
         fun isOnWifi(context: Context): Boolean {
             val connectivity = context.getSystemService(ConnectivityManager::class.java)

@@ -218,7 +218,7 @@
     <string name="clear_sound_off">Clear sound is off</string>
     <string name="clear_sound_off_help">This happens when the phone restarts. Connect to Wi-Fi, then turn on Wireless debugging again. It cannot be turned on without Wi-Fi. Tap here to do it. Until then, calls are recorded with the microphone.</string>
     <string name="clear_sound_off_waiting">This happens when the phone restarts. Connect to Wi-Fi once, and CallShed turns it back on by itself. Until then, calls are recorded with the microphone.</string>
-    <string name="clear_sound_off_shizuku">Shizuku stopped when the phone restarted. Open Shizuku and start it again. Tap here to set it up. Until then, calls are recorded with the microphone.</string>
+    <string name="clear_sound_off_shizuku">Shizuku has stopped, so CallShed can’t use it — this happens after a restart, or after Wireless/USB debugging is turned off. Open Shizuku and start it again. Tap here for help. Until then, calls are recorded with the microphone.</string>
     <string name="clear_sound_no_wifi">You are not on Wi-Fi</string>
     <string name="clear_sound_no_wifi_help">Wireless debugging can only be turned on while the phone is connected to Wi-Fi. Tap here to connect.</string>
     <string name="clear_sound_keep">Keep Clear sound on</string>

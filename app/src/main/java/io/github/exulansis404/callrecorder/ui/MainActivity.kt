@@ -16,6 +16,7 @@ import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.CallEngine
 import io.github.exulansis404.callrecorder.CallWatchService
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Filter
 import io.github.exulansis404.callrecorder.data.Recording
@@ -89,6 +90,8 @@ class MainActivity : BaseActivity() {
         // First-time steps and the account gate are handled from onResume, once the screen is
         // unlocked and in front — opening screens from onStart stacks them behind the lock prompt.
         runCatching { CallWatchService.sync(this) }
+        // Catch a dropped Shizuku (or Wireless debugging) when the user opens the app.
+        runCatching { ClearSoundKeeper.refreshNotice(this) }
         app.store.changes.add(refreshList)
         CallEngine.state.add(refreshStatus)
         app.account.changes.add(refreshStatus)
