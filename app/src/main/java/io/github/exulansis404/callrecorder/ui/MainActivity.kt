@@ -86,9 +86,8 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         started = true
-        // Don't open Setup (or Terms) behind the lock prompt — it would end up on top, blank and
-        // unable to re-ask, after the user unlocks. openFirstSteps runs from onResume once unlocked.
-        if (!isLocked) openFirstSteps()
+        // First-time steps and the account gate are handled from onResume, once the screen is
+        // unlocked and in front — opening screens from onStart stacks them behind the lock prompt.
         runCatching { CallWatchService.sync(this) }
         app.store.changes.add(refreshList)
         CallEngine.state.add(refreshStatus)
@@ -103,8 +102,8 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Now that the screen is unlocked (or the lock is off), it's safe to open first-time steps.
-        if (!isLocked) openFirstSteps()
+        // Only once unlocked and approved — a walled user should see the sign-in wall, not Setup.
+        if (!isLocked && app.account.mayRecord) openFirstSteps()
     }
 
     override fun onStop() {
@@ -197,7 +196,23 @@ class MainActivity : BaseActivity() {
             .show()
     }
 
+    /** Hides the whole app behind a sign-in / approval wall until the account may record. */
+    private fun gate(walled: Boolean) {
+        val visibility = if (walled) View.GONE else View.VISIBLE
+        for (id in listOf(R.id.hero, R.id.tiles, R.id.search, R.id.filters, R.id.list_area)) {
+            findViewById<View>(id).visibility = visibility
+        }
+    }
+
     private fun showStatus() {
+        // Until the account is approved and may record, the app shows only the sign-in / approval
+        // wall — nothing else works. Approved testers keep working offline (the licence is cached).
+        if (!app.account.mayRecord) {
+            gate(true)
+            showAccountStatus()
+            return
+        }
+        gate(false)
         val service = CallEngine.active
         val since = service?.recordingSince
         val time = findViewById<Chronometer>(R.id.status_time)

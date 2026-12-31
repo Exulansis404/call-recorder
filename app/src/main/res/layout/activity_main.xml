@@ -193,6 +193,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/tiles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
@@ -308,6 +309,7 @@
     </HorizontalScrollView>
 
     <FrameLayout
+        android:id="@+id/list_area"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
