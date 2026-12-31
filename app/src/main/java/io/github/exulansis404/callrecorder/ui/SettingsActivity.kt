@@ -9,7 +9,7 @@ import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.widget.Toast
 import io.github.exulansis404.callrecorder.BuildConfig
 import io.github.exulansis404.callrecorder.R
-import io.github.exulansis404.callrecorder.RecorderService
+import io.github.exulansis404.callrecorder.CallEngine
 import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.app
@@ -113,7 +113,7 @@ class SettingsActivity : BaseActivity() {
             locked = off,
         ) {
             settings.callRecording = it
-            if (!it) RecorderService.instance?.stopRecording()
+            if (!it) CallEngine.active?.stopRecording()
             showOptions()
             false
         }
@@ -159,7 +159,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun setNotice(on: Boolean) {
         settings.callNotice = on
-        if (on) RecorderService.instance?.prepareNotice()
+        if (on) CallEngine.active?.prepareNotice()
         showOptions()
     }
 

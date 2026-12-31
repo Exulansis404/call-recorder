@@ -33,7 +33,7 @@ export const DEFAULT_PLANS = [
   { id: "month3", name: "3 months", months: 3, taka: 249, dollar: 4.99 },
   { id: "month6", name: "6 months", months: 6, taka: 449, dollar: 8.99 },
   { id: "year1", name: "1 year", months: 12, taka: 799, dollar: 14.99 },
-  { id: "lifetime", name: "Lifetime", months: 0, taka: 4999, dollar: 89.99 },
+  { id: "lifetime", name: "Lifetime", months: 0, taka: 1999, dollar: 39.99 },
 ];
 
 const DEFAULTS = {

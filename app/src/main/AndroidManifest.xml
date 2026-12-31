@@ -6,6 +6,7 @@
          Wireless debugging. Recordings never leave the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Only for "Keep Clear sound on", to turn on Wireless debugging after a restart. Android
          does not grant it to apps by itself: Clear sound has to be set up first. -->
     <uses-permission
@@ -130,6 +131,15 @@
         </service>
 
         <service
+            android:name=".CallWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|microphone">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Detects and records calls without the accessibility service, for people who enable root or Shizuku" />
+        </service>
+
+        <service
             android:name=".ui.PauseTile"
             android:exported="true"
             android:icon="@drawable/ic_record"
@@ -143,6 +153,14 @@
         <receiver
             android:name=".adb.PairingReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name=".update.ApkProvider"

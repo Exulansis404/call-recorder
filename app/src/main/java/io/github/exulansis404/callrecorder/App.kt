@@ -24,6 +24,8 @@ class App : Application() {
         account = Account(this)
         store.recoverInterrupted()
         store.deleteOlderThan(settings.autoDeleteDays)
+        // Start accessibility-free recording if the user has turned it on and has root/Shizuku.
+        runCatching { CallWatchService.sync(this) }
     }
 }
 

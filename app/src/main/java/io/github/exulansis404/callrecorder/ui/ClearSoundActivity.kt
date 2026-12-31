@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
+import io.github.exulansis404.callrecorder.CallWatchService
 import io.github.exulansis404.callrecorder.Notifications
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.adb.ClearMode
@@ -82,6 +83,7 @@ class ClearSoundActivity : BaseActivity() {
             ClearMode.SHIZUKU -> showShizuku()
             ClearMode.ADB -> if (app.settings.clearSoundReady) showReady() else showSteps()
         }
+        showAccessibilityFree()
         showRisk()
     }
 
@@ -247,6 +249,21 @@ class ClearSoundActivity : BaseActivity() {
         val intent = packageManager.getLaunchIntentForPackage(Privileged.SHIZUKU_PACKAGE)
         if (intent != null) startActivity(intent)
         else installShizuku()
+    }
+
+    // ---- accessibility-free mode ---------------------------------------------
+
+    private fun showAccessibilityFree() {
+        if (!CallWatchService.possible(this)) return
+        options.card()
+        options.section(R.string.axfree_title)
+        options.switch(R.string.axfree_toggle, R.string.axfree_help, app.settings.accessibilityFree) { on ->
+            app.settings.accessibilityFree = on
+            CallWatchService.sync(this)
+            show() // redraws with the new state and note
+            false
+        }
+        if (app.settings.accessibilityFree) options.text(R.string.axfree_on_note)
     }
 
     // ---- at your own risk ----------------------------------------------------

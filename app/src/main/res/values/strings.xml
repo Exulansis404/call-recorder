@@ -267,6 +267,11 @@
     <string name="setup_onetap_done">All set — permissions granted and CallShed is kept running.</string>
     <string name="setup_onetap_some">Done. A few items may still need granting by hand on this phone.</string>
     <string name="setup_all_done">CallShed is fully set up — all permissions granted, nothing more to do.</string>
+    <!-- Accessibility-free mode -->
+    <string name="axfree_title">Accessibility-free mode</string>
+    <string name="axfree_toggle">Record without Accessibility</string>
+    <string name="axfree_help">Use root or Shizuku to notice app calls, so you can turn Accessibility off and banking apps stop flagging CallShed. Experimental — keep Clear sound on for app-call sound.</string>
+    <string name="axfree_on_note">On. You can now turn OFF CallShed’s Accessibility service in Android settings — app calls are noticed through root or Shizuku instead. If an app call is ever missed, turn Accessibility back on.</string>
     <string name="clear_sound_risk">Use at your own risk</string>
     <string name="clear_sound_risk_body">CallShed is provided as is, with no warranty. You use it at your own risk.\n\nTurning on Wireless debugging, rooting your phone or using Shizuku are changes you make to your own device, and they carry risks \u2014 rooting in particular can void your warranty, weaken your phone\u2019s security, or, if done wrong, stop it from starting. Rashed, the maker of CallShed, is not responsible for any damage, data loss, bricked device, security issue, account ban or other harm that may result.\n\nRecording calls: the law differs by country, and some require everyone on the call to agree. You are responsible for following the law where you are and for how you use your recordings.</string>
 
@@ -416,6 +421,8 @@ Stock Android rarely closes apps, so this is usually all you need.</string>
     <string name="skip_empty_help">If the other person never speaks, for example because nobody answers, the recording is deleted when the call ends.</string>
     <string name="skip_empty_done">Not saved. The other person did not speak.</string>
     <string name="country_off">Not available in this country</string>
+    <string name="channel_service">CallShed running</string>
+    <string name="watching_on">CallShed is on</string>
     <string name="call_notice">Recording notice</string>
     <string name="call_notice_on">Tells the other person that the call is being recorded</string>
     <string name="call_notice_off">The other person is not told</string>

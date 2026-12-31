@@ -11,6 +11,7 @@ import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import io.github.exulansis404.callrecorder.CallEngine
 import io.github.exulansis404.callrecorder.RecorderService
 
 /** Checks what is still missing before calls can be recorded. */
@@ -29,7 +30,7 @@ object Setup {
     fun hasAllPermissions(context: Context) = permissions.all { isGranted(context, it) }
 
     fun isServiceEnabled(context: Context): Boolean {
-        if (RecorderService.instance != null) return true
+        if (CallEngine.active != null) return true
         val service = ComponentName(context, RecorderService::class.java)
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             .orEmpty()

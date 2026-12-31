@@ -27,6 +27,9 @@ class Notifications(private val context: Context) {
             NotificationChannel(CHANNEL_SETUP, context.getString(R.string.channel_setup), NotificationManager.IMPORTANCE_HIGH),
         )
         manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_SERVICE, context.getString(R.string.channel_service), NotificationManager.IMPORTANCE_MIN),
+        )
+        manager.createNotificationChannel(
             NotificationChannel(CHANNEL_NOTICE, context.getString(R.string.call_notice), NotificationManager.IMPORTANCE_HIGH)
                 .apply { setSound(null, null) },
         )
@@ -172,17 +175,28 @@ class Notifications(private val context: Context) {
             ),
         )
 
+    /** The quiet, ongoing notification that keeps CallWatchService alive between calls. */
+    fun watching(): Notification = builder(CHANNEL_SERVICE, R.drawable.ic_notify_record)
+        .setContentTitle(context.getString(R.string.watching_on))
+        .setOngoing(true)
+        .build()
+
     private fun action(label: Int, action: String): Notification.Action = Notification.Action.Builder(
         null,
         context.getString(label),
+        // The buttons must reach whichever host is running the engine.
         PendingIntent.getService(
-            context, 0, Intent(context, RecorderService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE,
+            context, 0,
+            Intent(context, if (CallWatchService.running) CallWatchService::class.java else RecorderService::class.java)
+                .setAction(action),
+            PendingIntent.FLAG_IMMUTABLE,
         ),
     ).build()
 
     companion object {
         const val ID_RECORDING = 1
         const val ID_PAUSED = 8
+        const val ID_WATCHING = 9
         private const val ID_OFFER = 2
         private const val ID_ALERT = 3
         private const val ID_SETUP = 4
@@ -192,6 +206,7 @@ class Notifications(private val context: Context) {
         private const val CHANNEL_CALLS = "calls"
         private const val CHANNEL_ALERTS = "alerts"
         private const val CHANNEL_SETUP = "setup"
+        private const val CHANNEL_SERVICE = "service"
         private const val CHANNEL_NOTICE = "notice"
     }
 }

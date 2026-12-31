@@ -165,6 +165,7 @@
     .nav nav.open{max-height:calc(100vh - 62px);overflow-y:auto}
   }
   @media (max-width:560px){.grid,.steps{grid-template-columns:1fr}}
+.muted{opacity:.55;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -181,6 +182,7 @@
       <a href="#install">Install</a>
       <a href="#setup">Setup</a>
       <a href="#clear">Clear sound</a>
+      <a href="#power">Root &amp; Shizuku</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">Help</a>
       <details class="theme-box" id="themes"><summary class="icon-btn" aria-label="Change theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 000 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg></summary>
@@ -344,6 +346,53 @@
   </div>
 </section>
 
+<section id="power" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="tag">Root &amp; Shizuku</span><h2>More power, if you want it — never required.</h2>
+      <p>CallShed records every call on its own, with no root and nothing extra to install. If you want a smoother setup and a little more, two optional helpers — <b>Shizuku</b> or <b>root</b> — unlock it. They’re completely your choice.</p></div>
+
+    <table class="tbl">
+      <tr><th>How you run CallShed</th><th>What it takes</th><th>What you get</th><th>The catch</th></tr>
+      <tr>
+        <td><b>Just CallShed</b><br><span class="muted">the default</span></td>
+        <td>Nothing. Install it and allow the permissions.</td>
+        <td>Records every phone and app call. Works right out of the box.</td>
+        <td class="meh">You grant permissions by hand, and keep the Accessibility service on for app calls — which some banking apps notice.</td>
+      </tr>
+      <tr>
+        <td><b>Shizuku</b><br><span class="muted">easy</span></td>
+        <td>A free app, started once over Wi-Fi. No root.</td>
+        <td class="ok">One-tap setup, both-sides Clear sound, and CallShed can stay invisible to banking apps — no Accessibility needed.</td>
+        <td class="meh">After you restart your phone, you tap once to start Shizuku again.</td>
+      </tr>
+      <tr>
+        <td><b>Root</b><br><span class="muted">most power</span></td>
+        <td>A rooted phone. Advanced, and at your own risk.</td>
+        <td class="ok">Everything Shizuku gives — and it keeps working after every restart, nothing to redo.</td>
+        <td class="meh">Rooting is an advanced step you do yourself. It can affect your warranty and some banking apps.</td>
+      </tr>
+    </table>
+
+    <details open><summary>Do I need root or Shizuku?</summary><div class="body">
+      <p><b>No.</b> CallShed is built to work fully on its own — that’s the default, and it always will be. Root and Shizuku are optional. They make the first-time setup a single tap, turn on the clearest both-sides sound, and let CallShed stay out of sight of banking apps. If none of that matters to you, skip them entirely and nothing is lost.</p>
+    </div></details>
+
+    <details><summary>What is Shizuku?</summary><div class="body">
+      <p>Shizuku is a free, well-known app that hands one app a one-time permission through your phone’s own <b>Wireless debugging</b> — the same safe door CallShed’s Clear sound already uses. It does <b>not</b> root your phone. You install it, start it once while on Wi-Fi, and allow CallShed. After that, CallShed can set itself up in one tap and record both sides of every call clearly. When you restart your phone, you open Shizuku and tap start again — CallShed walks you through it. Inside CallShed, open <b>Settings → Sound → Clear sound</b> and it guides you step by step for your exact phone.</p>
+    </div></details>
+
+    <details><summary>What is root, and is it safe?</summary><div class="body">
+      <p>Root means full administrator access to your own phone. It’s the most powerful option: one-tap setup, the clearest sound, banking apps don’t notice CallShed, and it all keeps working after a restart with nothing to redo. But rooting is an <b>advanced</b> step that <b>you</b> do to your phone, at your own risk — it can void your warranty and some apps behave differently on rooted phones. <b>CallShed never roots your phone for you.</b> If your phone is already rooted, CallShed simply uses it; if not, you don’t need it.</p>
+    </div></details>
+
+    <details><summary>What does banking-app privacy mean here?</summary><div class="body">
+      <p>Without root or Shizuku, CallShed needs Android’s <b>Accessibility</b> service switched on to notice calls inside apps like WhatsApp. Some banking apps check for that and may warn or refuse to open. With root or Shizuku, CallShed detects those calls a different way and can leave Accessibility off, so banking apps have nothing to flag. It’s the same CallShed either way — these helpers just make it tidier and quieter.</p>
+    </div></details>
+
+    <div class="warnbox">You never have to root your phone or install anything extra. CallShed works on its own — root and Shizuku are optional power-ups, and the choice is always yours.</div>
+  </div>
+</section>
+
 <section id="pricing" style="padding-top:20px">
   <div class="wrap">
     <div class="shead"><span class="tag">Pricing</span><h2>One app, five plans.</h2><p>Every plan has every feature. Pay for the time you want. Nothing renews by itself.</p></div>
@@ -355,7 +404,7 @@
       <div class="card plan" data-plan="month3" data-months="3"><h3>3 months</h3><strong>৳249</strong><p>About ৳83 a month</p></div>
       <div class="card plan" data-plan="month6" data-months="6"><h3>6 months</h3><strong>৳449</strong><p>About ৳75 a month</p></div>
       <div class="card plan best" data-plan="year1" data-months="12"><span class="flag">Best value</span><h3>1 year</h3><strong>৳799</strong><p>About ৳67 a month</p></div>
-      <div class="card plan" data-plan="lifetime" data-months="0"><h3>Lifetime</h3><strong>৳4,999</strong><p>Pay once, keep it</p></div>
+      <div class="card plan" data-plan="lifetime" data-months="0"><h3>Lifetime</h3><strong>৳1,999</strong><p>Pay once, keep it</p></div>
     </div>
     <h3 class="howpay">How you'll pay</h3>
     <div class="steps">
@@ -427,7 +476,7 @@
     money=b.dataset.money; showPrices();
     document.querySelectorAll('[data-money]').forEach(function(o){o.setAttribute('aria-pressed',o===b)})})});
   function usePlans(plans){plans.forEach(function(p){if(p.id in prices) prices[p.id]=p}); showPrices()}
-  usePlans([{id: 'month1', taka: 99, dollar: 1.99}, {id: 'month3', taka: 249, dollar: 4.99}, {id: 'month6', taka: 449, dollar: 8.99}, {id: 'year1', taka: 799, dollar: 14.99}, {id: 'lifetime', taka: 4999, dollar: 89.99}]);
+  usePlans([{id: 'month1', taka: 99, dollar: 1.99}, {id: 'month3', taka: 249, dollar: 4.99}, {id: 'month6', taka: 449, dollar: 8.99}, {id: 'year1', taka: 799, dollar: 14.99}, {id: 'lifetime', taka: 1999, dollar: 39.99}]);
   fetch('/api/plans').then(function(r){return r.json()}).then(function(a){root.dataset.sales=a.mode; usePlans(a.plans)}).catch(function(){});
   document.getElementById('yr').textContent=new Date().getFullYear();
 </script>
