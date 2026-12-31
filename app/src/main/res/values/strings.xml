@@ -505,4 +505,14 @@ Stock Android rarely closes apps, so this is usually all you need.</string>
     <string name="widget_done">Done</string>
     <string name="widget_edit">Edit</string>
     <string name="widget_pause">Pause for banking</string>
+    <string name="widget_cap_bank">Bank</string>
+    <string name="widget_cap_clear">Clear</string>
+    <string name="widget_cap_record">Record</string>
+    <string name="widget_cap_notice">Notice</string>
+    <string name="widget_cap_lock">Lock</string>
+    <string name="widget_cap_ask">Ask</string>
+    <string name="widget_cap_skip">Skip</string>
+    <string name="widget_cap_speaker">Speaker</string>
+    <string name="widget_cap_auto">Auto-pause</string>
+    <string name="widget_pick_one">Pick the switch this tile turns on and off. Add more tiles for more switches.</string>
 </resources>
