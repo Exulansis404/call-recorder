@@ -82,4 +82,8 @@
     <color name="black_fill_end">#333338</color>
     <color name="black_ripple">#33333338</color>
     <color name="chip_fill">#14000000</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#15181C</color>
+    <color name="widget_sub">#8A9099</color>
+    <color name="widget_knob">#FFFFFF</color>
 </resources>
