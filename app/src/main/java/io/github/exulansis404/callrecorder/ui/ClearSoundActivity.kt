@@ -14,6 +14,7 @@ import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.adb.ClearSoundSetup
 import io.github.exulansis404.callrecorder.adb.Privileged
+import io.github.exulansis404.callrecorder.adb.Setup
 import io.github.exulansis404.callrecorder.app
 import rikka.shizuku.Shizuku
 
@@ -29,6 +30,7 @@ class ClearSoundActivity : BaseActivity() {
     private var switching = false
     private var rootTesting = false
     private var rootResult: String? = null
+    private var granting = false
     private val refresh = { show() }
 
     private val shizukuResult = Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { show() } }
@@ -67,6 +69,7 @@ class ClearSoundActivity : BaseActivity() {
     private fun show() {
         options.clear()
         showMethod()
+        showOneTap()
         val mode = Privileged.chosen(this)
         // On Automatic, if Shizuku is installed but not started, nudge instead of quietly using ADB.
         if (mode == ClearMode.ADB && app.settings.clearMode == "auto" &&
@@ -93,6 +96,35 @@ class ClearSoundActivity : BaseActivity() {
                 show()
             }
         }
+    }
+
+    // ---- one-tap setup (root / Shizuku) --------------------------------------
+
+    private fun showOneTap() {
+        if (!Setup.canSilentGrant(this)) return
+        options.card()
+        if (Setup.allGranted(this)) {
+            options.text(R.string.setup_all_done)
+            return
+        }
+        val help = if (granting) getString(R.string.please_wait)
+            else getString(R.string.setup_onetap_help, methodLabel(Privileged.chosen(this)))
+        options.action(R.string.setup_onetap, help, R.drawable.ic_next) { runSetup() }
+    }
+
+    private fun runSetup() {
+        if (granting) return
+        granting = true
+        show()
+        Thread {
+            Setup.grantAll(applicationContext)
+            runOnUiThread {
+                granting = false
+                val ok = Setup.allGranted(this)
+                Toast.makeText(this, if (ok) R.string.setup_onetap_done else R.string.setup_onetap_some, Toast.LENGTH_LONG).show()
+                show()
+            }
+        }.start()
     }
 
     // ---- method chooser ------------------------------------------------------
