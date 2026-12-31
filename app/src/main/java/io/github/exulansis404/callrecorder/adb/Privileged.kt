@@ -91,6 +91,25 @@ object Privileged {
         return ShellStream(p.inputStream, p.outputStream) { runCatching { p.destroy() } }
     }
 
+    /**
+     * Runs one shell command to completion through root or Shizuku and returns its output.
+     * For one-off setup commands (granting permissions, battery whitelist), not for streaming
+     * capture. Blocks, so call off the main thread. Throws if neither root nor Shizuku is the
+     * chosen mode.
+     */
+    fun exec(context: Context, command: String): String {
+        val stream = when (chosen(context)) {
+            ClearMode.ROOT -> runRoot(command)
+            ClearMode.SHIZUKU -> runShizuku(command)
+            ClearMode.ADB -> throw IllegalStateException("exec needs root or Shizuku")
+        }
+        return try {
+            stream.input.bufferedReader().readText()
+        } finally {
+            runCatching { stream.close() }
+        }
+    }
+
     fun runShizuku(command: String): ShellStream {
         val proc = newShizukuProcess(arrayOf("sh", "-c", command))
         val cls = proc.javaClass

@@ -261,6 +261,12 @@
     <string name="how_to_shizuku_body">Shizuku lets apps use some phone powers without root. With it, CallShed records both sides of every call, on Wi-Fi or mobile data, with no re-pairing. You set it up once.\n\n1. Install the Shizuku app (the button above).\n2. Open Shizuku. It starts in one of two ways:\n\n\u2022 Wireless debugging (no computer): on Android 11 or newer, turn on Developer options and Wireless debugging, then use the \u201cPair\u201d and \u201cStart\u201d buttons inside Shizuku. Shizuku has its own on-screen guide.\n\u2022 From a computer: connect the phone by USB with USB debugging on, and run the one command Shizuku shows.\n\n3. Once Shizuku says it is running, come back here and tap \u201cAllow CallShed in Shizuku\u201d.\n\nNote: started over Wireless debugging, Shizuku stops when the phone restarts \u2014 open it and start it again. Started from a computer it is the same. This is normal for Shizuku.</string>
 
     <!-- At your own risk -->
+    <!-- One-tap setup (root/Shizuku) -->
+    <string name="setup_onetap">Set up CallShed in one tap</string>
+    <string name="setup_onetap_help">Grant every permission CallShed needs and keep it running in the background — no screens to tap through. Uses your %1$s access.</string>
+    <string name="setup_onetap_done">All set — permissions granted and CallShed is kept running.</string>
+    <string name="setup_onetap_some">Done. A few items may still need granting by hand on this phone.</string>
+    <string name="setup_all_done">CallShed is fully set up — all permissions granted, nothing more to do.</string>
     <string name="clear_sound_risk">Use at your own risk</string>
     <string name="clear_sound_risk_body">CallShed is provided as is, with no warranty. You use it at your own risk.\n\nTurning on Wireless debugging, rooting your phone or using Shizuku are changes you make to your own device, and they carry risks \u2014 rooting in particular can void your warranty, weaken your phone\u2019s security, or, if done wrong, stop it from starting. Rashed, the maker of CallShed, is not responsible for any damage, data loss, bricked device, security issue, account ban or other harm that may result.\n\nRecording calls: the law differs by country, and some require everyone on the call to agree. You are responsible for following the law where you are and for how you use your recordings.</string>
 
@@ -275,6 +281,38 @@
     <string name="battery_autostart">Allow auto-start</string>
     <string name="battery_autostart_help">Some phones (Xiaomi, Oppo, Vivo, Realme, Samsung) have an \u201cAuto-start\u201d or \u201cAutostart\u201d setting per app. Turn it on for CallShed so it can start itself after a restart.</string>
     <string name="battery_brands">Per brand: Samsung \u2014 Settings \u203a Battery \u203a Background usage limits, keep CallShed out of \u201cSleeping apps\u201d. Xiaomi/Redmi \u2014 Settings \u203a Apps \u203a CallShed \u203a Autostart on, and Battery saver \u203a No restrictions. Oppo/Realme/OnePlus \u2014 Settings \u203a Battery \u203a App battery management \u203a allow background. Vivo \u2014 Settings \u203a Battery \u203a high background power. Motorola/Pixel/stock \u2014 Settings \u203a Apps \u203a CallShed \u203a App battery usage \u203a Unrestricted.</string>
+    <!-- Per-brand battery / don't-kill steps (device-aware) -->
+    <string name="batt_steps_samsung">1. Settings › Apps › CallShed › Battery › choose “Unrestricted”.
+2. Settings › Battery › Background usage limits — make sure CallShed is NOT under “Sleeping apps” or “Deep sleeping apps”, and add it to “Never sleeping apps”.</string>
+    <string name="batt_steps_xiaomi">1. Settings › Apps › Manage apps › CallShed — turn on “Autostart”.
+2. On the same screen, set “Battery saver” to “No restrictions”.
+3. Open Recent apps, swipe down on the CallShed card to lock it.</string>
+    <string name="batt_steps_oppo">1. Settings › Battery › CallShed — turn on “Allow background activity” and “Allow auto launch”.
+2. Settings › Apps › CallShed › Battery usage — allow background activity.</string>
+    <string name="batt_steps_realme">1. Settings › Battery › CallShed — turn on “Allow background activity” and “Allow auto launch”.
+2. Open Recent apps and lock the CallShed card so it is not cleared.</string>
+    <string name="batt_steps_vivo">1. Settings › Battery › Background power consumption management › CallShed — allow background power.
+2. Settings › Apps › Autostart — turn on CallShed.</string>
+    <string name="batt_steps_oneplus">1. Settings › Battery › Battery optimization › CallShed — choose “Don’t optimize”.
+2. Turn off “Advanced optimization” / “Deep optimization” for CallShed.
+3. Open Recent apps and lock the CallShed card.</string>
+    <string name="batt_steps_motorola">1. Settings › Apps › CallShed › Battery — choose “Unrestricted”.
+2. Settings › Battery › Battery optimization — set CallShed to “Not optimized”.</string>
+    <string name="batt_steps_nothing">1. Settings › Apps › CallShed › App battery usage — choose “Unrestricted”.
+2. Open Recent apps and lock the CallShed card.</string>
+    <string name="batt_steps_honor">1. Settings › Battery › App launch — find CallShed.
+2. Turn OFF “Manage automatically”, then turn ON “Auto-launch”, “Secondary launch” and “Run in background”.</string>
+    <string name="batt_steps_huawei">1. Settings › Battery › App launch — find CallShed.
+2. Turn OFF “Manage automatically”, then turn ON “Auto-launch”, “Secondary launch” and “Run in background”.</string>
+    <string name="batt_steps_pixel">1. Settings › Apps › CallShed › App battery usage — choose “Unrestricted”.
+Stock Android rarely closes apps, so this is usually all you need.</string>
+    <string name="batt_steps_generic">1. Open CallShed’s battery setting and choose “Unrestricted” (or turn off “Optimize” / “Adaptive battery” for CallShed).
+2. If your phone has an “Autostart” or “App launch” setting, turn it on for CallShed.
+3. Lock CallShed in the Recent apps screen.</string>
+    <string name="batt_your_phone">Steps for your phone</string>
+    <string name="batt_detected">Detected: %1$s</string>
+    <string name="batt_autostart_note">Your phone has a separate “Autostart” / “App launch” switch — the steps above include it.</string>
+    <string name="batt_generic_note">We could not match your exact brand, so here are the general steps. They work on almost every phone.</string>
 
     <!-- Updates -->
     <string name="update_check">Check for updates</string>
