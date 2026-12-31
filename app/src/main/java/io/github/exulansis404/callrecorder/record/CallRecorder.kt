@@ -15,6 +15,7 @@ import io.github.exulansis404.callrecorder.data.CallSource
 import io.github.exulansis404.callrecorder.data.Settings
 import io.github.exulansis404.callrecorder.adb.AdbShellSource
 import io.github.exulansis404.callrecorder.adb.ClearSound
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 
 /**
  * Records calls one at a time and picks the best audio source for each. A recording always begins
@@ -81,6 +82,9 @@ class CallRecorder(private val context: Context, private val onCaller: (Call, St
             val internet = isInternetAudio(recording)
             clearSound.open(internet) { opened -> onClearSoundOpened(recording, internet, opened) }
         }
+        // If Clear sound was wanted but its method (usually Shizuku) has dropped, tell the user
+        // instead of silently recording on the microphone.
+        ClearSoundKeeper.refreshNotice(context)
         return true
     }
 

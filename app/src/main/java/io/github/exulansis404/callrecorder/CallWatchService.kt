@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import io.github.exulansis404.callrecorder.adb.CallScan
+import io.github.exulansis404.callrecorder.adb.ClearSoundKeeper
 import io.github.exulansis404.callrecorder.adb.Privileged
 import io.github.exulansis404.callrecorder.ui.Languages
 
@@ -21,6 +22,7 @@ import io.github.exulansis404.callrecorder.ui.Languages
  */
 class CallWatchService : Service() {
     private var engine: CallEngine? = null
+    private var clearSoundKeeper: ClearSoundKeeper? = null
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var scanning = false
 
@@ -55,6 +57,7 @@ class CallWatchService : Service() {
         if (engine == null) {
             enterForeground()
             engine = CallEngine(this).apply { start() }
+            clearSoundKeeper = ClearSoundKeeper(this).apply { start() }
             running = true
             CallEngine.state.add(onState)
             startScan()
@@ -106,6 +109,8 @@ class CallWatchService : Service() {
         CallEngine.state.remove(onState)
         engine?.stop()
         engine = null
+        clearSoundKeeper?.stop()
+        clearSoundKeeper = null
         running = false
         super.onDestroy()
     }
