@@ -158,7 +158,10 @@
 
     <string name="setup_intro">Three steps and your calls are recorded automatically. Recordings stay on this phone.</string>
     <string name="step_permissions">1. Allow permissions</string>
-    <string name="step_permissions_help">Microphone to record. Phone, call log and contacts to show who you talked to.</string>
+    <string name="step_permissions_help">Microphone to record, and phone so CallShed knows a call is happening. These are needed.</string>
+    <string name="step_optional">Allow names &amp; call matching (optional)</string>
+    <string name="step_optional_help">Contacts shows caller names instead of numbers, and Call log matches recordings and cleans up missed-call entries. CallShed works fine without them — you can skip this.</string>
+    <string name="step_service_not_needed">Accessibility isn’t needed — root or Shizuku notices calls for you. You can leave CallShed’s Accessibility service off.</string>
     <string name="step_service">2. Turn on the recording service</string>
     <string name="step_service_help">In the list, open CallShed and turn it on. Android only gives call sound to this kind of service.</string>
     <string name="step_restricted">The switch is grey?</string>
@@ -243,6 +246,17 @@
     <string name="clear_sound_root_denied">Root was not granted: %1$s</string>
     <string name="clear_sound_root_none">No root on this phone</string>
     <string name="clear_sound_root_none_help">You can still use Shizuku or Wireless debugging. If you plan to root, read the guide below first.</string>
+    <string name="guide_for_phone">Your phone: %1$s</string>
+    <string name="how_to_choose">Root, Shizuku, or neither?</string>
+    <string name="how_to_choose_body">CallShed works three ways — you choose.
+
+★ Root — best. One-tap setup, nothing invasive, and it keeps working after every restart. But rooting is an advanced step you do to your phone at your own risk: it can affect your warranty and some banking apps.
+
+★ Shizuku — easiest. A free app you start once over Wi-Fi — no root. Almost as good as root: one-tap setup, both-sides clear sound, and CallShed can stay invisible to banking apps. After a restart, you tap once to start Shizuku again.
+
+★ Neither — just CallShed. Works right out of the box. You allow the permissions by hand and keep the Accessibility service on, which some banking apps may notice. Both-sides sound uses the one-time Wireless-debugging pairing instead.
+
+In short: root is the most powerful, Shizuku is the easiest, and CallShed alone still records every call — just with a little more setup and less privacy. You never have to root or install anything; the choice is yours.</string>
     <string name="how_to_root">How to get root</string>
     <string name="how_to_root_body">Root gives apps full control of the phone. With root, CallShed records both sides of every call with no setup and no Wi-Fi needed.\n\nRooting is different on every phone, so there are no one-size steps. The usual path is:\n\n1. Back up everything. Rooting can erase your phone.\n2. On the maker\u2019s site, unlock your phone\u2019s bootloader (not all phones allow this).\n3. Install a custom recovery or patch the boot image with Magisk (the most common root tool).\n4. Flash it, then install the Magisk app to manage root.\n\nSearch for a guide written for your exact phone model and Android version, and follow that one. The XDA Forums are a good place to look.\n\nImportant: rooting can void your warranty, weaken your phone\u2019s security, stop some banking apps from working, and if done wrong can leave the phone unable to start. Do it only if you understand the risks.</string>
 

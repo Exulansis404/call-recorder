@@ -16,17 +16,23 @@ import io.github.exulansis404.callrecorder.RecorderService
 
 /** Checks what is still missing before calls can be recorded. */
 object Setup {
-    val permissions = buildList {
+    /** Needed to record and to know a call is happening. Without these CallShed cannot work. */
+    val required = buildList {
         add(RECORD_AUDIO)
         add(READ_PHONE_STATE)
-        add(READ_CALL_LOG)
-        add(READ_CONTACTS)
         if (Build.VERSION.SDK_INT >= 33) add(POST_NOTIFICATIONS)
     }
+
+    /** Only improves things: Contacts shows caller names, Call log matches and cleans up calls. */
+    val optional = listOf(READ_CONTACTS, READ_CALL_LOG)
+
+    val permissions = required + optional
 
     /** Only the microphone and the service are required. The rest improves names and reliability. */
     fun isComplete(context: Context) = isGranted(context, RECORD_AUDIO) && isServiceEnabled(context)
 
+    fun hasRequired(context: Context) = required.all { isGranted(context, it) }
+    fun hasOptional(context: Context) = optional.all { isGranted(context, it) }
     fun hasAllPermissions(context: Context) = permissions.all { isGranted(context, it) }
 
     fun isServiceEnabled(context: Context): Boolean {
