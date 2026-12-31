@@ -25,8 +25,17 @@ class CallShedWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TOGGLE) {
             val id = intent.getStringExtra(EXTRA_WHICH) ?: return
-            WidgetToggles.byId(id).flip(context)
-            updateAll(context)
+            // Flipping a switch can run a shell command (banking pause), which blocks, so do it off
+            // the main thread and redraw once it has really finished.
+            val pending = goAsync()
+            Thread {
+                try {
+                    WidgetToggles.byId(id).flip(context.applicationContext)
+                    updateAll(context.applicationContext)
+                } finally {
+                    pending.finish()
+                }
+            }.start()
         }
     }
 

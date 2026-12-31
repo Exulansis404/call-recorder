@@ -142,6 +142,10 @@
     <string name="pause_tile_help">You can also add the CallShed tile to Quick Settings to turn recording off and on by hand.</string>
     <string name="pause_notification">Recording paused</string>
     <string name="pause_notification_help">CallShed is off while a banking app is open.</string>
+    <string name="pause_failed">Couldn\'t pause for banking</string>
+    <string name="pause_failed_help">CallShed couldn\'t turn USB debugging off on this phone. Open CallShed → Clear sound → \"Set up CallShed in one tap\" so it has permission, then try again.</string>
+    <string name="resume_failed">Turn USB debugging back on</string>
+    <string name="resume_failed_help">CallShed couldn\'t switch USB debugging back on by itself. Turn it on in Settings → Developer options, then start Shizuku again if you use it.</string>
     <string name="tile_label">CallShed recording</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Paused</string>
