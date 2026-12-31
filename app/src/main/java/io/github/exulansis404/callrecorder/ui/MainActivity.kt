@@ -209,6 +209,7 @@ class MainActivity : BaseActivity() {
         // wall — nothing else works. Approved testers keep working offline (the licence is cached).
         if (!app.account.mayRecord) {
             gate(true)
+            findViewById<Chronometer>(R.id.status_time).apply { stop(); visibility = View.GONE }
             showAccountStatus()
             return
         }
