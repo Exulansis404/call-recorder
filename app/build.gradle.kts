@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.exulansis404.callrecorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 32
-        versionName = "1.7.2"
+        versionCode = 33
+        versionName = "1.8"
 
         buildConfigField("String", "SERVER", "\"https://callshed.pages.dev\"")
         // The public half of the key the server signs with. It can only check signatures.
