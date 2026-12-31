@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
-import io.github.exulansis404.callrecorder.RecorderService
+import io.github.exulansis404.callrecorder.CallEngine
 import io.github.exulansis404.callrecorder.record.SourceTest
 
 /** Tries all audio sources during a real call and keeps the one that hears the most. */
@@ -27,17 +27,17 @@ class PhoneTestActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        RecorderService.state.add(refresh)
+        CallEngine.state.add(refresh)
         showButton()
     }
 
     override fun onStop() {
         super.onStop()
-        RecorderService.state.remove(refresh)
+        CallEngine.state.remove(refresh)
     }
 
     private fun startTest() {
-        running = RecorderService.instance?.testSources(::showResults) ?: false
+        running = CallEngine.active?.testSources(::showResults) ?: false
         showButton()
     }
 
@@ -68,7 +68,7 @@ class PhoneTestActivity : BaseActivity() {
     }
 
     private fun showButton() {
-        val inCall = RecorderService.instance?.hasCall == true
+        val inCall = CallEngine.active?.hasCall == true
         button.isEnabled = inCall && !running
         button.alpha = if (button.isEnabled) 1f else 0.5f
         button.text = when {

@@ -37,6 +37,19 @@ class InternetCallIdentifier {
         }
     }
 
+    /**
+     * Feeds from a privileged scan (root/Shizuku) instead of an accessibility event. A dumpsys
+     * reader finds the same two things accessibility would: which app is on screen, and the app's
+     * ongoing call notification.
+     */
+    fun setForegroundApp(source: CallSource?) {
+        if (source != null) visibleApp = source
+    }
+
+    fun postCallNotification(source: CallSource, caller: String?, incoming: Boolean) {
+        notification = CallNotification(source, caller?.ifBlank { null }, incoming, SystemClock.elapsedRealtime())
+    }
+
     /** An ongoing call is not always marked as a call, but then it counts the time. */
     private fun isCall(posted: Notification) = posted.category == Notification.CATEGORY_CALL ||
         posted.extras.containsKey(CALL_TYPE) || posted.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)

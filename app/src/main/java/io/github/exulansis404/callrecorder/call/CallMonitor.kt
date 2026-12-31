@@ -110,6 +110,20 @@ class CallMonitor(private val context: Context, private val listener: Listener) 
         }
     }
 
+    /**
+     * For a host without accessibility (root/Shizuku): push what a privileged dumpsys scan found,
+     * then re-identify the current call just as an accessibility event would.
+     */
+    fun onPrivilegedScan(foreground: CallSource?, notifSource: CallSource?, caller: String?, incoming: Boolean) {
+        identifier.setForegroundApp(foreground)
+        if (notifSource != null) identifier.postCallNotification(notifSource, caller, incoming)
+        val call = current ?: return
+        if (!call.isPhone && identifier.identify(call)) {
+            if (call.source != null) handler.removeCallbacks(identifyDeadline)
+            listener.onCallChanged(call)
+        }
+    }
+
     /** Android sends this twice per change, and only one of the two contains the number. */
     @Suppress("DEPRECATION") // The only way to get the number without being the default phone app.
     private fun onPhoneState(intent: Intent) {

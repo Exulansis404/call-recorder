@@ -14,7 +14,8 @@ import android.widget.ListView
 import android.widget.Switch
 import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
-import io.github.exulansis404.callrecorder.RecorderService
+import io.github.exulansis404.callrecorder.CallEngine
+import io.github.exulansis404.callrecorder.CallWatchService
 import io.github.exulansis404.callrecorder.app
 import io.github.exulansis404.callrecorder.data.Filter
 import io.github.exulansis404.callrecorder.data.Recording
@@ -86,8 +87,9 @@ class MainActivity : BaseActivity() {
         super.onStart()
         started = true
         openFirstSteps()
+        runCatching { CallWatchService.sync(this) }
         app.store.changes.add(refreshList)
-        RecorderService.state.add(refreshStatus)
+        CallEngine.state.add(refreshStatus)
         app.account.changes.add(refreshStatus)
         app.account.refreshIfOlderThan(if (app.account.mayRecord) HOUR_MS else 0)
         window.decorView.postDelayed(checkForUpdate, UPDATE_DELAY_MS)
@@ -100,7 +102,7 @@ class MainActivity : BaseActivity() {
     override fun onStop() {
         super.onStop()
         app.store.changes.remove(refreshList)
-        RecorderService.state.remove(refreshStatus)
+        CallEngine.state.remove(refreshStatus)
         app.account.changes.remove(refreshStatus)
         window.decorView.removeCallbacks(checkForUpdate)
         started = false
@@ -180,7 +182,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showStatus() {
-        val service = RecorderService.instance
+        val service = CallEngine.active
         val since = service?.recordingSince
         val time = findViewById<Chronometer>(R.id.status_time)
         time.stop()

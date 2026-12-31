@@ -92,6 +92,15 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("root_ready", false)
         set(value) = prefs.edit().putBoolean("root_ready", value).apply()
 
+    /**
+     * Record without the accessibility service, using root or Shizuku instead. Off by default.
+     * Only takes effect when a privileged mode is ready; otherwise the accessibility service is
+     * still used.
+     */
+    var accessibilityFree: Boolean
+        get() = prefs.getBoolean("accessibility_free", false)
+        set(value) = prefs.edit().putBoolean("accessibility_free", value).apply()
+
     /** The two shortcuts shown on the home screen, by their ids. */
     var homeTiles: List<String>
         get() = (prefs.getString("home_tiles", "clear_sound,auto_record") ?: "")
