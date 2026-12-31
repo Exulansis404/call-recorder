@@ -86,7 +86,9 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         started = true
-        openFirstSteps()
+        // Don't open Setup (or Terms) behind the lock prompt — it would end up on top, blank and
+        // unable to re-ask, after the user unlocks. openFirstSteps runs from onResume once unlocked.
+        if (!isLocked) openFirstSteps()
         runCatching { CallWatchService.sync(this) }
         app.store.changes.add(refreshList)
         CallEngine.state.add(refreshStatus)
@@ -97,6 +99,12 @@ class MainActivity : BaseActivity() {
         showStatus()
         showHero()
         if (app.settings.agreed) WhatsNew.showIfUpdated(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Now that the screen is unlocked (or the lock is off), it's safe to open first-time steps.
+        if (!isLocked) openFirstSteps()
     }
 
     override fun onStop() {
