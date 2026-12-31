@@ -107,11 +107,10 @@ class Settings(context: Context) {
             .split(",").filter { it.isNotEmpty() }.take(2)
         set(value) = prefs.edit().putString("home_tiles", value.take(2).joinToString(",")).apply()
 
-    /** The two switches shown on the home-screen widget, by the user's choice. */
-    var widgetTiles: List<String>
-        get() = (prefs.getString("widget_tiles", "pause_now,clear_sound") ?: "")
-            .split(",").filter { it.isNotEmpty() }.take(2)
-        set(value) = prefs.edit().putString("widget_tiles", value.take(2).joinToString(",")).apply()
+    /** Which toggle a single home-screen widget tile shows — one per placed tile. */
+    fun widgetTile(widgetId: Int): String = prefs.getString("widget_$widgetId", "pause_now") ?: "pause_now"
+    fun setWidgetTile(widgetId: Int, toggle: String) = prefs.edit().putString("widget_$widgetId", toggle).apply()
+    fun removeWidgetTile(widgetId: Int) = prefs.edit().remove("widget_$widgetId").apply()
 
     /** Set while the user has manually paused CallShed for a banking app. */
     var manuallyPaused: Boolean
