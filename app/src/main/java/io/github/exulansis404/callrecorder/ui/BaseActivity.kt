@@ -82,9 +82,18 @@ abstract class BaseActivity : Activity() {
         val changed = shownPalette != Palette.of(app.settings.palette) || shownMode != app.settings.themeMode ||
             shownLanguage != Languages.chosen(this)
         if (changed) recreate()
+        // Hide the content at once; the unlock prompt is shown from onResume (see below).
+        root.visibility = if (app.settings.appLock && !unlocked) View.INVISIBLE else View.VISIBLE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The device-credential prompt must be launched while this screen is actually resumed, not
+        // from onStart. Launched too early, Android queues it behind this window, which then shows
+        // a blank screen until the user backs out — only then does the prompt come forward.
         val locked = app.settings.appLock && !unlocked
         root.visibility = if (locked) View.INVISIBLE else View.VISIBLE
-        if (locked && !askingToUnlock) askToUnlock()
+        if (locked && !askingToUnlock && !isFinishing) askToUnlock()
     }
 
     override fun onStop() {
