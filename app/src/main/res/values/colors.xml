@@ -81,4 +81,5 @@
     <color name="black_fill_start">#333338</color>
     <color name="black_fill_end">#333338</color>
     <color name="black_ripple">#33333338</color>
+    <color name="chip_fill">#14000000</color>
 </resources>
