@@ -15,6 +15,7 @@ import io.github.exulansis404.callrecorder.RecorderService
  */
 object SecureSettings {
     private const val WIRELESS = "adb_wifi_enabled"
+    private const val USB = Settings.Global.ADB_ENABLED
     private const val ACCESSIBILITY_ON = "accessibility_enabled"
 
     fun canWrite(context: Context) =
@@ -49,5 +50,14 @@ object SecureSettings {
 
     fun setWirelessDebugging(context: Context, on: Boolean) {
         if (canWrite(context)) runCatching { Settings.Global.putInt(context.contentResolver, WIRELESS, if (on) 1 else 0) }
+    }
+
+    /** USB debugging — the flag most banking apps actually check ("please disable USB debugging"). */
+    fun isUsbDebuggingOn(context: Context) =
+        runCatching { Settings.Global.getInt(context.contentResolver, USB, 0) == 1 }.getOrDefault(false)
+
+    fun setUsbDebugging(context: Context, on: Boolean): Boolean {
+        if (!canWrite(context)) return false
+        return runCatching { Settings.Global.putInt(context.contentResolver, USB, if (on) 1 else 0) }.isSuccess
     }
 }

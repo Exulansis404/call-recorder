@@ -53,10 +53,13 @@ class RecorderService : AccessibilityService() {
         if (!settings.pauseForApps || packageName == null || packageName !in settings.pauseApps) return false
         if (!SecureSettings.canWrite(this)) return false
         val wirelessWasOn = SecureSettings.isWirelessDebuggingOn(this)
-        PauseService.start(this, wirelessWasOn)
+        val usbWasOn = SecureSettings.isUsbDebuggingOn(this)
+        PauseService.start(this, wirelessWasOn, usbWasOn)
         // Switch off right here, in this event, so a banking app sees it gone the very first time it
-        // is opened, instead of only after the service has had time to start.
+        // is opened, instead of only after the service has had time to start. USB debugging is the
+        // flag banking apps most often check, so it goes off too.
         SecureSettings.setWirelessDebugging(this, false)
+        SecureSettings.setUsbDebugging(this, false)
         SecureSettings.setAccessibility(this, false)
         return true
     }
