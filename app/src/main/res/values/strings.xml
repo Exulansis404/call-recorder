@@ -91,6 +91,16 @@
     <string name="dash_off">Call recording is off</string>
     <string name="dash_count">%1$d recordings</string>
     <string name="dash_week">%1$s this week</string>
+    <string name="dash_recordings_label">recordings</string>
+    <string name="dash_apps_label">apps</string>
+    <string name="dash_week_label">this week</string>
+    <string name="dash_both_sides">Both sides</string>
+    <string name="dash_auto_record">Auto-record</string>
+    <string name="dash_all_calls">All calls</string>
+    <string name="dash_ask">Ask each time</string>
+    <string name="dash_hours">%1$sh</string>
+    <string name="dash_choose">Choose a shortcut</string>
+    <string name="dash_change_hint">Hold a tile to change it</string>
     <string name="palette_teal">Teal</string>
     <string name="palette_sunset">Sunset</string>
     <string name="palette_forest">Forest</string>

@@ -92,6 +92,12 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("root_ready", false)
         set(value) = prefs.edit().putBoolean("root_ready", value).apply()
 
+    /** The two shortcuts shown on the home screen, by their ids. */
+    var homeTiles: List<String>
+        get() = (prefs.getString("home_tiles", "clear_sound,auto_record") ?: "")
+            .split(",").filter { it.isNotEmpty() }.take(2)
+        set(value) = prefs.edit().putString("home_tiles", value.take(2).joinToString(",")).apply()
+
     /** The newest version whose "what's new" notes have been shown. 0 means a fresh install. */
     var lastNotesVersion: Int
         get() = prefs.getInt("last_notes_version", 0)

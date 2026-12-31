@@ -7,9 +7,11 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
+import android.app.AlertDialog
 import android.widget.Chronometer
 import android.widget.EditText
 import android.widget.ListView
+import android.widget.Switch
 import android.widget.TextView
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.RecorderService
@@ -127,8 +129,54 @@ class MainActivity : BaseActivity() {
         val on = app.settings.callRecording
         findViewById<TextView>(R.id.hero_state).setText(if (on) R.string.dash_recording else R.string.dash_off)
         findViewById<View>(R.id.hero_dot).alpha = if (on) 1f else 0.4f
-        findViewById<WaveformView>(R.id.hero_wave).energy = if (on) 1f else 0.18f
-        findViewById<TextView>(R.id.hero_stats).text = getString(R.string.dash_count, app.store.count())
+        findViewById<TextView>(R.id.stat_count).text = app.store.count().toString()
+        findViewById<TextView>(R.id.stat_apps).text = app.store.sourceCount().toString()
+        val hours = app.store.durationSince(System.currentTimeMillis() - WEEK_MS) / 3_600_000.0
+        findViewById<TextView>(R.id.stat_week).text = getString(R.string.dash_hours, String.format("%.1f", hours))
+        bindTile(R.id.tile1, 0)
+        bindTile(R.id.tile2, 1)
+    }
+
+    private fun bindTile(containerId: Int, slot: Int) {
+        val root = findViewById<View>(containerId)
+        val tile = HomeTiles.byId(app.settings.homeTiles.getOrNull(slot) ?: HomeTiles.all[slot].id)
+        root.findViewById<TextView>(R.id.tile_title).setText(tile.titleRes)
+        val switch = root.findViewById<Switch>(R.id.tile_switch)
+        val chevron = root.findViewById<View>(R.id.tile_chevron)
+        val sub = root.findViewById<TextView>(R.id.tile_sub)
+        val toggle = tile.toggle
+        if (toggle != null) {
+            switch.visibility = View.VISIBLE
+            chevron.visibility = View.GONE
+            val checked = toggle.get(app.settings)
+            sub.setText(if (checked) toggle.onRes else toggle.offRes)
+            switch.setOnCheckedChangeListener(null)
+            switch.isChecked = checked
+            switch.setOnCheckedChangeListener { _, value ->
+                toggle.set(app.settings, value)
+                showHero()
+            }
+        } else {
+            switch.visibility = View.GONE
+            chevron.visibility = View.VISIBLE
+            sub.text = ""
+        }
+        root.setOnClickListener { tile.open(this) }
+        root.setOnLongClickListener { pickTile(slot); true }
+    }
+
+    private fun pickTile(slot: Int) {
+        val labels = HomeTiles.all.map { getString(it.titleRes) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dash_choose)
+            .setItems(labels) { _, which ->
+                val tiles = app.settings.homeTiles.toMutableList()
+                while (tiles.size < 2) tiles.add(HomeTiles.all[tiles.size].id)
+                tiles[slot] = HomeTiles.all[which].id
+                app.settings.homeTiles = tiles
+                showHero()
+            }
+            .show()
     }
 
     private fun showStatus() {
@@ -227,5 +275,6 @@ class MainActivity : BaseActivity() {
         const val STATE_FILTER = "filter"
         const val HOUR_MS = 60 * 60 * 1000L
         const val UPDATE_DELAY_MS = 1_500L
+        const val WEEK_MS = 7 * 24 * 60 * 60 * 1000L
     }
 }
