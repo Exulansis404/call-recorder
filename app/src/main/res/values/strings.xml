@@ -229,6 +229,11 @@
 
     <!-- Clear sound: method (root / Shizuku / Wireless debugging) -->
     <string name="clear_sound_method">Recording method</string>
+    <string name="method_status_ready">ready</string>
+    <string name="method_status_no_root">no root on this phone</string>
+    <string name="method_status_allow">installed, tap to allow</string>
+    <string name="method_status_not_started">installed, not started</string>
+    <string name="method_status_not_installed">not installed</string>
     <string name="clear_sound_method_auto">Automatic (recommended)</string>
     <string name="clear_sound_method_root">Root</string>
     <string name="clear_sound_method_shizuku">Shizuku</string>

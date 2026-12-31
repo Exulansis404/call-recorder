@@ -12,7 +12,9 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import io.github.exulansis404.callrecorder.CallEngine
+import io.github.exulansis404.callrecorder.CallWatchService
 import io.github.exulansis404.callrecorder.RecorderService
+import io.github.exulansis404.callrecorder.app
 
 /** Checks what is still missing before calls can be recorded. */
 object Setup {
@@ -37,6 +39,9 @@ object Setup {
 
     fun isServiceEnabled(context: Context): Boolean {
         if (CallEngine.active != null) return true
+        // The accessibility-free path (root/Shizuku) counts as set up: the watch service may just
+        // be between restarts, and the user has chosen a working way to detect calls.
+        if (context.app.settings.accessibilityFree && CallWatchService.possible(context)) return true
         val service = ComponentName(context, RecorderService::class.java)
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             .orEmpty()
