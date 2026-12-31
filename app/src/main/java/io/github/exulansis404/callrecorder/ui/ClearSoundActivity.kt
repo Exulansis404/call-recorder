@@ -157,21 +157,45 @@ class ClearSoundActivity : BaseActivity() {
         }
     )
 
+    private class Method(val value: String, val label: String, val enabled: Boolean)
+
     private fun chooseMethod() {
-        val values = arrayOf("auto", "root", "shizuku", "adb")
-        val labels = arrayOf(
-            getString(R.string.clear_sound_method_auto),
-            getString(R.string.clear_sound_method_root),
-            getString(R.string.clear_sound_method_shizuku),
-            getString(R.string.clear_sound_method_adb)
+        val rootReady = Privileged.rootInstalled() || app.settings.rootReady
+        val shizukuStatus = when {
+            Privileged.shizukuGranted() -> R.string.method_status_ready
+            Privileged.shizukuRunning() -> R.string.method_status_allow
+            Privileged.shizukuInstalled(this) -> R.string.method_status_not_started
+            else -> R.string.method_status_not_installed
+        }
+        // Root and Shizuku are greyed out and unselectable when the phone doesn't have them, with a
+        // note saying why, so nobody picks a method that can't work.
+        val items = listOf(
+            Method("auto", getString(R.string.clear_sound_method_auto), true),
+            Method(
+                "root",
+                note(R.string.clear_sound_method_root, if (rootReady) R.string.method_status_ready else R.string.method_status_no_root),
+                rootReady,
+            ),
+            Method("shizuku", note(R.string.clear_sound_method_shizuku, shizukuStatus), Privileged.shizukuInstalled(this)),
+            Method("adb", getString(R.string.clear_sound_method_adb), true),
         )
-        val current = values.indexOf(app.settings.clearMode).coerceAtLeast(0)
-        // Note: an AlertDialog can show a message OR a choice list, not both — a message hides the
-        // list. So the options go in the list and the "Automatic" hint is in its label instead.
+        val current = items.indexOfFirst { it.value == app.settings.clearMode }.coerceAtLeast(0)
+        val adapter = object : android.widget.ArrayAdapter<Method>(this, android.R.layout.simple_list_item_single_choice, items) {
+            override fun areAllItemsEnabled() = false
+            override fun isEnabled(position: Int) = items[position].enabled
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                val view = super.getView(position, convertView, parent) as android.widget.CheckedTextView
+                view.text = items[position].label
+                view.isEnabled = items[position].enabled
+                view.alpha = if (items[position].enabled) 1f else 0.45f
+                return view
+            }
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.clear_sound_method)
-            .setSingleChoiceItems(labels, current) { dialog, which ->
-                app.settings.clearMode = values[which]
+            .setSingleChoiceItems(adapter, current) { dialog, which ->
+                if (!items[which].enabled) return@setSingleChoiceItems
+                app.settings.clearMode = items[which].value
                 dialog.dismiss()
                 rootResult = null
                 checked = null
@@ -179,6 +203,8 @@ class ClearSoundActivity : BaseActivity() {
             }
             .show()
     }
+
+    private fun note(label: Int, status: Int) = "${getString(label)} \u2014 ${getString(status)}"
 
     // ---- root ----------------------------------------------------------------
 
