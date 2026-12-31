@@ -23,9 +23,12 @@ object ManualPause {
         val settings = context.app.settings
         settings.pausedWasAccessibility = SecureSettings.isAccessibilityOn(context)
         settings.pausedWasWireless = SecureSettings.isWirelessDebuggingOn(context)
+        settings.pausedWasUsb = SecureSettings.isUsbDebuggingOn(context)
         if (SecureSettings.canWrite(context)) {
             SecureSettings.setAccessibility(context, false)
             SecureSettings.setWirelessDebugging(context, false)
+            // USB debugging is the one most banking apps check, so switch it off too.
+            SecureSettings.setUsbDebugging(context, false)
         }
         settings.manuallyPaused = true
     }
@@ -35,6 +38,7 @@ object ManualPause {
         if (SecureSettings.canWrite(context)) {
             if (settings.pausedWasAccessibility) SecureSettings.setAccessibility(context, true)
             if (settings.pausedWasWireless) SecureSettings.setWirelessDebugging(context, true)
+            if (settings.pausedWasUsb) SecureSettings.setUsbDebugging(context, true)
         }
         settings.manuallyPaused = false
     }

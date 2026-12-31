@@ -21,6 +21,7 @@ import io.github.exulansis404.callrecorder.app
 class PauseService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var restoreWireless = false
+    private var restoreUsb = false
     private var endBy = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -29,6 +30,7 @@ class PauseService : Service() {
         // CallShed is switched off by the accessibility service before this starts, so that a banking
         // app sees it gone at once; this service only waits to switch it back on afterwards.
         if (intent?.hasExtra(EXTRA_WIRELESS) == true) restoreWireless = intent.getBooleanExtra(EXTRA_WIRELESS, false)
+        if (intent?.hasExtra(EXTRA_USB) == true) restoreUsb = intent.getBooleanExtra(EXTRA_USB, false)
         if (!started) {
             started = true
             goForeground()
@@ -53,6 +55,7 @@ class PauseService : Service() {
         SecureSettings.setAccessibility(this, true)
         // Only when Clear sound is kept on; Android allows this only on Wi-Fi, so it is best effort.
         if (restoreWireless && app.settings.keepClearSound) SecureSettings.setWirelessDebugging(this, true)
+        if (restoreUsb) SecureSettings.setUsbDebugging(this, true)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -80,10 +83,13 @@ class PauseService : Service() {
         private const val INTERVAL_MS = 1_500L
         private const val MAX_MS = 30 * 60 * 1000L
         private const val EXTRA_WIRELESS = "restore_wireless"
+        private const val EXTRA_USB = "restore_usb"
 
-        fun start(context: Context, restoreWireless: Boolean) {
+        fun start(context: Context, restoreWireless: Boolean, restoreUsb: Boolean) {
             context.startForegroundService(
-                Intent(context, PauseService::class.java).putExtra(EXTRA_WIRELESS, restoreWireless),
+                Intent(context, PauseService::class.java)
+                    .putExtra(EXTRA_WIRELESS, restoreWireless)
+                    .putExtra(EXTRA_USB, restoreUsb),
             )
         }
     }
