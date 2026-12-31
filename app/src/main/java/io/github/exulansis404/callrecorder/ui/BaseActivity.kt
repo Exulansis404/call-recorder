@@ -62,6 +62,19 @@ abstract class BaseActivity : Activity() {
     /** The lock is on and nothing has unlocked it yet — so no screen should open behind the prompt. */
     protected val isLocked: Boolean get() = app.settings.appLock && !unlocked
 
+    /**
+     * Explains why a switch couldn't be turned on, and what to do about it, in a popup. With an
+     * action, a button takes the user straight to the fix. Nothing is turned on silently.
+     */
+    protected fun refuse(message: Int, title: Int = R.string.setup_needed, action: Int? = null, onAction: (() -> Unit)? = null) {
+        val builder = android.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setNegativeButton(R.string.close, null)
+        if (action != null && onAction != null) builder.setPositiveButton(action) { _, _ -> onAction() }
+        builder.show()
+    }
+
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
         root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)

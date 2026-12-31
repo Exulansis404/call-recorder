@@ -22,14 +22,7 @@ class ClearSound(context: Context) {
     private var source: AdbShellSource? = null
 
     /** The user turned the mode on and the chosen way to reach the shell is ready. */
-    fun looksReady(): Boolean {
-        if (!supported || !appContext.app.settings.clearSound) return false
-        return when (Privileged.chosen(appContext)) {
-            ClearMode.ROOT -> Privileged.rootAvailable(appContext)
-            ClearMode.SHIZUKU -> Privileged.shizukuGranted()
-            ClearMode.ADB -> appContext.app.settings.clearSoundReady
-        }
-    }
+    fun looksReady(): Boolean = appContext.app.settings.clearSound && methodReady(appContext)
 
     /** Opens the call audio off the main thread and returns the source on the main thread, or null. */
     fun open(internet: Boolean, onResult: (AdbShellSource?) -> Unit) {
@@ -55,6 +48,20 @@ class ClearSound(context: Context) {
 
         /** Wireless debugging pairing needs Android 11. */
         val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+        /**
+         * Whether the chosen capture method (root, Shizuku, or Wireless debugging) is actually
+         * usable right now — ignoring whether the user has switched Clear sound on. Used to refuse
+         * turning things on when the method isn't set up.
+         */
+        fun methodReady(context: Context): Boolean {
+            if (!supported) return false
+            return when (Privileged.chosen(context)) {
+                ClearMode.ROOT -> Privileged.rootAvailable(context)
+                ClearMode.SHIZUKU -> Privileged.shizukuGranted()
+                ClearMode.ADB -> context.app.settings.clearSoundReady
+            }
+        }
 
         private fun openAudio(context: Context, internet: Boolean): AdbShellSource {
             val stream = openShell(context, if (internet) "internet" else "phone")
