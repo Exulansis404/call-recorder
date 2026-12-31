@@ -1,6 +1,8 @@
 package io.github.exulansis404.callrecorder.pause
 
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import io.github.exulansis404.callrecorder.Notifications
 import io.github.exulansis404.callrecorder.R
 import io.github.exulansis404.callrecorder.adb.ClearMode
@@ -9,25 +11,37 @@ import io.github.exulansis404.callrecorder.app
 
 /**
  * A pause the user triggers by hand, for example right before opening a banking app. It switches off
- * whatever a banking app would flag — the Accessibility service, and Wireless and USB debugging —
- * and restores only what was on when the user turns the pause back off. Separate from the automatic
- * pause, which does the same thing on its own when a chosen app comes to the front.
+ * whatever a banking app would flag — the Accessibility service, and Wireless and USB debugging.
  *
- * Every switch is confirmed by reading the value back (see [SecureSettings]), so if a phone quietly
- * refuses to turn USB debugging off, the pause does not pretend it worked — it leaves itself off and
- * tells the user what to do. Runs the shell as a fall-back, so call toggle off the main thread.
+ * On a phone where CallShed has privileged access (root, or Shizuku, or the WRITE_SECURE_SETTINGS
+ * permission), it does this itself and restores it afterwards, confirming each change by reading the
+ * value back (see [SecureSettings]). On a phone with none of those — a plain, non-rooted phone — an
+ * app simply cannot flip USB debugging, so the tile stops pretending: tapping it jumps straight to
+ * the USB-debugging switch in Developer options and tells the user to flip it, and the tile mirrors
+ * the real USB-debugging state so a glance shows whether the phone is banking-safe.
  */
 object ManualPause {
-    fun isPaused(context: Context): Boolean = context.app.settings.manuallyPaused
-
-    /** True if CallShed has any way to switch these settings itself. */
+    /** True if CallShed can switch these settings itself (permission, or a root/Shizuku shell). */
     fun canPause(context: Context): Boolean =
         SecureSettings.canWrite(context) ||
             (Privileged.chosen(context) != ClearMode.ADB &&
                 (Privileged.rootAvailable(context) || Privileged.shizukuGranted()))
 
+    /**
+     * Whether the phone is paused for banking. When CallShed controls the settings, that's the
+     * switch the user set; otherwise it reflects reality — USB debugging being off is banking-safe.
+     */
+    fun isPaused(context: Context): Boolean =
+        if (canPause(context)) context.app.settings.manuallyPaused
+        else !SecureSettings.isUsbDebuggingOn(context)
+
     fun toggle(context: Context) {
-        if (isPaused(context)) resume(context) else pause(context)
+        if (canPause(context)) {
+            if (context.app.settings.manuallyPaused) resume(context) else pause(context)
+        } else {
+            // No way to flip it ourselves — take the user to the switch and tell them what to do.
+            openDebuggingSetting(context)
+        }
     }
 
     private fun pause(context: Context) {
@@ -44,8 +58,8 @@ object ManualPause {
         if (usbOff) {
             settings.manuallyPaused = true
         } else {
-            // The write didn't take on this phone. Don't fake an "on" tile — say what happened.
-            Notifications(context).alert(R.string.pause_failed, R.string.pause_failed_help)
+            // The write didn't take on this phone. Don't fake an "on" tile — hand over the switch.
+            openDebuggingSetting(context)
         }
     }
 
@@ -55,6 +69,19 @@ object ManualPause {
         if (settings.pausedWasWireless) SecureSettings.setWirelessDebugging(context, true)
         val usbBack = if (settings.pausedWasUsb) SecureSettings.setUsbDebugging(context, true) else true
         settings.manuallyPaused = false
-        if (!usbBack) Notifications(context).alert(R.string.resume_failed, R.string.resume_failed_help)
+        if (!usbBack) openDebuggingSetting(context)
+    }
+
+    /** Opens Developer options (where the USB-debugging switch lives) and says what to do there. */
+    private fun openDebuggingSetting(context: Context) {
+        // Always post the tappable guide — its tap reliably opens the screen even if the direct
+        // launch below is blocked (strict OEMs block activity starts from a background widget tap).
+        Notifications(context).bankManualGuide(R.string.bank_manual, R.string.bank_manual_help)
+        val open = { action: String ->
+            runCatching {
+                context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess
+        }
+        if (!open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) open(Settings.ACTION_SETTINGS)
     }
 }

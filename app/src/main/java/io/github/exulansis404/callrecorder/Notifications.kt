@@ -8,6 +8,7 @@ import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import io.github.exulansis404.callrecorder.adb.PairingReceiver
 import io.github.exulansis404.callrecorder.notice.NoticeText
 import io.github.exulansis404.callrecorder.ui.ClearSoundActivity
@@ -71,6 +72,29 @@ class Notifications(private val context: Context) {
             .setAutoCancel(true)
             .build(),
     )
+
+    /**
+     * For non-privileged phones: a high-priority note that opens Developer options when tapped, so
+     * the user can flip USB debugging by hand. Tapping a notification is always allowed to launch
+     * an activity, unlike a background widget tap, so this is the reliable way in.
+     */
+    fun bankManualGuide(title: Int, text: Int) {
+        val dev = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val tap = PendingIntent.getActivity(
+            context, 0, dev,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        manager.notify(
+            ID_ALERT,
+            builder(CHANNEL_SETUP, R.drawable.ic_notify_call)
+                .setContentTitle(context.getString(title))
+                .setContentText(context.getString(text))
+                .setStyle(Notification.BigTextStyle().bigText(context.getString(text)))
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
 
     /** Asks the user to read the notice aloud. With [required], recording waits for the answer. */
     fun askToTell(required: Boolean) {
