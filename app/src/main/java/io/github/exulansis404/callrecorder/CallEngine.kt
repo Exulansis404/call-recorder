@@ -81,7 +81,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
     // ---- Listener ------------------------------------------------------------
 
     override fun onCallStarted(call: Call) {
-        val settings = app.settings
+        val settings = service.app.settings
         val source = call.source
         when {
             !settings.callRecording || CountryRules.here(service) == Rule.OFF -> Unit
@@ -94,7 +94,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
     }
 
     override fun onCallChanged(call: Call) {
-        val unwanted = app.settings.isSkipped(call.number) || call.source?.let { !app.settings.autoRecord(it) } == true
+        val unwanted = service.app.settings.isSkipped(call.number) || call.source?.let { !service.app.settings.autoRecord(it) } == true
         when {
             unwanted && !call.requestedByUser -> {
                 stopTelling()
@@ -120,7 +120,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
     }
 
     private fun begin(call: Call) {
-        if (!app.settings.askFirst) return record(call)
+        if (!service.app.settings.askFirst) return record(call)
         prompt?.let {
             it.ask(describe(call))
             handler.postDelayed(hidePrompt, PROMPT_MS)
@@ -173,7 +173,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
     private fun record(call: Call) {
         if (recorder.isRecording) return
         val rule = ruleFor(call)
-        if (!app.settings.agreed) {
+        if (!service.app.settings.agreed) {
             notifications.alert(R.string.call_not_recorded, R.string.terms_needed)
             return
         }
@@ -181,16 +181,16 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
             notifications.alert(R.string.call_not_recorded, R.string.country_off_call)
             return
         }
-        if (!app.account.mayRecord) {
+        if (!service.app.account.mayRecord) {
             notifications.alert(R.string.call_not_recorded, R.string.account_needed)
-            app.account.refreshIfOlderThan(0)
+            service.app.account.refreshIfOlderThan(0)
             return
         }
         if (service.checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED) {
             notifications.alert(R.string.call_not_recorded, R.string.microphone_permission_missing)
             return
         }
-        if (toldCall !== call && (rule == Rule.NOTICE || app.settings.callNotice)) {
+        if (toldCall !== call && (rule == Rule.NOTICE || service.app.settings.callNotice)) {
             tell(call)
             if (rule == Rule.NOTICE) return
         }
@@ -205,7 +205,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
         if (!started) {
             leaveForeground()
             notifications.alert(R.string.call_not_recorded, R.string.microphone_unavailable)
-        } else if (app.settings.speakerReminder) {
+        } else if (service.app.settings.speakerReminder) {
             Toast.makeText(service, R.string.speaker_reminder_toast, Toast.LENGTH_LONG).show()
         }
     }
@@ -216,7 +216,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
 
     fun prepareNotice() {
         val rule = CountryRules.here(service)
-        val needed = rule == Rule.NOTICE || rule == Rule.FREE && app.settings.callNotice
+        val needed = rule == Rule.NOTICE || rule == Rule.FREE && service.app.settings.callNotice
         if (needed && NoticeSpeaker.isAvailable(service)) voice.prepare()
     }
 
@@ -266,7 +266,7 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
             saveDetails(call, id)
             if (call.isPhone) handler.postDelayed({ checkCallLog(call, id) }, CALL_LOG_DELAY_MS)
             if (silent) notifications.alert(R.string.recording_silent, R.string.recording_silent_help)
-            app.store.deleteOlderThan(app.settings.autoDeleteDays)
+            service.app.store.deleteOlderThan(service.app.settings.autoDeleteDays)
         }
         state.emit()
     }
@@ -279,26 +279,26 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
         if (match == null && Contacts.canReadCallLog(service) && !call.requestedByUser) {
             if (retry) {
                 handler.postDelayed({ checkCallLog(call, id, retry = false) }, CALL_LOG_RETRY_MS)
-            } else if ((app.store.find(id)?.durationMs ?: 0L) <= PHANTOM_MAX_MS) {
-                app.store.delete(id)
+            } else if ((service.app.store.find(id)?.durationMs ?: 0L) <= PHANTOM_MAX_MS) {
+                service.app.store.delete(id)
             }
             return
         }
         if (match == null) return
-        if (app.settings.skipEmpty && !match.answered && call.direction != Direction.INCOMING) {
-            app.store.delete(id)
+        if (service.app.settings.skipEmpty && !match.answered && call.direction != Direction.INCOMING) {
+            service.app.store.delete(id)
             tellNotSaved()
             return
         }
         if (call.number != null) return
         call.number = match.number ?: return
-        val unwanted = app.settings.isSkipped(call.number) && !call.requestedByUser
-        if (unwanted || ruleFor(call) == Rule.OFF) app.store.delete(id) else saveDetails(call, id)
+        val unwanted = service.app.settings.isSkipped(call.number) && !call.requestedByUser
+        if (unwanted || ruleFor(call) == Rule.OFF) service.app.store.delete(id) else saveDetails(call, id)
     }
 
     private fun saveDetails(call: Call, id: Long) {
         val name = call.name ?: Contacts.nameOf(service, call.number)
-        app.store.setCall(id, call.source ?: CallSource.OTHER, call.direction, call.number, name)
+        service.app.store.setCall(id, call.source ?: CallSource.OTHER, call.direction, call.number, name)
     }
 
     private fun enterForeground() {
@@ -324,11 +324,11 @@ class CallEngine(private val service: Service) : CallMonitor.Listener {
 
     private fun keepUpToDate() {
         prepareNotice()
-        app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
+        service.app.account.refreshIfOlderThan(REFRESH_ACCOUNT_MS)
         Updater.check(CHECK_UPDATE_MS) {
             val update = Updater.available
-            if (update != null && update.code > app.settings.announcedUpdate) {
-                app.settings.announcedUpdate = update.code
+            if (update != null && update.code > service.app.settings.announcedUpdate) {
+                service.app.settings.announcedUpdate = update.code
                 notifications.updateAvailable(update.name)
             }
         }
