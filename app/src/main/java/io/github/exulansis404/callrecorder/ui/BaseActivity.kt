@@ -59,6 +59,9 @@ abstract class BaseActivity : Activity() {
     /** A colour of the current theme, such as `R.attr.accent`. */
     protected fun themeColor(attr: Int): Int = TypedValue().also { theme.resolveAttribute(attr, it, true) }.data
 
+    /** The lock is on and nothing has unlocked it yet — so no screen should open behind the prompt. */
+    protected val isLocked: Boolean get() = app.settings.appLock && !unlocked
+
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
         root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
