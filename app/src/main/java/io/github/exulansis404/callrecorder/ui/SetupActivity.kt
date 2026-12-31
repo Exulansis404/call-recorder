@@ -44,6 +44,14 @@ class SetupActivity : BaseActivity() {
         if (axFree) {
             options.text(R.string.step_service_not_needed)
         } else {
+            // On root or Shizuku, offer the no-Accessibility path right here so it's not hidden.
+            if (CallWatchService.possible(this)) {
+                options.action(R.string.step_use_privileged, getString(R.string.step_use_privileged_help), R.drawable.ic_next) {
+                    app.settings.accessibilityFree = true
+                    CallWatchService.sync(this)
+                    showSteps()
+                }
+            }
             step(R.string.step_service, R.string.step_service_help, serviceEnabled) {
                 open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }

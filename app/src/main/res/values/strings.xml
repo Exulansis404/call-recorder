@@ -161,6 +161,8 @@
     <string name="step_permissions_help">Microphone to record, and phone so CallShed knows a call is happening. These are needed.</string>
     <string name="step_optional">Allow names &amp; call matching (optional)</string>
     <string name="step_optional_help">Contacts shows caller names instead of numbers, and Call log matches recordings and cleans up missed-call entries. CallShed works fine without them — you can skip this.</string>
+    <string name="step_use_privileged">On root or Shizuku? Skip Accessibility</string>
+    <string name="step_use_privileged_help">You have root or Shizuku ready. Tap to let CallShed notice calls through it instead — then you can skip the Accessibility service, and banking apps won’t flag CallShed.</string>
     <string name="step_service_not_needed">Accessibility isn’t needed — root or Shizuku notices calls for you. You can leave CallShed’s Accessibility service off.</string>
     <string name="step_service">2. Turn on the recording service</string>
     <string name="step_service_help">In the list, open CallShed and turn it on. Android only gives call sound to this kind of service.</string>
