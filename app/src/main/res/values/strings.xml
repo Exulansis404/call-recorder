@@ -88,6 +88,7 @@
     <string name="palette_aurora">Aurora</string>
     <string name="palette_neon">Neon</string>
     <string name="dash_recording">Recording all calls</string>
+    <string name="dash_not_ready">Not recording — finish setup</string>
     <string name="dash_off">Call recording is off</string>
     <string name="dash_count">%1$d recordings</string>
     <string name="dash_week">%1$s this week</string>
@@ -292,6 +293,8 @@ In short: root is the most powerful, Shizuku is the easiest, and CallShed alone 
     <string name="axfree_title">Accessibility-free mode</string>
     <string name="axfree_toggle">Record without Accessibility</string>
     <string name="axfree_help">Use root or Shizuku to notice app calls, so you can turn Accessibility off and banking apps stop flagging CallShed. Experimental — keep Clear sound on for app-call sound.</string>
+    <string name="axfree_needs_method">Accessibility-free mode records app calls through Clear sound — so Clear sound has to be set up first. Finish Clear sound setup above (root, Shizuku or Wireless debugging), then turn this on.</string>
+    <string name="axfree_needs_on">Accessibility-free mode uses Clear sound to record app calls without the microphone. Turn Clear sound on first.</string>
     <string name="axfree_on_note">On. You can now turn OFF CallShed’s Accessibility service in Android settings — app calls are noticed through root or Shizuku instead. If an app call is ever missed, turn Accessibility back on.</string>
     <string name="clear_sound_risk">Use at your own risk</string>
     <string name="clear_sound_risk_body">CallShed is provided as is, with no warranty. You use it at your own risk.\n\nTurning on Wireless debugging, rooting your phone or using Shizuku are changes you make to your own device, and they carry risks \u2014 rooting in particular can void your warranty, weaken your phone\u2019s security, or, if done wrong, stop it from starting. Rashed, the maker of CallShed, is not responsible for any damage, data loss, bricked device, security issue, account ban or other harm that may result.\n\nRecording calls: the law differs by country, and some require everyone on the call to agree. You are responsible for following the law where you are and for how you use your recordings.</string>

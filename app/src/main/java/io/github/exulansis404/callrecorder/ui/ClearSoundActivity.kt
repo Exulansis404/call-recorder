@@ -287,12 +287,27 @@ class ClearSoundActivity : BaseActivity() {
         options.card()
         options.section(R.string.axfree_title)
         options.switch(R.string.axfree_toggle, R.string.axfree_help, app.settings.accessibilityFree) { on ->
-            app.settings.accessibilityFree = on
-            CallWatchService.sync(this)
-            show() // redraws with the new state and note
+            when {
+                // Turning off is always fine.
+                !on -> setAccessibilityFree(false)
+                // App calls can only be recorded without Accessibility through Clear sound, so it
+                // must be set up and on first — otherwise refuse and say what to do.
+                !ClearSound.methodReady(this) -> refuse(R.string.axfree_needs_method)
+                !app.settings.clearSound -> refuse(R.string.axfree_needs_on, action = R.string.turn_on) {
+                    app.settings.clearSound = true
+                    setAccessibilityFree(true)
+                }
+                else -> setAccessibilityFree(true)
+            }
             false
         }
         if (app.settings.accessibilityFree) options.text(R.string.axfree_on_note)
+    }
+
+    private fun setAccessibilityFree(on: Boolean) {
+        app.settings.accessibilityFree = on
+        CallWatchService.sync(this)
+        show()
     }
 
     // ---- at your own risk ----------------------------------------------------

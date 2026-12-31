@@ -136,9 +136,17 @@ class MainActivity : BaseActivity() {
 
     /** The dashboard tile: recording state, a live waveform, and a count. */
     private fun showHero() {
-        val on = app.settings.callRecording
-        findViewById<TextView>(R.id.hero_state).setText(if (on) R.string.dash_recording else R.string.dash_off)
-        findViewById<View>(R.id.hero_dot).alpha = if (on) 1f else 0.4f
+        val wanted = app.settings.callRecording
+        // Only say "Recording all calls" when it can actually happen — otherwise the banner lies.
+        val ready = wanted && Setup.isComplete(this) && CountryRules.here(this) != Rule.OFF && app.account.mayRecord
+        findViewById<TextView>(R.id.hero_state).setText(
+            when {
+                ready -> R.string.dash_recording
+                wanted -> R.string.dash_not_ready
+                else -> R.string.dash_off
+            },
+        )
+        findViewById<View>(R.id.hero_dot).alpha = if (ready) 1f else 0.4f
         findViewById<TextView>(R.id.stat_count).text = app.store.count().toString()
         findViewById<TextView>(R.id.stat_apps).text = app.store.sourceCount().toString()
         val hours = app.store.durationSince(System.currentTimeMillis() - WEEK_MS) / 3_600_000.0
