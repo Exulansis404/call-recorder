@@ -144,6 +144,9 @@ class ClearSoundActivity : BaseActivity() {
         options.action(R.string.clear_sound_method_choose, getString(R.string.clear_sound_method_now, methodLabel(mode)), R.drawable.ic_next) {
             chooseMethod()
         }
+        options.link(R.string.how_to_choose, null, R.drawable.ic_next) {
+            GuideActivity.open(this, R.string.how_to_choose, R.string.how_to_choose_body)
+        }
     }
 
     private fun methodLabel(mode: ClearMode) = getString(
@@ -189,7 +192,7 @@ class ClearSoundActivity : BaseActivity() {
         options.action(title, result, R.drawable.ic_next, ::testRoot)
         if (!detected) options.text(R.string.clear_sound_root_none_help)
         options.link(R.string.how_to_root, null, R.drawable.ic_next) {
-            GuideActivity.open(this, R.string.how_to_root, R.string.how_to_root_body)
+            GuideActivity.open(this, R.string.how_to_root, R.string.how_to_root_body, showDevice = true)
         }
     }
 
@@ -224,7 +227,7 @@ class ClearSoundActivity : BaseActivity() {
                 options.text(R.string.shizuku_ready)
         }
         options.link(R.string.how_to_shizuku, null, R.drawable.ic_next) {
-            GuideActivity.open(this, R.string.how_to_shizuku, R.string.how_to_shizuku_body)
+            GuideActivity.open(this, R.string.how_to_shizuku, R.string.how_to_shizuku_body, showDevice = true)
         }
     }
 

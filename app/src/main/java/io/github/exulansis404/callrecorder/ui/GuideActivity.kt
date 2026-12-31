@@ -15,18 +15,24 @@ class GuideActivity : BaseActivity() {
         setTitle(title)
         val options = OptionList(findViewById(R.id.options))
         options.card()
+        // When asked, show the phone this guide is for, so steps feel matched to the user.
+        if (intent.getBooleanExtra(EXTRA_DEVICE, false)) {
+            options.text(getString(R.string.guide_for_phone, Device.label))
+        }
         if (body != 0) options.text(body)
     }
 
     companion object {
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_BODY = "body"
+        private const val EXTRA_DEVICE = "device"
 
-        fun open(context: Context, title: Int, body: Int) {
+        fun open(context: Context, title: Int, body: Int, showDevice: Boolean = false) {
             context.startActivity(
                 Intent(context, GuideActivity::class.java)
                     .putExtra(EXTRA_TITLE, title)
                     .putExtra(EXTRA_BODY, body)
+                    .putExtra(EXTRA_DEVICE, showDevice)
             )
         }
     }

@@ -8,7 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import io.github.exulansis404.callrecorder.CallWatchService
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.app
 
 /** Leads through everything Android wants the user to allow. */
 class SetupActivity : BaseActivity() {
@@ -28,17 +30,27 @@ class SetupActivity : BaseActivity() {
 
     private fun showSteps() {
         val serviceEnabled = Setup.isServiceEnabled(this)
+        // Root or Shizuku with accessibility-free on: the accessibility service isn't needed.
+        val axFree = app.settings.accessibilityFree && CallWatchService.possible(this)
         options.clear()
         options.text(R.string.setup_intro)
-        step(R.string.step_permissions, R.string.step_permissions_help, Setup.hasAllPermissions(this)) {
-            requestPermissions(Setup.permissions.toTypedArray(), REQUEST_PERMISSIONS)
+        step(R.string.step_permissions, R.string.step_permissions_help, Setup.hasRequired(this)) {
+            requestPermissions(Setup.required.toTypedArray(), REQUEST_PERMISSIONS)
         }
-        step(R.string.step_service, R.string.step_service_help, serviceEnabled) {
-            open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        // Contacts and Call log are optional — the app works without them, just with fewer names.
+        step(R.string.step_optional, R.string.step_optional_help, Setup.hasOptional(this)) {
+            requestPermissions(Setup.optional.toTypedArray(), REQUEST_OPTIONAL)
         }
-        // Since Android 13, apps from outside the Play Store need one more confirmation.
-        if (Build.VERSION.SDK_INT >= 33 && !serviceEnabled) {
-            step(R.string.step_restricted, R.string.step_restricted_help, done = false, ::openAppInfo)
+        if (axFree) {
+            options.text(R.string.step_service_not_needed)
+        } else {
+            step(R.string.step_service, R.string.step_service_help, serviceEnabled) {
+                open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            // Since Android 13, apps from outside the Play Store need one more confirmation.
+            if (Build.VERSION.SDK_INT >= 33 && !serviceEnabled) {
+                step(R.string.step_restricted, R.string.step_restricted_help, done = false, ::openAppInfo)
+            }
         }
         step(R.string.step_battery, R.string.step_battery_help, Setup.isBatteryUnrestricted(this), ::openAppInfo)
     }
@@ -49,7 +61,9 @@ class SetupActivity : BaseActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         // After two refusals Android stops asking, and only the app info screen can change it.
-        val refusedForGood = checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED &&
+        // Only for the required microphone — the optional ones can simply be left ungranted.
+        val refusedForGood = requestCode == REQUEST_PERMISSIONS &&
+            checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED &&
             !shouldShowRequestPermissionRationale(RECORD_AUDIO)
         if (refusedForGood && grantResults.isNotEmpty()) openAppInfo()
         showSteps()
@@ -66,5 +80,6 @@ class SetupActivity : BaseActivity() {
 
     private companion object {
         const val REQUEST_PERMISSIONS = 1
+        const val REQUEST_OPTIONAL = 2
     }
 }
