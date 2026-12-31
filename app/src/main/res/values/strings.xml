@@ -495,4 +495,14 @@ Stock Android rarely closes apps, so this is usually all you need.</string>
     <string name="terms_agree">I have read this and I agree</string>
     <string name="terms_tick">Tick “I have read this and I agree” first</string>
     <string name="terms_continue">Agree and continue</string>
+    <!-- Home-screen widget -->
+    <string name="widget_title">Widget switches</string>
+    <string name="widget_description">Two quick switches on your home screen</string>
+    <string name="widget_choose">Pick the two switches to show on the home-screen widget. Tap a switch on the widget to turn it on or off.</string>
+    <string name="widget_slot1">First switch</string>
+    <string name="widget_slot2">Second switch</string>
+    <string name="widget_pick">Choose a switch</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_edit">Edit</string>
+    <string name="widget_pause">Pause for banking</string>
 </resources>

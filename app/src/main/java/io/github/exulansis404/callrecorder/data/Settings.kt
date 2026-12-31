@@ -107,6 +107,26 @@ class Settings(context: Context) {
             .split(",").filter { it.isNotEmpty() }.take(2)
         set(value) = prefs.edit().putString("home_tiles", value.take(2).joinToString(",")).apply()
 
+    /** The two switches shown on the home-screen widget, by the user's choice. */
+    var widgetTiles: List<String>
+        get() = (prefs.getString("widget_tiles", "pause_now,clear_sound") ?: "")
+            .split(",").filter { it.isNotEmpty() }.take(2)
+        set(value) = prefs.edit().putString("widget_tiles", value.take(2).joinToString(",")).apply()
+
+    /** Set while the user has manually paused CallShed for a banking app. */
+    var manuallyPaused: Boolean
+        get() = prefs.getBoolean("manually_paused", false)
+        set(value) = prefs.edit().putBoolean("manually_paused", value).apply()
+
+    /** What was on before a manual pause, so only those are restored afterwards. */
+    var pausedWasAccessibility: Boolean
+        get() = prefs.getBoolean("paused_was_accessibility", false)
+        set(value) = prefs.edit().putBoolean("paused_was_accessibility", value).apply()
+
+    var pausedWasWireless: Boolean
+        get() = prefs.getBoolean("paused_was_wireless", false)
+        set(value) = prefs.edit().putBoolean("paused_was_wireless", value).apply()
+
     /** The newest version whose "what's new" notes have been shown. 0 means a fresh install. */
     var lastNotesVersion: Int
         get() = prefs.getInt("last_notes_version", 0)
