@@ -90,9 +90,17 @@ class RecordingStore(context: Context) : SQLiteOpenHelper(context, "recordings.d
     }
 
     /** How many finished recordings there are, without loading them. */
-    fun count(): Int =
-        readableDatabase.rawQuery("SELECT COUNT(*) FROM recordings WHERE duration > 0", null)
-            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+    fun count(): Int = longOf("SELECT COUNT(*) FROM recordings WHERE duration > 0").toInt()
+
+    /** How many different apps and the phone are represented, for the home dashboard. */
+    fun sourceCount(): Int = longOf("SELECT COUNT(DISTINCT source) FROM recordings WHERE duration > 0").toInt()
+
+    /** Total recorded milliseconds since [sinceMs], for the "this week" figure. */
+    fun durationSince(sinceMs: Long): Long =
+        longOf("SELECT COALESCE(SUM(duration),0) FROM recordings WHERE started_at >= $sinceMs")
+
+    private fun longOf(sql: String): Long =
+        readableDatabase.rawQuery(sql, null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
 
     fun delete(id: Long) = delete(listOf(id))
 
