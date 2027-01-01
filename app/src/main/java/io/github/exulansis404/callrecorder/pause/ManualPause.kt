@@ -51,6 +51,9 @@ object ManualPause {
         settings.pausedWasAccessibility = SecureSettings.isAccessibilityOn(context)
         settings.pausedWasWireless = SecureSettings.isWirelessDebuggingOn(context)
         settings.pausedWasUsb = SecureSettings.isUsbDebuggingOn(context)
+        // Turning USB debugging off will stop Shizuku if it was what recorded calls; remember so
+        // resume can offer to start it again.
+        settings.pausedUsedShizuku = Privileged.shizukuGranted()
         SecureSettings.setAccessibility(context, false)
         SecureSettings.setWirelessDebugging(context, false)
         // USB debugging is the one most banking apps check, so switch it off too — and confirm it.
@@ -70,6 +73,18 @@ object ManualPause {
         val usbBack = if (settings.pausedWasUsb) SecureSettings.setUsbDebugging(context, true) else true
         settings.manuallyPaused = false
         if (!usbBack) openDebuggingSetting(context)
+        // If Shizuku recorded calls and the pause stopped it, open it for a quick one-tap restart.
+        if (settings.pausedUsedShizuku && !Privileged.shizukuRunning()) openShizuku(context)
+        settings.pausedUsedShizuku = false
+    }
+
+    /** Opens the Shizuku app so the user can start it again after a banking pause stopped it. */
+    private fun openShizuku(context: Context) {
+        if (!Privileged.shizukuInstalled(context)) return
+        val intent = context.packageManager.getLaunchIntentForPackage(Privileged.SHIZUKU_PACKAGE)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
+        Notifications(context).alert(R.string.shizuku_restart, R.string.shizuku_restart_help)
+        runCatching { context.startActivity(intent) }
     }
 
     /** Opens Developer options (where the USB-debugging switch lives) and says what to do there. */
