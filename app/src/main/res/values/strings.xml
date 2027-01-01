@@ -145,6 +145,10 @@
     <string name="bank_manual">Turn USB debugging off for banking</string>
     <string name="bank_manual_help">This phone won\'t let CallShed flip it for you. In the screen that just opened, turn \"USB debugging\" OFF, then open your bank. Tap the tile again and turn it back ON when you\'re done. Your side of calls still records.</string>
     <string name="tile_label">CallShed recording</string>
+    <string name="pausetile_on">Banking pause on</string>
+    <string name="pausetile_off">Off — tap before banking</string>
+    <string name="both_needs_setup">Recording both sides needs Clear sound set up first — choose root, Shizuku or Wireless debugging.</string>
+    <string name="autopause_needs_setup">Auto-pause has to switch system settings when a banking app opens, which needs root, Shizuku, or one-tap setup. Set that up first, or banking apps may still flag CallShed.</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Paused</string>
     <string name="app_lock_unavailable">Set a screen lock on your phone first</string>

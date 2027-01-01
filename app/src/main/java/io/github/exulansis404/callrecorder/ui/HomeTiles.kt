@@ -1,9 +1,12 @@
 package io.github.exulansis404.callrecorder.ui
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import io.github.exulansis404.callrecorder.R
+import io.github.exulansis404.callrecorder.adb.ClearSound
 import io.github.exulansis404.callrecorder.data.Settings
+import io.github.exulansis404.callrecorder.pause.ManualPause
 
 /** A shortcut the user can place on the home screen: either an on/off toggle or a link to a screen. */
 class HomeTile(
@@ -17,6 +20,8 @@ class HomeTile(
         val offRes: Int,
         val get: (Settings) -> Boolean,
         val set: (Settings, Boolean) -> Unit,
+        /** When turning ON isn't possible yet, the reason to show instead of flipping it. */
+        val guard: ((Context) -> Int?)? = null,
     )
 }
 
@@ -25,7 +30,10 @@ object HomeTiles {
     val all: List<HomeTile> = listOf(
         HomeTile(
             "clear_sound", R.string.clear_sound,
-            HomeTile.Toggle(R.string.dash_both_sides, R.string.state_off, { it.clearSound }, { s, v -> s.clearSound = v }),
+            HomeTile.Toggle(
+                R.string.dash_both_sides, R.string.state_off, { it.clearSound }, { s, v -> s.clearSound = v },
+                guard = { if (ClearSound.methodReady(it)) null else R.string.both_needs_setup },
+            ),
             { it.start(ClearSoundActivity::class.java) },
         ),
         HomeTile(
@@ -55,7 +63,10 @@ object HomeTiles {
         ),
         HomeTile(
             "pause", R.string.pause_title,
-            HomeTile.Toggle(R.string.state_on, R.string.state_off, { it.pauseForApps }, { s, v -> s.pauseForApps = v }),
+            HomeTile.Toggle(
+                R.string.state_on, R.string.state_off, { it.pauseForApps }, { s, v -> s.pauseForApps = v },
+                guard = { if (ManualPause.canPause(it)) null else R.string.autopause_needs_setup },
+            ),
             { it.start(SensitiveAppsActivity::class.java) },
         ),
         HomeTile(

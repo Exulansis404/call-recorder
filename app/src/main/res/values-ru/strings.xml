@@ -382,4 +382,105 @@
     <string name="shizuku_nudge">Shizuku установлен, но не запущен</string>
     <string name="shizuku_nudge_help">Запустите его для Чистого звука на мобильных данных — нажмите для настройки.</string>
     <string name="whats_new">Что нового в %1$s</string>
+    <string name="dash_not_ready">Запись не идёт — завершите настройку</string>
+    <string name="dash_recordings_label">записей</string>
+    <string name="dash_apps_label">приложений</string>
+    <string name="dash_week_label">за неделю</string>
+    <string name="dash_both_sides">Обе стороны</string>
+    <string name="dash_auto_record">Автозапись</string>
+    <string name="dash_all_calls">Все звонки</string>
+    <string name="dash_ask">Спрашивать каждый раз</string>
+    <string name="dash_hours">%1$sч</string>
+    <string name="dash_choose">Выберите ярлык</string>
+    <string name="dash_change_hint">Удерживайте плитку, чтобы изменить</string>
+    <string name="bank_manual">Отключите отладку по USB для банка</string>
+    <string name="bank_manual_help">Этот телефон не позволяет CallShed переключить это за вас. На открывшемся экране отключите «Отладку по USB», затем откройте банковское приложение. Когда закончите, снова нажмите на плитку и включите её обратно. Ваша сторона разговора всё равно записывается.</string>
+    <string name="pausetile_on">Пауза для банка включена</string>
+    <string name="pausetile_off">Выключено — нажмите перед банком</string>
+    <string name="step_optional">Разрешить имена и сопоставление звонков (необязательно)</string>
+    <string name="step_optional_help">Контакты показывают имена вместо номеров, а журнал звонков сопоставляет записи и очищает пропущенные вызовы. CallShed прекрасно работает и без них — этот шаг можно пропустить.</string>
+    <string name="step_use_privileged">Есть root или Shizuku? Пропустите спец. возможности</string>
+    <string name="step_use_privileged_help">У вас есть root или Shizuku. Нажмите, чтобы CallShed распознавал звонки через них — тогда можно не включать службу спец. возможностей, и банковские приложения не будут помечать CallShed.</string>
+    <string name="step_service_not_needed">Спец. возможности не нужны — root или Shizuku распознают звонки за вас. Службу спец. возможностей CallShed можно оставить выключенной.</string>
+    <string name="method_status_ready">готово</string>
+    <string name="method_status_no_root">на этом телефоне нет root</string>
+    <string name="method_status_allow">установлено, нажмите, чтобы разрешить</string>
+    <string name="method_status_not_started">установлено, не запущено</string>
+    <string name="method_status_not_installed">не установлено</string>
+    <string name="guide_for_phone">Ваш телефон: %1$s</string>
+    <string name="how_to_choose">Root, Shizuku или ничего?</string>
+    <string name="how_to_choose_body">CallShed работает тремя способами — выбираете вы.
+
+★ Root — лучше всего. Настройка в одно касание, ничего навязчивого, и работает после каждой перезагрузки. Но получение root — продвинутый шаг, который вы делаете с телефоном на свой страх и риск: он может повлиять на гарантию и некоторые банковские приложения.
+
+★ Shizuku — проще всего. Бесплатное приложение, которое вы запускаете один раз по Wi-Fi — без root. Почти так же хорошо, как root: настройка в одно касание, чистый звук с обеих сторон, и CallShed может оставаться невидимым для банковских приложений. После перезагрузки нужно один раз нажать, чтобы снова запустить Shizuku.
+
+★ Ничего — только CallShed. Работает сразу из коробки. Вы выдаёте разрешения вручную и оставляете включённой службу спец. возможностей, которую некоторые банковские приложения могут заметить. Для звука с обеих сторон используется разовое подключение по отладке Wi-Fi.
+
+Коротко: root — самый мощный, Shizuku — самый простой, а CallShed сам по себе всё равно записывает каждый звонок — просто с чуть большей настройкой и меньшей приватностью. Вам никогда не обязательно получать root или что-то устанавливать; выбор за вами.</string>
+    <string name="setup_onetap">Настроить CallShed в одно касание</string>
+    <string name="setup_onetap_help">Выдать все нужные CallShed разрешения и оставить его работать в фоне — без экранов для нажатий. Использует доступ %1$s.</string>
+    <string name="setup_onetap_done">Готово — разрешения выданы, CallShed продолжит работать.</string>
+    <string name="setup_onetap_some">Готово. Некоторые пункты, возможно, придётся выдать вручную на этом телефоне.</string>
+    <string name="setup_all_done">CallShed полностью настроен — все разрешения выданы, больше ничего не нужно.</string>
+    <string name="axfree_title">Режим без спец. возможностей</string>
+    <string name="axfree_toggle">Запись без спец. возможностей</string>
+    <string name="axfree_help">Используйте root или Shizuku для распознавания звонков в приложениях, чтобы отключить спец. возможности и банковские приложения перестали помечать CallShed. Экспериментально — держите «Чистый звук» включённым для звука звонков в приложениях.</string>
+    <string name="axfree_needs_method">Режим без спец. возможностей записывает звонки в приложениях через «Чистый звук» — поэтому сначала нужно настроить «Чистый звук». Завершите настройку «Чистого звука» выше (root, Shizuku или отладка по Wi-Fi), затем включите это.</string>
+    <string name="axfree_needs_on">Режим без спец. возможностей использует «Чистый звук» для записи звонков в приложениях без микрофона. Сначала включите «Чистый звук».</string>
+    <string name="axfree_on_note">Включено. Теперь можно ВЫКЛЮЧИТЬ службу спец. возможностей CallShed в настройках Android — звонки в приложениях распознаются через root или Shizuku. Если звонок однажды будет пропущен, снова включите спец. возможности.</string>
+    <string name="batt_steps_samsung">1. Настройки › Приложения › CallShed › Батарея › выберите «Без ограничений».
+2. Настройки › Батарея › Ограничения фоновой работы — убедитесь, что CallShed НЕ в списке «Спящие приложения» или «Глубоко спящие», и добавьте его в «Никогда не спящие».</string>
+    <string name="batt_steps_xiaomi">1. Настройки › Приложения › Все приложения › CallShed — включите «Автозапуск».
+2. На том же экране установите «Экономию батареи» на «Без ограничений».
+3. Откройте недавние приложения, потяните вниз карточку CallShed, чтобы закрепить её.</string>
+    <string name="batt_steps_oppo">1. Настройки › Батарея › CallShed — включите «Разрешить фоновую активность» и «Разрешить автозапуск».
+2. Настройки › Приложения › CallShed › Расход батареи — разрешите фоновую активность.</string>
+    <string name="batt_steps_realme">1. Настройки › Батарея › CallShed — включите «Разрешить фоновую активность» и «Разрешить автозапуск».
+2. Откройте недавние приложения и закрепите карточку CallShed, чтобы её не закрывали.</string>
+    <string name="batt_steps_vivo">1. Настройки › Батарея › Управление фоновым потреблением энергии › CallShed — разрешите фоновое питание.
+2. Настройки › Приложения › Автозапуск — включите CallShed.</string>
+    <string name="batt_steps_oneplus">1. Настройки › Батарея › Оптимизация батареи › CallShed — выберите «Не оптимизировать».
+2. Отключите «Расширенную оптимизацию» / «Глубокую оптимизацию» для CallShed.
+3. Откройте недавние приложения и закрепите карточку CallShed.</string>
+    <string name="batt_steps_motorola">1. Настройки › Приложения › CallShed › Батарея — выберите «Без ограничений».
+2. Настройки › Батарея › Оптимизация батареи — установите CallShed на «Не оптимизировать».</string>
+    <string name="batt_steps_nothing">1. Настройки › Приложения › CallShed › Расход батареи приложением — выберите «Без ограничений».
+2. Откройте недавние приложения и закрепите карточку CallShed.</string>
+    <string name="batt_steps_honor">1. Настройки › Батарея › Запуск приложений — найдите CallShed.
+2. Отключите «Управлять автоматически», затем включите «Автозапуск», «Дополнительный запуск» и «Работа в фоне».</string>
+    <string name="batt_steps_huawei">1. Настройки › Батарея › Запуск приложений — найдите CallShed.
+2. Отключите «Управлять автоматически», затем включите «Автозапуск», «Дополнительный запуск» и «Работа в фоне».</string>
+    <string name="batt_steps_pixel">1. Настройки › Приложения › CallShed › Расход батареи приложением — выберите «Без ограничений».
+Чистый Android редко закрывает приложения, поэтому обычно этого достаточно.</string>
+    <string name="batt_steps_generic">1. Откройте настройку батареи CallShed и выберите «Без ограничений» (или отключите «Оптимизацию» / «Адаптивную батарею» для CallShed).
+2. Если на телефоне есть настройка «Автозапуск» или «Запуск приложений», включите её для CallShed.
+3. Закрепите CallShed на экране недавних приложений.</string>
+    <string name="batt_your_phone">Шаги для вашего телефона</string>
+    <string name="batt_detected">Определено: %1$s</string>
+    <string name="batt_autostart_note">На вашем телефоне есть отдельный переключатель «Автозапуск» / «Запуск приложений» — шаги выше его учитывают.</string>
+    <string name="batt_generic_note">Не удалось точно определить марку, поэтому приведены общие шаги. Они работают почти на всех телефонах.</string>
+    <string name="channel_service">CallShed работает</string>
+    <string name="watching_on">CallShed включён</string>
+    <string name="widget_title">Переключатели виджета</string>
+    <string name="widget_description">Два быстрых переключателя на главном экране</string>
+    <string name="widget_choose">Выберите два переключателя для виджета на главном экране. Нажмите переключатель на виджете, чтобы включить или выключить его.</string>
+    <string name="widget_slot1">Первый переключатель</string>
+    <string name="widget_slot2">Второй переключатель</string>
+    <string name="widget_pick">Выберите переключатель</string>
+    <string name="widget_done">Готово</string>
+    <string name="widget_edit">Изменить</string>
+    <string name="widget_pause">Пауза для банка</string>
+    <string name="widget_cap_bank">Банк</string>
+    <string name="widget_cap_clear">Чистый</string>
+    <string name="widget_cap_record">Запись</string>
+    <string name="widget_cap_notice">Уведом.</string>
+    <string name="widget_cap_lock">Замок</string>
+    <string name="widget_cap_ask">Запрос</string>
+    <string name="widget_cap_skip">Пропуск</string>
+    <string name="widget_cap_speaker">Динамик</string>
+    <string name="widget_cap_auto">Автопауза</string>
+    <string name="widget_pick_one">Выберите переключатель, который включает и выключает эта плитка. Добавьте больше плиток для других переключателей.</string>
+    <string name="both_needs_setup">Запись обеих сторон требует сначала настроить «Чистый звук» — выберите root, Shizuku или отладку по Wi-Fi.</string>
+    <string name="autopause_needs_setup">Автопаузе нужно переключать системные настройки при открытии банковского приложения, а для этого требуется root, Shizuku или настройка в одно касание. Сначала настройте это, иначе банковские приложения всё равно могут пометить CallShed.</string>
 </resources>

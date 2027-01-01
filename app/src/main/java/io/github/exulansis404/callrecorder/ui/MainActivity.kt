@@ -173,7 +173,17 @@ class MainActivity : BaseActivity() {
             switch.setOnCheckedChangeListener(null)
             switch.isChecked = checked
             switch.setOnCheckedChangeListener { _, value ->
+                val block = if (value) toggle.guard?.invoke(this) else null
+                if (block != null) {
+                    // Can't turn this on yet — say why and send them to set it up, don't fake it.
+                    refuse(block, action = R.string.clear_sound_setup) {
+                        startActivity(Intent(this, ClearSoundActivity::class.java))
+                    }
+                    bindTile(containerId, slot) // revert the switch to its real state
+                    return@setOnCheckedChangeListener
+                }
                 toggle.set(app.settings, value)
+                sub.setText(if (value) toggle.onRes else toggle.offRes)
                 showHero()
             }
         } else {
