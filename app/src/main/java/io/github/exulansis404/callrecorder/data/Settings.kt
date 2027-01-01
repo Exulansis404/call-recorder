@@ -130,6 +130,12 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("paused_was_usb", false)
         set(value) = prefs.edit().putBoolean("paused_was_usb", value).apply()
 
+    /** Whether Shizuku was the active clear-sound path when the pause stopped it, so resume can
+     * offer to start it again (turning debugging off kills Shizuku). */
+    var pausedUsedShizuku: Boolean
+        get() = prefs.getBoolean("paused_used_shizuku", false)
+        set(value) = prefs.edit().putBoolean("paused_used_shizuku", value).apply()
+
     /** The newest version whose "what's new" notes have been shown. 0 means a fresh install. */
     var lastNotesVersion: Int
         get() = prefs.getInt("last_notes_version", 0)

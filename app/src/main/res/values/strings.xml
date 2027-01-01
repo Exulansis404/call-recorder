@@ -147,6 +147,8 @@
     <string name="tile_label">CallShed recording</string>
     <string name="pausetile_on">Banking pause on</string>
     <string name="pausetile_off">Off — tap before banking</string>
+    <string name="shizuku_restart">Start Shizuku again</string>
+    <string name="shizuku_restart_help">The banking pause stopped Shizuku (it runs on USB debugging). Opening Shizuku now — tap Start to bring Clear sound back.</string>
     <string name="both_needs_setup">Recording both sides needs Clear sound set up first — choose root, Shizuku or Wireless debugging.</string>
     <string name="autopause_needs_setup">Auto-pause has to switch system settings when a banking app opens, which needs root, Shizuku, or one-tap setup. Set that up first, or banking apps may still flag CallShed.</string>
     <string name="tile_on">On</string>
